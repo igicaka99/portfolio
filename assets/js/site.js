@@ -5,13 +5,13 @@ let meta=document.querySelector('meta[name="theme-color"]');if(!meta){meta=docum
 const ua=navigator.userAgent,safari=/Safari\//.test(ua)&&!/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Android/.test(ua);
 const num=c=>{const m=(c||"").match(/[\d.]+/g);return m?m.map(Number):null},hex=a=>"#"+a.slice(0,3).map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
 const pageBg=()=>{const v=getComputedStyle(H).getPropertyValue("--bg").trim();if(/^#[0-9a-f]{3}$/i.test(v))return"#"+[...v.slice(1)].map(x=>x+x).join("");if(/^#[0-9a-f]{6}$/i.test(v))return v.toLowerCase();const a=num(v);return a&&a.length>=3?hex(a):"#ffffff"};
-let Z=[],T=null,Bm=null,last="";
-const scan=()=>{Z=[];const vw=innerWidth,sy=scrollY;document.querySelectorAll("main *,body>footer").forEach(e=>{const r=e.getBoundingClientRect();if(r.width<vw*.6||r.height<40)return;const a=num(getComputedStyle(e).backgroundColor);if(!a||a.length<3||(a.length>3&&a[3]<.85))return;if(.299*a[0]+.587*a[1]+.114*a[2]>=90)return;Z.push({t:r.top+sy,b:r.bottom+sy,c:hex(a)})});upd(!0)};
+let Z=[],T=null,Bm=null,last="",NH=nav.offsetHeight;
+const scan=()=>{Z=[];NH=nav.offsetHeight;const vw=innerWidth,sy=scrollY;document.querySelectorAll("main *,body>footer").forEach(e=>{const r=e.getBoundingClientRect();if(r.width<vw*.6||r.height<40)return;const a=num(getComputedStyle(e).backgroundColor);if(!a||a.length<3||(a.length>3&&a[3]<.85))return;if(.299*a[0]+.587*a[1]+.114*a[2]>=90)return;Z.push({t:r.top+sy,b:r.bottom+sy,c:hex(a)})});upd(!0)};
 const at=y=>{let c=null;for(const z of Z)if(y>=z.t&&y<z.b)c=z.c;return c};
 const mk=(cls)=>{const d=document.createElement("div");d.className="uitint "+cls;d.setAttribute("aria-hidden","true");document.body.append(d);return d};
 const paint=(el,c)=>{if(!el||el.dataset.c===c)return el;const n=el.cloneNode(!1);n.dataset.c=c;n.style.backgroundColor=c;el.replaceWith(n);return n};
 if(safari){T=mk("t");Bm=mk("b")}
-let raf=0;const upd=f=>{raf=0;const y=scrollY,vh=innerHeight,nm=y+nav.offsetHeight/2,dz=at(nm),top=dz||pageBg(),bot=at(y+vh-2)||pageBg();
+let raf=0;const upd=f=>{raf=0;const y=scrollY,vh=innerHeight,nm=y+NH/2,dz=at(nm),top=dz||pageBg(),bot=at(y+vh-2)||pageBg();
 nav.classList.toggle("dk",!!dz);const k=top+bot;if(!f&&k===last)return;last=k;meta.setAttribute("content",top);if(safari){T=paint(T,top);Bm=paint(Bm,bot)}};
 addEventListener("scroll",()=>{raf||(raf=requestAnimationFrame(()=>upd()))},{passive:!0});
 let st=0;const soon=()=>{clearTimeout(st);st=setTimeout(scan,150)};addEventListener("resize",soon);addEventListener("load",soon);window.ResizeObserver&&new ResizeObserver(soon).observe(document.body);
