@@ -17,4 +17,4 @@ addEventListener("scroll",()=>{raf||(raf=requestAnimationFrame(()=>upd()))},{pas
 let st=0;const soon=()=>{clearTimeout(st);st=setTimeout(scan,150)};addEventListener("resize",soon);addEventListener("load",soon);window.ResizeObserver&&new ResizeObserver(soon).observe(document.body);
 new MutationObserver(()=>upd(!0)).observe(H,{attributes:!0,attributeFilter:["class"]});
 scan()})();
-
+;(()=>{const sc=document.querySelector(".ab-scene");if(!sc||!window.IntersectionObserver)return;new IntersectionObserver(e=>sc.classList.toggle("off",!e[0].isIntersecting)).observe(sc)})();
