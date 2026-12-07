@@ -18,4 +18,23 @@ let st=0;const soon=()=>{clearTimeout(st);st=setTimeout(scan,150)};addEventListe
 new MutationObserver(()=>upd(!0)).observe(H,{attributes:!0,attributeFilter:["class"]});
 scan()})();
 ;(()=>{const sc=document.querySelector(".ab-scene");if(!sc||!window.IntersectionObserver)return;new IntersectionObserver(e=>sc.classList.toggle("off",!e[0].isIntersecting)).observe(sc)})();
-;(()=>{const r=document.querySelector(".reel");if(!r||!window.IntersectionObserver||!r.querySelector(".wheel"))return;new IntersectionObserver(e=>r.classList.toggle("off",!e[0].isIntersecting)).observe(r)})();
+;(()=>{const r=document.querySelector(".reel"),w=r&&r.querySelector(".wheel");if(!w)return;
+const C=[...w.children],n=C.length,step=360/n,rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let R=2400,half=720,fw=320,ang=0,vel=0,auto=0,hover=!1,drag=null,vis=!0,last=0,raf=0,moved=0;
+const lay=()=>{R=parseFloat(getComputedStyle(r).getPropertyValue("--R"))||2400;half=r.clientWidth/2;fw=Math.min(half*.45,220);auto=rm?0:-360/(innerWidth<810?300:380);vel||(vel=auto)};
+const fade=()=>{for(let i=0;i<n;i++){const a=((ang+i*step)%360+540)%360-180,x=Math.abs(R*Math.sin(a*Math.PI/180));let o=Math.abs(a)>80?0:Math.round(Math.max(0,Math.min(1,(half+60-x)/fw))*50)/50;const c=C[i];c._o!==o&&(c._o=o,c.style.opacity=o,c.style.visibility=o?"":"hidden")}};
+const tick=t=>{raf=0;const dt=Math.min(.05,last?(t-last)/1e3:0);last=t;if(!drag){const g=hover?0:auto;vel+=(g-vel)*(1-Math.exp(-dt*(hover?3.5:1.1)));ang+=vel*dt}w.style.transform="rotate("+ang.toFixed(3)+"deg)";fade();vis&&(raf=requestAnimationFrame(tick))};
+const go=()=>{raf||(last=0,raf=requestAnimationFrame(tick))};
+lay();fade();
+r.addEventListener("pointerdown",e=>{if(e.button>0)return;const now=performance.now();drag={x:e.clientX,y:e.clientY,a:ang,lt:now,la:ang,v:0,on:e.pointerType!=="touch"};moved=0});
+addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.on){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.2)drag.on=!0;else{Math.abs(dy)>10&&(drag=null);return}}Math.abs(dx)>4&&!moved&&(moved=1,r.classList.add("grab"));const now=performance.now(),na=drag.a+dx/R*180/Math.PI,dtm=Math.max(8,now-drag.lt)/1e3;drag.v=drag.v*.6+(na-drag.la)/dtm*.4;drag.lt=now;drag.la=na;ang=na;go()},{passive:!0});
+const end=()=>{if(!drag)return;drag.on&&moved&&(vel=Math.max(-30,Math.min(30,drag.v)));drag=null;r.classList.remove("grab")};
+addEventListener("pointerup",end);addEventListener("pointercancel",end);
+r.addEventListener("click",e=>{moved&&(e.preventDefault(),e.stopPropagation(),moved=0)},!0);
+r.addEventListener("dragstart",e=>e.preventDefault());
+r.addEventListener("pointerenter",e=>{e.pointerType==="mouse"&&(hover=!0)});r.addEventListener("pointerleave",()=>{hover=!1});
+addEventListener("resize",()=>{lay();fade()});
+window.IntersectionObserver?new IntersectionObserver(e=>{vis=e[0].isIntersecting;vis&&go()}).observe(r):go();
+const order=C.map((c,i)=>[Math.abs(((i*step)%360+540)%360-180)>40?99:((i*step)%360+540)%360-180,i]).filter(v=>v[0]!==99).sort((a,b)=>a[0]-b[0]);order.forEach((v,k)=>C[v[1]].style.setProperty("--d",(k*.09).toFixed(2)+"s"));
+setTimeout(()=>r.classList.add("in"),700)})();
+

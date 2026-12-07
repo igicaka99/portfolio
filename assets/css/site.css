@@ -51,15 +51,16 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
 .st-ico .arc{opacity:0;transition:opacity .7s var(--ease) .75s}
 .st-ico.in .lg{transform:none}.st-ico.in .arc{opacity:1}
 @media (prefers-reduced-motion:reduce){.st-ico .lg{transform:none!important}.st-ico .arc{opacity:1!important}}
-.reel{--R:2200px;--W:280px;--top:56px;position:relative;height:clamp(460px,40vw,580px);overflow:clip;contain:paint}
-.reel .wheel{position:absolute;left:50%;top:calc(var(--top) + var(--R));width:0;height:0;animation:wheel 360s linear infinite}
-.reel .pc{position:absolute;left:calc(var(--W) / -2);top:calc(var(--R) * -1);width:var(--W);height:auto;overflow:visible;display:block;transform-origin:50% var(--R);transform:rotate(calc(var(--i) * 360deg / var(--n)));will-change:transform}
-.reel .pc-in{display:block;padding:10px 10px 0;background:#ececea url(grain.png);background-size:90px 90px;border-radius:10px;box-shadow:0 26px 44px -26px #00000073,0 1px 3px #00000029;transition:translate .6s cubic-bezier(.16,1,.3,1),box-shadow .6s var(--ease)}
-.reel .pc-img{display:block;aspect-ratio:1;border-radius:5px;overflow:hidden;background:#dcdcda}
-.reel .pc img{width:100%;height:100%;max-width:none;object-fit:cover;transform:scale(1.01);transition:transform var(--zt) var(--ze)}
-.reel .pc .cap{display:block;padding:13px 3px 15px;color:#6b6b68;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (hover:hover){.reel:hover .wheel{animation-play-state:paused}.reel .pc:hover .pc-in{translate:0 -12px;box-shadow:0 36px 50px -26px #00000080,0 1px 3px #00000029}.reel .pc:hover img{transform:scale(1.05)}}
-.reel.off .wheel{animation-play-state:paused}
-@keyframes wheel{to{transform:rotate(-360deg)}}
-@media (prefers-reduced-motion:reduce){.reel .wheel{animation:none}}
-@media (max-width:809px){.reel{--R:1100px;--W:168px;--top:36px;height:310px}.reel .wheel{animation-duration:300s}.reel .pc-in{padding:7px 7px 0;border-radius:8px}.reel .pc-img{border-radius:4px}.reel .pc .cap{padding:9px 2px 11px;font-size:9px}}
+.cover{height:calc(100vh - var(--peek,230px));height:calc(100svh - var(--peek,230px));min-height:560px}
+.reel{--R:2400px;--W:360px;--top:22px;position:relative;height:clamp(470px,38vw,560px);overflow:clip;contain:paint;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.reel.grab{cursor:grabbing}
+.reel .wheel{position:absolute;left:50%;top:calc(var(--top) + var(--R));width:0;height:0;will-change:transform}
+.reel .pc{position:absolute;left:calc(var(--W) / -2);top:calc(var(--R) * -1);width:var(--W);height:auto;overflow:visible;display:block;transform-origin:50% var(--R);transform:rotate(calc(var(--i) * 360deg / var(--n)));will-change:transform,opacity;-webkit-user-drag:none}
+.reel .pc-in{display:block;padding:6px;background:var(--c,#ececea);border-radius:13px;box-shadow:0 30px 50px -30px #00000073,0 1px 2px #0000001f;transition:translate .7s cubic-bezier(.16,1,.3,1),box-shadow .7s var(--ease)}
+.reel .pc-img{display:block;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#e5e5e3}
+.reel .pc img{width:100%;height:100%;max-width:none;object-fit:cover;transform:scale(1.01);transition:transform var(--zt) var(--ze);pointer-events:none}
+.js .reel .pc-in{opacity:0;translate:0 80px}
+.js .reel.in .pc-in{opacity:1;translate:0 0;transition:opacity 1s var(--ease) var(--d,0s),translate 1.4s cubic-bezier(.16,1,.3,1) var(--d,0s),box-shadow .7s var(--ease)}
+@media (hover:hover){.reel .pc:hover .pc-in{translate:0 -12px;box-shadow:0 40px 56px -30px #00000080,0 1px 2px #0000001f;transition:translate .7s cubic-bezier(.16,1,.3,1),box-shadow .7s var(--ease)}.reel .pc:hover img{transform:scale(1.05)}.reel.grab .pc:hover .pc-in{translate:0 0}}
+@media (min-width:810px){.ticker{padding:6px 0 22px}.ticker .t{font-size:clamp(30px,2.9vw,42px)}.ticker .bar{height:32px;width:1px}.ticker .track{gap:32px}}
+@media (max-width:809px){.cover{--peek:150px;min-height:500px}.reel{--R:1150px;--W:190px;--top:14px;height:290px}.reel .pc-in{padding:4px;border-radius:10px}.reel .pc-img{border-radius:7px}.ticker{padding:4px 0 18px}.ticker .t{font-size:26px}.ticker .bar{height:20px;width:1px}}
