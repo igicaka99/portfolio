@@ -18,3 +18,4 @@ let st=0;const soon=()=>{clearTimeout(st);st=setTimeout(scan,150)};addEventListe
 new MutationObserver(()=>upd(!0)).observe(H,{attributes:!0,attributeFilter:["class"]});
 scan()})();
 ;(()=>{const sc=document.querySelector(".ab-scene");if(!sc||!window.IntersectionObserver)return;new IntersectionObserver(e=>sc.classList.toggle("off",!e[0].isIntersecting)).observe(sc)})();
+;(()=>{const r=document.querySelector(".reel");if(!r||!window.IntersectionObserver||!r.querySelector(".wheel"))return;new IntersectionObserver(e=>r.classList.toggle("off",!e[0].isIntersecting)).observe(r)})();

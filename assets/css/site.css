@@ -45,4 +45,21 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
  .ab-badge text{font-size:14px}
  .about .ab-grid{display:flex;flex-direction:column}
 }
-.statement{view-timeline-name:--stmt}.statement .st-ico{display:block;width:clamp(78px,7vw,108px);height:auto;margin:0 auto clamp(16px,1.8vw,24px);color:var(--ink);overflow:visible;transition:color .9s var(--ease)}.st-ico .st-h{transition:fill .9s var(--ease)}.st-ico .st-c{stroke-dasharray:1 1;stroke-dashoffset:1;opacity:.7}.st-ico .st-x{opacity:.45}.st-ico .st-k{transform-origin:60px 60px;transform-box:view-box}@supports (animation-timeline:view()){.st-ico .st-c{animation:stDraw linear both;animation-timeline:--stmt;animation-range:cover 12% cover 50%}.st-ico .st-k{animation:stSpin linear both;animation-timeline:--stmt;animation-range:cover 12% cover 50%}}@supports not (animation-timeline:view()){.st-ico .st-c{transition:stroke-dashoffset 2.4s cubic-bezier(.65,0,.35,1) .3s}.st-ico .st-k{transition:transform 2.4s cubic-bezier(.65,0,.35,1) .3s}.st-ico.in .st-c{stroke-dashoffset:0}.st-ico.in .st-k{transform:rotate(360deg)}}@keyframes stDraw{to{stroke-dashoffset:0}}@keyframes stSpin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.st-ico .st-c,.st-ico .st-k{animation:none!important;transition:none!important}.st-ico .st-c{stroke-dashoffset:0}}@media (max-width:809px){.statement .st-ico{width:72px}}
+.statement .st-ico{display:block;width:clamp(42px,3.4vw,54px);height:auto;margin:0 auto clamp(18px,2vw,26px);color:var(--ink);overflow:visible;transition:color .9s var(--ease)}
+.st-ico circle{transition:fill .9s var(--ease)}
+.st-ico .lg{transform-box:view-box;transform-origin:32px 14px;transition:transform 1.3s cubic-bezier(.16,1,.3,1) .3s}.st-ico .lg.l{transform:rotate(-7deg)}.st-ico .lg.r{transform:rotate(7deg)}
+.st-ico .arc{opacity:0;transition:opacity .7s var(--ease) .75s}
+.st-ico.in .lg{transform:none}.st-ico.in .arc{opacity:1}
+@media (prefers-reduced-motion:reduce){.st-ico .lg{transform:none!important}.st-ico .arc{opacity:1!important}}
+.reel{--R:2200px;--W:280px;--top:56px;position:relative;height:clamp(460px,40vw,580px);overflow:clip;contain:paint}
+.reel .wheel{position:absolute;left:50%;top:calc(var(--top) + var(--R));width:0;height:0;animation:wheel 360s linear infinite}
+.reel .pc{position:absolute;left:calc(var(--W) / -2);top:calc(var(--R) * -1);width:var(--W);height:auto;overflow:visible;display:block;transform-origin:50% var(--R);transform:rotate(calc(var(--i) * 360deg / var(--n)));will-change:transform}
+.reel .pc-in{display:block;padding:10px 10px 0;background:#ececea url(grain.png);background-size:90px 90px;border-radius:10px;box-shadow:0 26px 44px -26px #00000073,0 1px 3px #00000029;transition:translate .6s cubic-bezier(.16,1,.3,1),box-shadow .6s var(--ease)}
+.reel .pc-img{display:block;aspect-ratio:1;border-radius:5px;overflow:hidden;background:#dcdcda}
+.reel .pc img{width:100%;height:100%;max-width:none;object-fit:cover;transform:scale(1.01);transition:transform var(--zt) var(--ze)}
+.reel .pc .cap{display:block;padding:13px 3px 15px;color:#6b6b68;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (hover:hover){.reel:hover .wheel{animation-play-state:paused}.reel .pc:hover .pc-in{translate:0 -12px;box-shadow:0 36px 50px -26px #00000080,0 1px 3px #00000029}.reel .pc:hover img{transform:scale(1.05)}}
+.reel.off .wheel{animation-play-state:paused}
+@keyframes wheel{to{transform:rotate(-360deg)}}
+@media (prefers-reduced-motion:reduce){.reel .wheel{animation:none}}
+@media (max-width:809px){.reel{--R:1100px;--W:168px;--top:36px;height:310px}.reel .wheel{animation-duration:300s}.reel .pc-in{padding:7px 7px 0;border-radius:8px}.reel .pc-img{border-radius:4px}.reel .pc .cap{padding:9px 2px 11px;font-size:9px}}
