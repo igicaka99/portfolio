@@ -9,11 +9,6 @@ html.fb-open{overflow:hidden}
 html.scr main{pointer-events:none}
 .nav.dk{color:#f3f3f1}.nav.dk .lang{border-color:#f3f3f159}.nav.dk:before{background:color-mix(in srgb,#0c0c0c 78%,transparent);border-color:#ffffff14}.uitint{position:fixed;left:0;width:100%;height:12px;z-index:25;pointer-events:none}.uitint.t{top:-7px}.uitint.b{bottom:-8px}html:is(.lb-open,.fb-open,.mp-open) .uitint{display:none}
 @keyframes stx{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--tx),0,0)}}@keyframes srail{from{transform:scaleX(0)}to{transform:scaleX(1)}}.steps.sd{animation:stx linear both;animation-timeline:scroll(root);animation-range:var(--r0) var(--r1)}.steps.sd .rail i{animation:srail linear both;animation-timeline:scroll(root);animation-range:var(--r0) var(--r1);transition:none!important}
-.work .side .wk-ico{width:40px;height:auto;color:var(--ink);overflow:visible;margin-bottom:4px;transition:color .9s var(--ease)}
-.wk-ico circle{transition:fill .9s var(--ease)}
-.wk-ico .lg{transform-origin:32px 15px;transition:transform 1.4s cubic-bezier(.16,1,.3,1) .15s}.wk-ico .lg.l{transform:rotate(8deg)}.wk-ico .lg.r{transform:rotate(-8deg)}
-.wk-ico .arc{stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s cubic-bezier(.65,0,.35,1) .6s}
-.wk-ico.in .lg{transform:none}.wk-ico.in .arc{stroke-dashoffset:0}
 .about .ab-scene{position:relative;padding:clamp(24px,4vw,64px) 0 clamp(64px,7vw,110px);margin-bottom:clamp(48px,6vw,96px);isolation:isolate}
 .ab-floor{position:absolute;inset:-48px -12%;z-index:-1;pointer-events:none;background-image:linear-gradient(#ffffff1f 1px,transparent 1px),linear-gradient(90deg,#ffffff1f 1px,transparent 1px),linear-gradient(#ffffff0c 1px,transparent 1px),linear-gradient(90deg,#ffffff0c 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:center center;-webkit-mask-image:radial-gradient(ellipse 58% 60% at 50% 50%,#000 35%,transparent 78%);mask-image:radial-gradient(ellipse 58% 60% at 50% 50%,#000 35%,transparent 78%)}
 html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,transparent 1px),linear-gradient(90deg,#0000001a 1px,transparent 1px),linear-gradient(#0000000b 1px,transparent 1px),linear-gradient(90deg,#0000000b 1px,transparent 1px)}
@@ -37,7 +32,6 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
 @media (prefers-reduced-motion:reduce){.ab-badge .ring{animation:none}}
 .about .ab-grid{grid-template-columns:7fr 1.2fr 4fr;grid-template-areas:"quote . side";align-items:start}.about .ab-grid .quote{align-self:start}
 @media (max-width:809px){
- .work .side .wk-ico{width:34px}
  .about .ab-scene{padding:8px 0 72px;margin-bottom:40px}
  .ab-floor{inset:-24px -20px;background-size:96px 96px,96px 96px,24px 24px,24px 24px;-webkit-mask-image:radial-gradient(ellipse 80% 55% at 50% 50%,#000 35%,transparent 80%);mask-image:radial-gradient(ellipse 80% 55% at 50% 50%,#000 35%,transparent 80%)}
  .ab-stage{grid-template-columns:1fr;width:100%}
@@ -51,3 +45,4 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
  .ab-badge text{font-size:14px}
  .about .ab-grid{display:flex;flex-direction:column}
 }
+.statement{view-timeline-name:--stmt}.statement .st-ico{display:block;width:clamp(78px,7vw,108px);height:auto;margin:0 auto clamp(16px,1.8vw,24px);color:var(--ink);overflow:visible;transition:color .9s var(--ease)}.st-ico .st-h{transition:fill .9s var(--ease)}.st-ico .st-c{stroke-dasharray:1 1;stroke-dashoffset:1;opacity:.7}.st-ico .st-x{opacity:.45}.st-ico .st-k{transform-origin:60px 60px;transform-box:view-box}@supports (animation-timeline:view()){.st-ico .st-c{animation:stDraw linear both;animation-timeline:--stmt;animation-range:cover 12% cover 50%}.st-ico .st-k{animation:stSpin linear both;animation-timeline:--stmt;animation-range:cover 12% cover 50%}}@supports not (animation-timeline:view()){.st-ico .st-c{transition:stroke-dashoffset 2.4s cubic-bezier(.65,0,.35,1) .3s}.st-ico .st-k{transition:transform 2.4s cubic-bezier(.65,0,.35,1) .3s}.st-ico.in .st-c{stroke-dashoffset:0}.st-ico.in .st-k{transform:rotate(360deg)}}@keyframes stDraw{to{stroke-dashoffset:0}}@keyframes stSpin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.st-ico .st-c,.st-ico .st-k{animation:none!important;transition:none!important}.st-ico .st-c{stroke-dashoffset:0}}@media (max-width:809px){.statement .st-ico{width:72px}}
