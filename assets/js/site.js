@@ -41,7 +41,6 @@ const tick=now=>{raf=0;const dt=Math.min(.05,last?(now-last)/1e3:.016);last=now;
   const t=open(pos());cur=cur<0?t:cur+(t-cur)*Math.min(1,dt*7);set(cur);
   if(vis&&Math.abs(t-cur)>.0005)raf=requestAnimationFrame(tick);else last=0};
 const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
-if(matchMedia("(prefers-reduced-motion: reduce)").matches){set(1);return}
 addEventListener("scroll",()=>{vis&&go()},{passive:!0});addEventListener("resize",go);
 new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()},{rootMargin:"10% 0px"}).observe(ic);
 set(open(pos()));})();

@@ -20,12 +20,11 @@ const soft=document.createElement("canvas");soft.width=soft.height=64;
  r.addColorStop(0,"rgba(243,243,241,1)");r.addColorStop(.55,"rgba(243,243,241,.9)");r.addColorStop(.8,"rgba(243,243,241,.35)");r.addColorStop(1,"rgba(243,243,241,0)");
  c.fillStyle=r;c.fillRect(0,0,64,64)}
 
-let wmK="",wmFs=200,B1=null,B2=null,B3=null,LV=[],wmT=null,W=0,H=0,dpr=1,hz=64,P=[],raf=0,last=0,t0=performance.now(),inView=!0;
+let W=0,H=0,dpr=1,hz=64,P=[],raf=0,last=0,t0=performance.now(),inView=!0;
 let cx=0,cy=0,rx=0,ry=0,sq=.62,T={cx:0,cy:0,rx:0,ry:0},seeded=!1,small=!1,scY=scrollY,scS=scrollY,vel=0;
-// --- blurred copies of the title for the scroll-out
-if(wmi){wmT=wmi.querySelector(".wm-t")||wmi;const t=(wmT.textContent||"").trim();
-  if(t){wmi.classList.add("wmx");B1=document.createElement("span");B1.className="wm-b b1";B1.setAttribute("aria-hidden","true");B1.textContent=t;
-    B2=B1.cloneNode(!0);B2.className="wm-b b2";B3=B1.cloneNode(!0);B3.className="wm-b b3";wmi.append(B1,B2,B3);LV=[wmT,B1,B2,B3]}}
+// --- grain above the dots, below the type; it jumps to a new frame as the page scrolls (film-like), still when you stop
+const gr=document.createElement("div");gr.className="hgrain";gr.setAttribute("aria-hidden","true");hx.after(gr);
+let gY=scrollY;const grain=()=>{if(Math.abs(scrollY-gY)<5)return;gY=scrollY;const r=()=>Math.round(Math.random()*192-96);gr.style.transform=`translate3d(${r()}px,${r()}px,0)`};
 
 const M={x:-1e4,y:-1e4,tx:-1e4,ty:-1e4,on:!1,nx:0,ny:0};
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -43,7 +42,6 @@ function size(){
   if(Math.abs(r.width-W)>.5||Math.abs(r.height-H)>.5||d!==dpr){
     W=r.width;H=r.height;dpr=d;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);g.setTransform(dpr,0,0,dpr,0,0)}
   if(nav){hz=Math.round(nav.getBoundingClientRect().height)-1;hx.style.setProperty("--hz",hz+"px")}
-  wmFs=parseFloat(getComputedStyle(wm).fontSize)||200;if(B1){wmi.style.setProperty("--b1",Math.max(1.2,wmFs*.009).toFixed(1)+"px");wmi.style.setProperty("--b2",Math.max(3,wmFs*.025).toFixed(1)+"px");wmi.style.setProperty("--b3",Math.max(7,wmFs*.062).toFixed(1)+"px")}
   const was=small;small=W<810;
   measure();
   const n=small?64:96;if(was!==small)P.length=0;while(P.length<n)P.push(make());P.length=n;
@@ -74,13 +72,7 @@ function step(dt,t){
     p.fa=k>1.02?Math.max(0,1-(k-1.02)/.32):1;            // fade toward the edge of the swarm
   }
   const prog=Math.max(0,Math.min(1.2,scS/H)),L=H-hz;
-  // the title dissolves back into the blur it arrived from, in step with the page sliding over it.
-  // Two pre-blurred copies are cross-faded (opacity + scale only: no per-frame blur work for the GPU)
-  if(wmi&&wmi.classList.contains("done")&&B1){const q=Math.min(1,scS/(H*.92)),e=q*q*(3-2*q),k=e.toFixed(3);
-    if(k!==wmK){wmK=k;const S=[.03,.2,.46,.86];let i=0;while(i<2&&e>S[i+1])i++;
-      const t=Math.min(1,Math.max(0,(e-S[i])/(S[i+1]-S[i])));
-      for(let j=0;j<4;j++){const o=j===i?1-t:j===i+1?t:0;LV[j].style.opacity=o.toFixed(3)}
-      wmi.style.transform=e>.001?`scale(${(1-.07*e).toFixed(4)})`:"";wmi.style.opacity=e>.001?(1-.3*e).toFixed(3):""}}
+
   for(const d of dots){let f=d.start+prog*d.sp*4+t*d.drift*SLOW;f=((f%1)+1)%1;d.el.style.transform=`translate3d(0,${(f*L).toFixed(1)}px,0)`}
 }
 function draw(){
@@ -95,7 +87,7 @@ function draw(){
 function tick(now){raf=0;const dt=Math.min(.05,last?(now-last)/1e3:.016);last=now;step(dt,(now-t0)/1e3);draw();loop()}
 // animate only while the hero can be seen (sticky: stop once the page covers it)
 function loop(){const on=inView&&!document.hidden&&scrollY<innerHeight*1.15;if(on&&!raf&&W)raf=requestAnimationFrame(tick);if(!on)last=0}
-addEventListener("scroll",()=>{scY=scrollY;if(scY<=2)measure();if(!raf)loop()},{passive:!0});
+addEventListener("scroll",()=>{scY=scrollY;if(scY<=2)measure();if(scY<innerHeight*1.2)grain();if(!raf)loop()},{passive:!0});
 
 const loc=e=>{M.tx=e.clientX;M.ty=e.clientY;if(!M.on){M.x=M.tx;M.y=M.ty}M.on=!0};
 cover.addEventListener("pointermove",loc,{passive:!0});

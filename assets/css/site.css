@@ -50,7 +50,7 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
 .st-ico .lg{transform-box:view-box;transform-origin:32px 14px;transition:transform 1.3s cubic-bezier(.16,1,.3,1) .3s}.st-ico .lg.l{transform:rotate(-7deg)}.st-ico .lg.r{transform:rotate(7deg)}
 .st-ico .arc{opacity:0;transition:opacity .7s var(--ease) .75s}
 .st-ico.in .lg{transform:none}.st-ico.in .arc{opacity:1}
-@media (prefers-reduced-motion:reduce){.st-ico .lg{transform:none!important}.st-ico .arc{opacity:1!important}}
+
 @media (min-width:810px){.ticker{padding:6px 0 22px}.ticker .t{font-size:clamp(30px,2.9vw,42px)}.ticker .bar{height:32px;width:1px}.ticker .track{gap:32px}}
 @media (max-width:809px){.ticker{padding:4px 0 18px}.ticker .t{font-size:26px}.ticker .bar{height:20px;width:1px}}
 .stack{position:relative}
@@ -71,7 +71,7 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
  .cover.dkh:after{animation:dkdim linear both;animation-timeline:scroll(root);animation-range:0 100vh}
  .cover.dkh .mid,.cover.dkh .crow.bottom{animation:dkup linear both;animation-timeline:scroll(root);animation-range:0 90vh}
 }
-@keyframes dkdim{to{opacity:.6}}@keyframes dkup{to{translate:0 -12vh;opacity:.2}}
+@keyframes dkdim{to{opacity:.6}}@keyframes dkup{to{translate:0 -12vh;opacity:.32}}
 /* hero v7: drafting grid (hero.js) — hairline on the top bar's bottom edge, 4 verticals hanging from it */
 .cover .hx{--hz:64px}
 .hgrid{position:absolute;inset:0;pointer-events:none}
@@ -108,13 +108,12 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
 .st-ico.so .lg{transition:none;transform-box:view-box;transform-origin:32px 14px}
 .st-ico.so .arc{opacity:0;transition:none;stroke-dasharray:0 2}
 /* very fine, light film grain on the dark hero and the about section (blended into the colour, 1 noise pixel per device pixel) */
-.cover.dkh{background-image:url(fine-noise-h.png);background-size:128px 128px;background-blend-mode:overlay}
 .about{background-image:url(fine-noise.png);background-size:128px 128px;background-blend-mode:overlay}
-@media (max-resolution:1.5dppx){.cover.dkh,.about{background-size:256px 256px}}
-/* hero title scroll-out: pre-blurred copies, cross-faded by hero.js */
-.wordmark .wm.wmx{position:relative}
-.wordmark .wm-b{position:absolute;left:0;top:0;width:100%;white-space:nowrap;opacity:0;pointer-events:none;will-change:opacity}
-.wordmark .wm-b.b1{filter:blur(var(--b1,9px))}
-.wordmark .wm-b.b2{filter:blur(var(--b2,24px))}
-.wordmark .wm-t{will-change:opacity}
-.wordmark .wm-b.b3{filter:blur(var(--b3,26px))}
+@media (max-resolution:1.5dppx){.about{background-size:256px 256px}}
+/* hero title scroll-out: real blur, driven by the scroll timeline on the compositor (smooth, continuous) */
+@supports (animation-timeline:scroll()){
+.cover.dkh .wordmark h1{will-change:filter,transform;animation:wmout linear both;animation-timeline:scroll(root);animation-range:0 95vh}
+@keyframes wmout{0%{filter:blur(0);transform:scale(1);animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{filter:blur(.075em);transform:scale(.93)}}}
+/* hero grain: a layer above the dots (they sit "behind" it, in space), below the type; it shifts as you scroll */
+.cover.dkh{overflow:clip}
+.cover.dkh .hgrain{position:absolute;inset:-128px;z-index:1;pointer-events:none;background:url(fine-noise-h.png) 0 0/192px 192px;mix-blend-mode:overlay;will-change:transform}
