@@ -70,10 +70,10 @@ function draw(){
 }
 function tick(now){
   raf=0;const dt=Math.min(.05,last?(now-last)/1e3:.016);last=now;
-  step(dt,(now-t0)/1e3);draw();
+  step(rm?dt*.45:dt,(now-t0)/1e3*(rm?.45:1));draw();
   if(vis&&!document.hidden)raf=requestAnimationFrame(tick);
 }
-const go=()=>{if(!raf&&!rm){last=0;raf=requestAnimationFrame(tick)}};
+const go=()=>{if(!raf){last=0;raf=requestAnimationFrame(tick)}};
 // pointer (mouse anywhere over the hero; touch moves without blocking the scroll)
 const loc=e=>{const r=cover.getBoundingClientRect();M.tx=e.clientX-r.left;M.ty=e.clientY-r.top;if(!M.on){M.x=M.tx;M.y=M.ty}M.on=!0;
   hx.style.setProperty("--mx",((e.clientX-r.left)/r.width-.5).toFixed(3));hx.style.setProperty("--my",((e.clientY-r.top)/r.height-.5).toFixed(3))};
@@ -83,9 +83,9 @@ cover.addEventListener("pointerdown",e=>{loc(e);
   for(const p of P){const dx=p.px-M.tx,dy=p.py-M.ty,d=Math.hypot(dx,dy)||1;if(d<320){const f=(1-d/320)*520;p.ux+=dx/d*f;p.uy+=dy/d*f}}},{passive:!0});
 const off=()=>{M.on=!1;M.tx=M.ty=-1e4};
 cover.addEventListener("pointerleave",off);cover.addEventListener("pointerup",e=>{e.pointerType!=="mouse"&&setTimeout(off,250)});cover.addEventListener("pointercancel",off);
-addEventListener("resize",()=>{size();rm&&draw()});
+addEventListener("resize",size);
 document.addEventListener("visibilitychange",()=>{document.hidden||go()});
-const start=()=>{size();rm?draw():go()};
+const start=()=>{size();go()};
 document.fonts&&document.fonts.ready?document.fonts.ready.then(start):start();
 window.IntersectionObserver&&new IntersectionObserver(e=>{vis=e[0].isIntersecting;vis&&go()}).observe(cover);
 setTimeout(size,2800); // wordmark finishes its intro scale; re-measure the orbit
