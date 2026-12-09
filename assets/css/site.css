@@ -104,15 +104,17 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
 .work{z-index:2}
 .work>.halo{top:-260px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 260px);mask-image:linear-gradient(to bottom,transparent 0,#000 260px)}
 .work>.halo i{top:260px}
-/* statement compass: scroll-driven drawing (legs open, compass turns once around and its tip draws the ring) */
-.statement .st-ico.sd{width:clamp(62px,4.9vw,80px);margin-bottom:clamp(14px,1.6vw,22px)}
-.st-ico.sd .lg,.st-ico.sd .cmp,.st-ico.sd .arc,.st-ico.sd .ring{transition:none}
-.st-ico.sd .cmp{transform-box:view-box;transform-origin:32px 38px}
-.st-ico.sd .lg{transform-box:view-box;transform-origin:32px 14px}
-.st-ico.sd .ring{stroke-dasharray:1 1;stroke-dashoffset:1;opacity:.45}
-.st-ico.sd .arc{opacity:1;stroke-dasharray:1 1;stroke-dashoffset:1}
-@media (prefers-reduced-motion:reduce){.st-ico.sd .ring,.st-ico.sd .arc{stroke-dashoffset:0}}
+/* statement compass: legs open and close with the scroll, the crossbar grows from the middle when it is fully open */
+.st-ico.so .lg{transition:none;transform-box:view-box;transform-origin:32px 14px}
+.st-ico.so .arc{opacity:0;transition:none;stroke-dasharray:0 2}
 /* very fine, light film grain on the dark hero and the about section (blended into the colour, 1 noise pixel per device pixel) */
 .cover.dkh{background-image:url(fine-noise-h.png);background-size:128px 128px;background-blend-mode:overlay}
 .about{background-image:url(fine-noise.png);background-size:128px 128px;background-blend-mode:overlay}
 @media (max-resolution:1.5dppx){.cover.dkh,.about{background-size:256px 256px}}
+/* hero title scroll-out: pre-blurred copies, cross-faded by hero.js */
+.wordmark .wm.wmx{position:relative}
+.wordmark .wm-b{position:absolute;left:0;top:0;width:100%;white-space:nowrap;opacity:0;pointer-events:none;will-change:opacity}
+.wordmark .wm-b.b1{filter:blur(var(--b1,9px))}
+.wordmark .wm-b.b2{filter:blur(var(--b2,24px))}
+.wordmark .wm-t{will-change:opacity}
+.wordmark .wm-b.b3{filter:blur(var(--b3,26px))}

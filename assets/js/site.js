@@ -27,26 +27,21 @@ scan()})();
 ;(()=>{const sc=document.querySelector(".ab-scene");if(!sc||!window.IntersectionObserver)return;new IntersectionObserver(e=>sc.classList.toggle("off",!e[0].isIntersecting)).observe(sc)})();
 
 
-;(()=>{const ic=document.querySelector(".statement .st-ico.sd");if(!ic)return;
-if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-const cmp=ic.querySelector(".cmp"),L=ic.querySelector(".lg.l"),R=ic.querySelector(".lg.r"),ring=ic.querySelector(".ring"),arc=ic.querySelector(".arc");
-const cl=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a))),io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,oo=t=>1-Math.pow(1-t,3);
-let tgt=0,cur=-1,raf=0,vis=!1,last=0;
-const target=()=>{const r=ic.getBoundingClientRect(),vh=innerHeight;return cl(vh-r.top,vh*.05,vh*.72)};
-const set=p=>{
-  const op=oo(cl(p,.04,.3));                      // legs open
-  const dr=io(cl(p,.3,.86));                    // one full turn; the right tip draws the ring
-  const lk=oo(cl(p,.84,.98));                     // crossbar locks in
-  L.style.transform=`rotate(${(1-op)*11}deg)`;R.style.transform=`rotate(${-(1-op)*11}deg)`;
-  cmp.style.transform=`rotate(${dr*360}deg)`;
-  ring.style.strokeDashoffset=(1-dr).toFixed(4);
-  arc.style.strokeDashoffset=(1-lk).toFixed(4);
-  ic.style.opacity=(.15+.85*oo(cl(p,0,.12))).toFixed(3);
-};
+;(()=>{const ic=document.querySelector(".statement .st-ico.so");if(!ic)return;
+const L=ic.querySelector(".lg.l"),R=ic.querySelector(".lg.r"),arc=ic.querySelector(".arc");
+const cl=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a))),io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+let cur=-1,raf=0,vis=!1,last=0;
+// passage of the mark through the viewport: 0 = just entering at the bottom, 1 = leaving at the top
+const pos=()=>{const r=ic.getBoundingClientRect(),vh=innerHeight;return cl(vh-r.top,0,vh+r.height)};
+// openness: opens on the way up, stays open in the reading zone, closes again as it leaves
+const open=p=>io(cl(p,.1,.42))*(1-io(cl(p,.66,.96)));
+const set=s=>{const a=(1-s)*13;L.style.transform=`rotate(${(-a).toFixed(3)}deg)`;R.style.transform=`rotate(${a.toFixed(3)}deg)`;
+  const x=cl(s,.72,1);arc.style.strokeDasharray=`${x.toFixed(4)} 2`;arc.style.strokeDashoffset=(-(1-x)/2).toFixed(4);arc.style.opacity=x>.002?1:0};
 const tick=now=>{raf=0;const dt=Math.min(.05,last?(now-last)/1e3:.016);last=now;
-  tgt=target();cur=cur<0?tgt:cur+(tgt-cur)*Math.min(1,dt*9);set(cur);
-  if(vis&&Math.abs(tgt-cur)>.0005)raf=requestAnimationFrame(tick);else last=0};
+  const t=open(pos());cur=cur<0?t:cur+(t-cur)*Math.min(1,dt*7);set(cur);
+  if(vis&&Math.abs(t-cur)>.0005)raf=requestAnimationFrame(tick);else last=0};
 const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){set(1);return}
 addEventListener("scroll",()=>{vis&&go()},{passive:!0});addEventListener("resize",go);
-new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()},{rootMargin:"20% 0px"}).observe(ic);
-set(target());})();
+new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()},{rootMargin:"10% 0px"}).observe(ic);
+set(open(pos()));})();
