@@ -112,8 +112,8 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
 @media (max-resolution:1.5dppx){.about{background-size:256px 256px}}
 /* hero title scroll-out: real blur, driven by the scroll timeline on the compositor (smooth, continuous) */
 @supports (animation-timeline:scroll()){
-.cover.dkh .wordmark h1{will-change:filter,transform;animation:wmout linear both;animation-timeline:scroll(root);animation-range:0 95vh}
-@keyframes wmout{0%{filter:blur(0);transform:scale(1);animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{filter:blur(.075em);transform:scale(.93)}}}
+.cover.dkh .wordmark{will-change:filter,transform;transform-origin:50% 55%;animation:wmout linear both;animation-timeline:scroll(root);animation-range:0 95vh}
+@keyframes wmout{0%{filter:blur(0);transform:scale(1);animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{filter:blur(clamp(9px,1.6vw,30px));transform:scale(.93)}}}
 /* hero grain: a layer above the dots (they sit "behind" it, in space), below the type; it shifts as you scroll */
 .cover.dkh{overflow:clip}
 .cover.dkh .hgrain{position:absolute;inset:-128px;z-index:1;pointer-events:none;background:url(fine-noise-h.png) 0 0/192px 192px;mix-blend-mode:overlay;will-change:transform}
