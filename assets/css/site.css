@@ -104,3 +104,15 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
 .work{z-index:2}
 .work>.halo{top:-260px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 260px);mask-image:linear-gradient(to bottom,transparent 0,#000 260px)}
 .work>.halo i{top:260px}
+/* statement compass: scroll-driven drawing (legs open, compass turns once around and its tip draws the ring) */
+.statement .st-ico.sd{width:clamp(62px,4.9vw,80px);margin-bottom:clamp(14px,1.6vw,22px)}
+.st-ico.sd .lg,.st-ico.sd .cmp,.st-ico.sd .arc,.st-ico.sd .ring{transition:none}
+.st-ico.sd .cmp{transform-box:view-box;transform-origin:32px 38px}
+.st-ico.sd .lg{transform-box:view-box;transform-origin:32px 14px}
+.st-ico.sd .ring{stroke-dasharray:1 1;stroke-dashoffset:1;opacity:.45}
+.st-ico.sd .arc{opacity:1;stroke-dasharray:1 1;stroke-dashoffset:1}
+@media (prefers-reduced-motion:reduce){.st-ico.sd .ring,.st-ico.sd .arc{stroke-dashoffset:0}}
+/* very fine, light film grain on the dark hero and the about section (blended into the colour, 1 noise pixel per device pixel) */
+.cover.dkh{background-image:url(fine-noise-h.png);background-size:128px 128px;background-blend-mode:overlay}
+.about{background-image:url(fine-noise.png);background-size:128px 128px;background-blend-mode:overlay}
+@media (max-resolution:1.5dppx){.cover.dkh,.about{background-size:256px 256px}}

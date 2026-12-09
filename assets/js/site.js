@@ -6,7 +6,14 @@ const ua=navigator.userAgent,safari=/Safari\//.test(ua)&&!/Chrome|Chromium|CriOS
 const num=c=>{const m=(c||"").match(/[\d.]+/g);return m?m.map(Number):null},hex=a=>"#"+a.slice(0,3).map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
 const pageBg=()=>{const v=getComputedStyle(H).getPropertyValue("--bg").trim();if(/^#[0-9a-f]{3}$/i.test(v))return"#"+[...v.slice(1)].map(x=>x+x).join("");if(/^#[0-9a-f]{6}$/i.test(v))return v.toLowerCase();const a=num(v);return a&&a.length>=3?hex(a):"#ffffff"};
 let Z=[],T=null,Bm=null,last="",NH=nav.offsetHeight;
-const scan=()=>{Z=[];NH=nav.offsetHeight;const vw=innerWidth,sy=scrollY;document.querySelectorAll("main *,body>footer").forEach(e=>{const r=e.getBoundingClientRect();if(r.width<vw*.95||r.height<40)return;const a=num(getComputedStyle(e).backgroundColor);if(!a||a.length<3||(a.length>3&&a[3]<.85))return;if(.299*a[0]+.587*a[1]+.114*a[2]>=90)return;Z.push({t:r.top+sy,b:r.bottom+sy,c:hex(a)})});upd(!0)};
+const stickyShift=e=>{const n=e.nextElementSibling,r=e.getBoundingClientRect();const nat=n?n.getBoundingClientRect().top-e.offsetHeight:r.top;return nat-r.top};
+let pend=!1;
+const scan=()=>{if(H.classList.contains("is-dark")){pend=!0;return}pend=!1;
+Z=[];NH=nav.offsetHeight;const vw=innerWidth,sy=scrollY,stk=[];
+document.querySelectorAll("main *,body>footer").forEach(e=>{const cs=getComputedStyle(e);if(cs.position==="sticky")stk.push([e,stickyShift(e)]);
+const r=e.getBoundingClientRect();if(r.width<vw*.95||r.height<40)return;const a=num(cs.backgroundColor);if(!a||a.length<3||(a.length>3&&a[3]<.85))return;if(.299*a[0]+.587*a[1]+.114*a[2]>=90)return;
+let d=0;for(const[k,v]of stk)if(k===e||k.contains(e)){d=v;break}
+Z.push({t:r.top+sy+d,b:r.bottom+sy+d,c:hex(a)})});upd(!0)};
 const at=y=>{let c=null;for(const z of Z)if(y>=z.t&&y<z.b)c=z.c;return c};
 const mk=(cls)=>{const d=document.createElement("div");d.className="uitint "+cls;d.setAttribute("aria-hidden","true");document.body.append(d);return d};
 const paint=(el,c)=>{if(!el||el.dataset.c===c)return el;const n=el.cloneNode(!1);n.dataset.c=c;n.style.backgroundColor=c;el.replaceWith(n);return n};
@@ -15,8 +22,31 @@ let raf=0;const upd=f=>{raf=0;const y=scrollY,vh=innerHeight,nm=y+NH/2,dz=at(nm)
 nav.classList.toggle("dk",!!dz);const k=top+bot;if(!f&&k===last)return;last=k;meta.setAttribute("content",top);if(safari){T=paint(T,top);Bm=paint(Bm,bot)}};
 addEventListener("scroll",()=>{raf||(raf=requestAnimationFrame(()=>upd()))},{passive:!0});
 let st=0;const soon=()=>{clearTimeout(st);st=setTimeout(scan,150)};addEventListener("resize",soon);addEventListener("load",soon);window.ResizeObserver&&new ResizeObserver(soon).observe(document.body);
-new MutationObserver(()=>upd(!0)).observe(H,{attributes:!0,attributeFilter:["class"]});
+let wasDark=H.classList.contains("is-dark"),dt2=0;new MutationObserver(()=>{upd(!0);const d=H.classList.contains("is-dark");if(wasDark&&!d){clearTimeout(dt2);dt2=setTimeout(scan,1100)}wasDark=d}).observe(H,{attributes:!0,attributeFilter:["class"]});
 scan()})();
 ;(()=>{const sc=document.querySelector(".ab-scene");if(!sc||!window.IntersectionObserver)return;new IntersectionObserver(e=>sc.classList.toggle("off",!e[0].isIntersecting)).observe(sc)})();
 
 
+;(()=>{const ic=document.querySelector(".statement .st-ico.sd");if(!ic)return;
+if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+const cmp=ic.querySelector(".cmp"),L=ic.querySelector(".lg.l"),R=ic.querySelector(".lg.r"),ring=ic.querySelector(".ring"),arc=ic.querySelector(".arc");
+const cl=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a))),io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,oo=t=>1-Math.pow(1-t,3);
+let tgt=0,cur=-1,raf=0,vis=!1,last=0;
+const target=()=>{const r=ic.getBoundingClientRect(),vh=innerHeight;return cl(vh-r.top,vh*.05,vh*.72)};
+const set=p=>{
+  const op=oo(cl(p,.04,.3));                      // legs open
+  const dr=io(cl(p,.3,.86));                    // one full turn; the right tip draws the ring
+  const lk=oo(cl(p,.84,.98));                     // crossbar locks in
+  L.style.transform=`rotate(${(1-op)*11}deg)`;R.style.transform=`rotate(${-(1-op)*11}deg)`;
+  cmp.style.transform=`rotate(${dr*360}deg)`;
+  ring.style.strokeDashoffset=(1-dr).toFixed(4);
+  arc.style.strokeDashoffset=(1-lk).toFixed(4);
+  ic.style.opacity=(.15+.85*oo(cl(p,0,.12))).toFixed(3);
+};
+const tick=now=>{raf=0;const dt=Math.min(.05,last?(now-last)/1e3:.016);last=now;
+  tgt=target();cur=cur<0?tgt:cur+(tgt-cur)*Math.min(1,dt*9);set(cur);
+  if(vis&&Math.abs(tgt-cur)>.0005)raf=requestAnimationFrame(tick);else last=0};
+const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+addEventListener("scroll",()=>{vis&&go()},{passive:!0});addEventListener("resize",go);
+new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()},{rootMargin:"20% 0px"}).observe(ic);
+set(target());})();
