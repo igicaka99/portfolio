@@ -29,7 +29,7 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
 .ab-bico{width:28%;height:auto}.ab-bico circle{fill:#f3f3f1}
 .ab-scene.off .ab-badge .ring{animation-play-state:paused}
 @keyframes abspin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.ab-badge .ring{animation:none}}
+
 .about .ab-grid{grid-template-columns:7fr 1.2fr 4fr;grid-template-areas:"quote . side";align-items:start}.about .ab-grid .quote{align-self:start}
 @media (max-width:809px){
  .about .ab-scene{padding:8px 0 72px;margin-bottom:40px}
@@ -108,12 +108,18 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
 .st-ico.so .lg{transition:none;transform-box:view-box;transform-origin:32px 14px}
 .st-ico.so .arc{opacity:0;transition:none;stroke-dasharray:0 2}
 /* very fine, light film grain on the dark hero and the about section (blended into the colour, 1 noise pixel per device pixel) */
-.about{background-image:url(fine-noise.png);background-size:128px 128px;background-blend-mode:overlay}
-@media (max-resolution:1.5dppx){.about{background-size:256px 256px}}
+
 /* hero title scroll-out: real blur, driven by the scroll timeline on the compositor (smooth, continuous) */
 @supports (animation-timeline:scroll()){
 .cover.dkh .wordmark{will-change:filter,transform;transform-origin:50% 55%;animation:wmout linear both;animation-timeline:scroll(root);animation-range:0 95vh}
 @keyframes wmout{0%{filter:blur(0);transform:scale(1);animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{filter:blur(clamp(9px,1.6vw,30px));transform:scale(.93)}}}
 /* hero grain: a layer above the dots (they sit "behind" it, in space), below the type; it shifts as you scroll */
 .cover.dkh{overflow:clip}
-.cover.dkh .hgrain{position:absolute;inset:-128px;z-index:1;pointer-events:none;background:url(fine-noise-h.png) 0 0/192px 192px;mix-blend-mode:overlay;will-change:transform}
+/* statement emblem: static compass, its words slowly turning around it (same ring as the about badge) */
+.statement .st-emb{position:relative;display:grid;place-items:center;width:clamp(128px,10.6vw,156px);aspect-ratio:1;margin:0 auto clamp(14px,1.6vw,22px);color:var(--ink)}
+.st-emb .ring{position:absolute;inset:0;width:100%;height:100%;animation:abspin 30s linear infinite;will-change:transform}
+.st-emb text{font-family:var(--mono);font-size:13px;letter-spacing:.08em;fill:currentColor;text-transform:uppercase}
+.st-emb .st-cmp{width:28%;height:auto;overflow:visible}
+.st-emb .st-cmp circle{fill:var(--bg);transition:fill .9s var(--ease)}
+.st-emb.off .ring{animation-play-state:paused}
+@media (max-width:809px){.statement .st-emb{width:124px}.st-emb text{font-size:14px}}

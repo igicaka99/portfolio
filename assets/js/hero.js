@@ -22,10 +22,6 @@ const soft=document.createElement("canvas");soft.width=soft.height=64;
 
 let W=0,H=0,dpr=1,hz=64,P=[],raf=0,last=0,t0=performance.now(),inView=!0;
 let cx=0,cy=0,rx=0,ry=0,sq=.62,T={cx:0,cy:0,rx:0,ry:0},seeded=!1,small=!1,scY=scrollY,scS=scrollY,vel=0;
-// --- grain above the dots, below the type; it jumps to a new frame as the page scrolls (film-like), still when you stop
-const gr=document.createElement("div");gr.className="hgrain";gr.setAttribute("aria-hidden","true");hx.after(gr);
-let gY=scrollY;const grain=()=>{if(Math.abs(scrollY-gY)<5)return;gY=scrollY;const r=()=>Math.round(Math.random()*192-96);gr.style.transform=`translate3d(${r()}px,${r()}px,0)`};
-
 const M={x:-1e4,y:-1e4,tx:-1e4,ty:-1e4,on:!1,nx:0,ny:0};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
@@ -87,7 +83,7 @@ function draw(){
 function tick(now){raf=0;const dt=Math.min(.05,last?(now-last)/1e3:.016);last=now;step(dt,(now-t0)/1e3);draw();loop()}
 // animate only while the hero can be seen (sticky: stop once the page covers it)
 function loop(){const on=inView&&!document.hidden&&scrollY<innerHeight*1.15;if(on&&!raf&&W)raf=requestAnimationFrame(tick);if(!on)last=0}
-addEventListener("scroll",()=>{scY=scrollY;if(scY<=2)measure();if(scY<innerHeight*1.2)grain();if(!raf)loop()},{passive:!0});
+addEventListener("scroll",()=>{scY=scrollY;if(scY<=2)measure();if(!raf)loop()},{passive:!0});
 
 const loc=e=>{M.tx=e.clientX;M.ty=e.clientY;if(!M.on){M.x=M.tx;M.y=M.ty}M.on=!0};
 cover.addEventListener("pointermove",loc,{passive:!0});

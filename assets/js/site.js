@@ -27,20 +27,4 @@ scan()})();
 ;(()=>{const sc=document.querySelector(".ab-scene");if(!sc||!window.IntersectionObserver)return;new IntersectionObserver(e=>sc.classList.toggle("off",!e[0].isIntersecting)).observe(sc)})();
 
 
-;(()=>{const ic=document.querySelector(".statement .st-ico.so");if(!ic)return;
-const L=ic.querySelector(".lg.l"),R=ic.querySelector(".lg.r"),arc=ic.querySelector(".arc");
-const cl=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a))),io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-let cur=-1,raf=0,vis=!1,last=0;
-// passage of the mark through the viewport: 0 = just entering at the bottom, 1 = leaving at the top
-const pos=()=>{const r=ic.getBoundingClientRect(),vh=innerHeight;return cl(vh-r.top,0,vh+r.height)};
-// openness: opens on the way up, stays open in the reading zone, closes again as it leaves
-const open=p=>io(cl(p,.1,.42))*(1-io(cl(p,.66,.96)));
-const set=s=>{const a=(1-s)*13;L.style.transform=`rotate(${(-a).toFixed(3)}deg)`;R.style.transform=`rotate(${a.toFixed(3)}deg)`;
-  const x=cl(s,.72,1);arc.style.strokeDasharray=`${x.toFixed(4)} 2`;arc.style.strokeDashoffset=(-(1-x)/2).toFixed(4);arc.style.opacity=x>.002?1:0};
-const tick=now=>{raf=0;const dt=Math.min(.05,last?(now-last)/1e3:.016);last=now;
-  const t=open(pos());cur=cur<0?t:cur+(t-cur)*Math.min(1,dt*7);set(cur);
-  if(vis&&Math.abs(t-cur)>.0005)raf=requestAnimationFrame(tick);else last=0};
-const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
-addEventListener("scroll",()=>{vis&&go()},{passive:!0});addEventListener("resize",go);
-new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()},{rootMargin:"10% 0px"}).observe(ic);
-set(open(pos()));})();
+;(()=>{const e=document.querySelector(".statement .st-emb");if(!e||!window.IntersectionObserver)return;new IntersectionObserver(x=>e.classList.toggle("off",!x[0].isIntersecting)).observe(e)})();
