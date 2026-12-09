@@ -123,3 +123,7 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
 .st-emb .st-cmp circle{fill:var(--bg);transition:fill .9s var(--ease)}
 .st-emb.off .ring{animation-play-state:paused}
 @media (max-width:809px){.statement .st-emb{width:124px}.st-emb text{font-size:14px}}
+/* statement emblem centred between the ticker and the label (text stays where it was) */
+.stack>.statement{padding-top:103px}
+.stack>.statement .st-emb{margin-bottom:99px}
+@media (max-width:809px){.stack>.statement{padding-top:66px}.stack>.statement .st-emb{margin-bottom:58px}}
