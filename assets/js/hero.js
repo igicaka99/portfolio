@@ -1,92 +1,87 @@
-/* Home hero: particles orbiting the wordmark, soft colour fields, periodic title roll */
+/* Home hero: fine drafting grid with drifting dots + rising spark particles (monochrome), grain via CSS */
 (()=>{
-const cover=document.querySelector(".cover"),hx=cover&&cover.querySelector(".hx");if(!hx)return;
-const cv=hx.querySelector("canvas"),g=cv.getContext("2d"),wm=cover.querySelector(".wordmark h1"),wt=cover.querySelector(".wm-t");
-const rm=matchMedia("(prefers-reduced-motion: reduce)").matches,touch=matchMedia("(hover: none)").matches,TAU=Math.PI*2;
-// dots only, in three depths: far = tiny and slow, near = bigger, softer and quicker -> a sense of space
-let W=0,H=0,dpr=1,P=[],cx=0,cy=0,rx=0,ry=0,vis=!0,raf=0,last=0,t0=performance.now(),pulse=0;
-const M={x:-1e4,y:-1e4,tx:-1e4,ty:-1e4,on:!1};
-const rnd=(a,b)=>a+Math.random()*(b-a);
-function seed(n){
-  P=[];
-  for(let i=0;i<n;i++){
-    const u=Math.random(),z=u<.55?rnd(.15,.4):u<.88?rnd(.45,.7):rnd(.78,1); // depth
-    const orb=Math.random()<.6;
-    P.push({
-      z,orb,a:rnd(0,TAU),k:Math.pow(Math.random(),.6)*1.25+.7,
-      w:(Math.random()<.8?1:-1)*rnd(.02,.06)*(.5+z),tl:rnd(-.2,.2),
-      fx:rnd(0,W),fy:rnd(0,H),vx:rnd(-6,6)*(.4+z),vy:rnd(-4,4)*(.4+z),
-      r:z<.42?rnd(.7,1.3):z<.72?rnd(1.6,2.8):rnd(4,8.5),
-      al:z<.42?rnd(.3,.55):z<.72?rnd(.5,.8):rnd(.14,.26),
-      soft:z>.75,ph:rnd(0,TAU),wb:rnd(.3,.8),
-      dx:0,dy:0,ux:0,uy:0,px:0,py:0
-    });
-  }
-  P.sort((a,b)=>a.z-b.z);
-}
+const cover=document.querySelector(".cover.dkh"),hx=cover&&cover.querySelector(".hx");if(!hx)return;
+const cv=hx.querySelector("canvas"),g=cv.getContext("2d");if(!g)return;
+const rm=matchMedia("(prefers-reduced-motion: reduce)").matches,touch=matchMedia("(hover: none)").matches;
+const SLOW=rm?.45:1;
 
+// --- drafting grid: 1 horizontal + 5 vertical hairlines, two dots riding each line
+const grid=document.createElement("div");grid.className="hgrid";grid.setAttribute("aria-hidden","true");
+grid.innerHTML='<i class="hz"></i>'+[0,1,2,3,4].map(i=>`<span class="vl v${i}"><b></b><b></b></span>`).join("");
+hx.insertBefore(grid,cv);
+const dots=[...grid.querySelectorAll("b")].map((el,i)=>{
+  let sp=.09+((i*55)%180)/1000;if(i%2)sp=-sp;          // fraction of the line per second of scroll-progress
+  return{el,start:((i*17)%80+10)/100,sp,drift:(i%2?-1:1)*(.006+((i*7)%5)/700)}});
+
+// --- spark sprite: soft white core -> transparent (drawn once, reused)
+const spr=document.createElement("canvas");spr.width=spr.height=48;
+{const c=spr.getContext("2d"),r=c.createRadialGradient(24,24,0,24,24,24);
+ r.addColorStop(0,"rgba(255,253,248,1)");r.addColorStop(.16,"rgba(255,253,248,.9)");r.addColorStop(.4,"rgba(255,253,248,.28)");r.addColorStop(1,"rgba(255,253,248,0)");
+ c.fillStyle=r;c.fillRect(0,0,48,48)}
+
+let W=0,H=0,dpr=1,P=[],raf=0,last=0,t0=performance.now(),pulse=0,awake=!0,inView=!0;
+let scY=scrollY,scS=scrollY,vel=0,prog=0;
+const M={x:-1e4,y:-1e4,tx:-1e4,ty:-1e4,on:!1,nx:0,ny:0};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+function make(p,anywhere){
+  const z=Math.pow(Math.random(),1.35)*.85+.15;          // depth 0.15 (far) .. 1 (near); more far ones
+  p.z=z;p.x=rnd(-.05,1.05)*W;p.y=anywhere?rnd(0,H):H+rnd(10,60);
+  p.vy=rnd(14,34)*(.35+z);p.vx=rnd(-5,5)*(.35+z);
+  p.sw=rnd(.5,2);p.sa=rnd(4,16)*(.4+z);p.ph=rnd(0,6.283);
+  p.r=.55+z*z*2.3;p.al=(.22+z*.62)*rnd(.75,1);p.tw=rnd(.6,1.8);
+  p.dx=p.dy=p.ux=p.uy=0;p.px=p.x;p.py=p.y;p.a=0;return p}
 function size(){
   const r=cover.getBoundingClientRect();if(!r.width)return;
   W=r.width;H=r.height;dpr=Math.min(2,devicePixelRatio||1);
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);g.setTransform(dpr,0,0,dpr,0,0);
-  const w=wm.getBoundingClientRect();
-  cx=w.left-r.left+w.width/2;cy=w.top-r.top+w.height*.52;rx=w.width*.56;ry=Math.max(w.height*.95,H*.2);
-  const n=Math.round(Math.max(34,Math.min(touch?48:80,W*H/(touch?7000:15000))));
-  if(Math.abs(P.length-n)>8||!P.length)seed(n);
+  const n=Math.round(Math.min(touch?120:260,Math.max(70,W*H/(touch?2600:5200))));
+  while(P.length<n)P.push(make({},!0));P.length=n;
+  for(const p of P)if(p.x>W+40||p.y>H+80)make(p,!0);
 }
 function step(dt,t){
   M.x+=(M.tx-M.x)*Math.min(1,dt*14);M.y+=(M.ty-M.y)*Math.min(1,dt*14);
-  pulse*=Math.exp(-dt*2.2);
-  const R=touch?120:150,R2=R*R;
+  const tnx=M.on?M.tx/W-.5:0,tny=M.on?M.ty/H-.5:0;M.nx+=(tnx-M.nx)*Math.min(1,dt*3);M.ny+=(tny-M.ny)*Math.min(1,dt*3);
+  // scroll: smoothed position + velocity -> sparks speed up and swirl when you scroll fast
+  scS+=(scY-scS)*Math.min(1,dt*6);const v=Math.min(1,Math.abs(scY-scS)/(H*.25));vel+=(v-vel)*Math.min(1,dt*5);
+  const mul=(1+vel*7)*SLOW,turb=1+vel*4;pulse*=Math.exp(-dt*2.4);
+  const R=touch?110:150,R2=R*R;
   for(const p of P){
-    let bx,by;
-    if(p.orb){
-      p.a+=p.w*dt;
-      const wob=1+.06*Math.sin(t*p.wb+p.ph),ex=Math.cos(p.a)*rx*p.k*wob,ey=Math.sin(p.a)*ry*p.k*.62*wob;
-      bx=cx+ex*Math.cos(p.tl)-ey*Math.sin(p.tl);by=cy+ex*Math.sin(p.tl)+ey*Math.cos(p.tl);
-    }else{
-      p.fx+=p.vx*dt;p.fy+=(p.vy+Math.sin(t*.6+p.ph)*4)*dt;
-      if(p.fx<-20)p.fx=W+20;if(p.fx>W+20)p.fx=-20;if(p.fy<-20)p.fy=H+20;if(p.fy>H+20)p.fy=-20;
-      bx=p.fx;by=p.fy;
-    }
-    // pointer: push away, spring back
-    let x=bx+p.dx,y=by+p.dy;
-    if(M.on){const ddx=x-M.x,ddy=y-M.y,d2=ddx*ddx+ddy*ddy;if(d2<R2&&d2>.01){const d=Math.sqrt(d2),f=(1-d/R)**2*2600*(.35+p.z);p.ux+=ddx/d*f*dt;p.uy+=ddy/d*f*dt}}
-    if(pulse>.01){const ddx=x-cx,ddy=y-cy,d=Math.hypot(ddx,ddy)||1;p.ux+=ddx/d*pulse*140*dt;p.uy+=ddy/d*pulse*140*dt}
-    p.ux+=-p.dx*7*dt;p.uy+=-p.dy*7*dt;const k=Math.exp(-dt*3.2);p.ux*=k;p.uy*=k;
-    p.dx+=p.ux*dt;p.dy+=p.uy*dt;
-    const pz=(p.z-.5)*2;p.px=bx+p.dx-(M.on?(M.x-W/2)*.025*pz:0);p.py=by+p.dy-(M.on?(M.y-H/2)*.025*pz:0);
+    p.y-=p.vy*dt*mul;p.x+=(p.vx*mul+Math.sin(t*p.sw+p.ph)*p.sa*turb)*dt;
+    if(p.y<-30||p.x<-60||p.x>W+60){make(p,!1);continue}
+    let x=p.x+p.dx,y=p.y+p.dy;
+    if(M.on){const ax=x-M.x,ay=y-M.y,d2=ax*ax+ay*ay;if(d2<R2&&d2>.01){const d=Math.sqrt(d2),f=(1-d/R)**2*2200*(.3+p.z);p.ux+=ax/d*f*dt;p.uy+=ay/d*f*dt}}
+    p.ux+=-p.dx*6*dt;p.uy+=-p.dy*6*dt;const k=Math.exp(-dt*3);p.ux*=k;p.uy*=k;p.dx+=p.ux*dt;p.dy+=p.uy*dt;
+    // depth parallax with the pointer: near sparks move more
+    p.px=x-M.nx*36*(p.z-.4);p.py=y-M.ny*24*(p.z-.4);
+    p.a=p.al*(.72+.28*Math.sin(t*p.tw+p.ph*2));
   }
+  // dots riding the grid lines
+  prog=Math.max(0,Math.min(1.2,scS/H));
+  for(const d of dots){let f=d.start+prog*d.sp*4+t*d.drift*SLOW;f=((f%1)+1)%1;d.el.style.transform=`translate3d(0,${(f*H).toFixed(1)}px,0)`}
 }
 function draw(){
-  g.clearRect(0,0,W,H);
-  for(const p of P){
-    if(p.soft){
-      const gr=g.createRadialGradient(p.px,p.py,0,p.px,p.py,p.r*1.6);
-      gr.addColorStop(0,`rgba(243,243,241,${p.al})`);gr.addColorStop(.55,`rgba(243,243,241,${p.al*.75})`);gr.addColorStop(1,"rgba(243,243,241,0)");
-      g.fillStyle=gr;g.beginPath();g.arc(p.px,p.py,p.r*1.6,0,TAU);g.fill();
-    }else{g.fillStyle=`rgba(243,243,241,${p.al})`;g.beginPath();g.arc(p.px,p.py,p.r,0,TAU);g.fill()}
-  }
+  g.globalCompositeOperation="source-over";g.clearRect(0,0,W,H);g.globalCompositeOperation="lighter";
+  for(const p of P){const s=p.r*7;g.globalAlpha=p.a;g.drawImage(spr,p.px-s/2,p.py-s/2,s,s)}
+  g.globalAlpha=1;
 }
 function tick(now){
   raf=0;const dt=Math.min(.05,last?(now-last)/1e3:.016);last=now;
-  step(rm?dt*.45:dt,(now-t0)/1e3*(rm?.45:1));draw();
-  if(vis&&!document.hidden)raf=requestAnimationFrame(tick);
+  const t=(now-t0)/1e3;step(dt,t);draw();loop();
 }
-const go=()=>{if(!raf){last=0;raf=requestAnimationFrame(tick)}};
-// pointer (mouse anywhere over the hero; touch moves without blocking the scroll)
-const loc=e=>{const r=cover.getBoundingClientRect();M.tx=e.clientX-r.left;M.ty=e.clientY-r.top;if(!M.on){M.x=M.tx;M.y=M.ty}M.on=!0;
-  hx.style.setProperty("--mx",((e.clientX-r.left)/r.width-.5).toFixed(3));hx.style.setProperty("--my",((e.clientY-r.top)/r.height-.5).toFixed(3))};
+// run only while the hero can be seen (it is sticky; once the white page covers it, stop)
+function loop(){awake=inView&&!document.hidden&&scrollY<innerHeight*1.15;if(awake&&!raf&&W)raf=requestAnimationFrame(tick);if(!awake)last=0}
+addEventListener("scroll",()=>{scY=scrollY;if(!raf)loop()},{passive:!0});
+
+// pointer: repel + parallax; click / tap sends a soft shock wave
+const loc=e=>{const r=cover.getBoundingClientRect();M.tx=e.clientX-r.left;M.ty=e.clientY-r.top;if(!M.on){M.x=M.tx;M.y=M.ty}M.on=!0};
 cover.addEventListener("pointermove",loc,{passive:!0});
-cover.addEventListener("pointerdown",e=>{loc(e);
-  // tap / click: a soft shock wave from that point
-  for(const p of P){const dx=p.px-M.tx,dy=p.py-M.ty,d=Math.hypot(dx,dy)||1;if(d<320){const f=(1-d/320)*520;p.ux+=dx/d*f;p.uy+=dy/d*f}}},{passive:!0});
+cover.addEventListener("pointerdown",e=>{loc(e);for(const p of P){const ax=p.px-M.tx,ay=p.py-M.ty,d=Math.hypot(ax,ay)||1;if(d<300){const f=(1-d/300)*480;p.ux+=ax/d*f;p.uy+=ay/d*f}}},{passive:!0});
 const off=()=>{M.on=!1;M.tx=M.ty=-1e4};
 cover.addEventListener("pointerleave",off);cover.addEventListener("pointerup",e=>{e.pointerType!=="mouse"&&setTimeout(off,250)});cover.addEventListener("pointercancel",off);
-addEventListener("resize",size);
-document.addEventListener("visibilitychange",()=>{document.hidden||go()});
-const start=()=>{size();go()};
-document.fonts&&document.fonts.ready?document.fonts.ready.then(start):start();
-window.IntersectionObserver&&new IntersectionObserver(e=>{vis=e[0].isIntersecting;vis&&go()}).observe(cover);
-setTimeout(size,2800); // wordmark finishes its intro scale; re-measure the orbit
+
+let rzT;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{size();loop()},120)});
+document.addEventListener("visibilitychange",loop);
+window.IntersectionObserver&&new IntersectionObserver(e=>{inView=e[0].isIntersecting;loop()}).observe(cover);
+size();loop();
 })();

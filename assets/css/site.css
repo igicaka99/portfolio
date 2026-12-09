@@ -72,4 +72,31 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
  .cover.dkh .mid,.cover.dkh .crow.bottom{animation:dkup linear both;animation-timeline:scroll(root);animation-range:0 90vh}
 }
 @keyframes dkdim{to{opacity:.6}}@keyframes dkup{to{translate:0 -12vh;opacity:.2}}
-.loaded @media (max-width:809px){
+/* hero v6: drafting grid + rising sparks (hero.js) */
+.cover .hx{--hz:64px}
+.hgrid{position:absolute;inset:0;pointer-events:none}
+.hgrid .hz{position:absolute;left:0;right:0;top:var(--hz);height:1px;background:#ffffff1c}
+.hgrid .vl{position:absolute;top:0;bottom:0;width:1px;background:#ffffff1c}
+.hgrid .v0{left:calc(var(--pad) / 2)}
+.hgrid .v1{left:calc(var(--pad) / 2 + (100% - var(--pad)) * .25)}
+.hgrid .v2{left:50%;top:var(--hz)}
+.hgrid .v3{left:calc(var(--pad) / 2 + (100% - var(--pad)) * .75)}
+.hgrid .v4{left:calc(100% - var(--pad) / 2 - 1px)}
+.hgrid .vl b{position:absolute;left:0;top:0;width:5px;height:5px;margin:-2.5px 0 0 -2px;border-radius:50%;background:#ffffff5c;box-shadow:0 0 5px #ffffff2e;will-change:transform}
+.hgrid .v2 b{top:calc(var(--hz) * -1)}
+@media (max-width:809px){.cover .hx{--hz:56px}.hgrid .v1,.hgrid .v3{display:none}}
+.cover .hx:after{background:url(grain.png);background-size:90px 90px;opacity:1;mix-blend-mode:normal;z-index:1}
+@media (max-resolution:1.5dppx){.cover .hx:after{background-size:180px 180px}}
+/* about: compact info block under the card (desktop) */
+@media (min-width:810px){
+.about .ab-grid{display:grid;width:min(100%,1000px);margin:0 auto;grid-template-columns:1fr;grid-template-areas:"quote" "side";row-gap:clamp(40px,4vw,60px)}
+.about .ab-grid .quote{grid-area:quote;max-width:21ch;font-size:clamp(30px,3vw,44px);align-self:start}
+.about .ab-side{grid-area:side;display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:0 clamp(28px,3.2vw,52px)}
+.about .ab-side .blk{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-top:18px}
+.about .ab-side h3{font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin-bottom:18px}
+.about .exl{gap:8px}
+.about .job{grid-template-columns:92px 1fr;gap:10px;margin-bottom:16px}
+.about .job:last-child{margin-bottom:0}
+.about .ab-side p{line-height:1.75}
+}
+.about .exl.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
