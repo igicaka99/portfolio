@@ -128,25 +128,8 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
 .stack>.statement .st-emb{margin-bottom:99px}
 @media (max-width:809px){.stack>.statement{padding-top:66px}.stack>.statement .st-emb{margin-bottom:58px}}
 
-/* ===== identity type: Sofia Sans Extra Condensed (OFL) — the name and every headline ===== */
-@font-face{font-family:"Sofia X";src:url(../fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
-@font-face{font-family:"Sofia X";src:url(../fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0400-045F,U+2116}
-:root{--name:"Sofia X","Bebas Neue",Impact,sans-serif}
-.cover.dkh .wordmark h1{font-family:var(--name);font-weight:640;text-transform:uppercase;letter-spacing:.004em;line-height:.8;font-size:clamp(76px,18.4vw,390px)}
+/* hero name in the house display face, with the same air "Portfolio." had */
+.cover.dkh .wordmark h1{font-size:clamp(64px,14.8vw,300px)}
 .cover.dkh .wordmark h1 .l2{display:inline}
-.cover.dkh .wordmark>.cap{align-self:flex-start;margin-top:.4em}
-.nav .home .rl>span:first-child{font-family:var(--name);font-weight:640;font-size:23px;letter-spacing:.02em;text-transform:uppercase;line-height:1}
-.d:not(.wm){font-family:var(--name);font-weight:640;text-transform:uppercase;letter-spacing:.005em}
-.ticker .t{font-size:clamp(40px,3.9vw,58px);letter-spacing:.01em}
-.work .side h2{font-size:clamp(62px,7.4vw,112px);line-height:.84;letter-spacing:.004em}
-.services .head h2{font-size:clamp(76px,12vw,180px);letter-spacing:.004em}
-.contact h2{font-size:clamp(96px,23vw,440px);letter-spacing:.004em}
-.ab-card h2{font-size:clamp(54px,6vw,88px);letter-spacing:.006em}
-.stat b{font-family:var(--name);font-weight:640;font-size:clamp(66px,8.6vw,126px);letter-spacing:-.005em;font-variant-numeric:normal}
-.meta .n.d{font-size:clamp(30px,2.6vw,40px);letter-spacing:.01em}
-@media (max-width:809px){.cover.dkh .wordmark h1{font-size:30vw;line-height:.82}.cover.dkh .wordmark h1 .l2{display:block}.nav .home .rl>span:first-child{font-size:20px}
- .ticker .t{font-size:34px}.contact h2{font-size:clamp(64px,20vw,96px)}.ab-card h2{font-size:52px}}
-.p-meta .num{letter-spacing:-.01em}
-.p-meta h1{font-size:64px;line-height:.92;letter-spacing:.006em}
-@media (max-width:809px){.p-meta h1{font-size:50px}}
-@media (min-width:1200px){.p-meta h1{font-size:calc(64 * var(--u,1px))}}
+@media (max-width:809px){.cover.dkh .wordmark h1{font-size:22vw;line-height:.86}.cover.dkh .wordmark h1 .l2{display:block}}
+
