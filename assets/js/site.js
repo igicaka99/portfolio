@@ -16,11 +16,14 @@ let d=0;for(const[k,v]of stk)if(k===e||k.contains(e)){d=v;break}
 Z.push({t:r.top+sy+d,b:r.bottom+sy+d,c:hex(a)})});upd(!0)};
 const at=y=>{let c=null;for(const z of Z)if(y>=z.t&&y<z.b)c=z.c;return c};
 const mk=(cls)=>{const d=document.createElement("div");d.className="uitint "+cls;d.setAttribute("aria-hidden","true");document.body.append(d);return d};
-const paint=(el,c)=>{if(!el||el.dataset.c===c)return el;const n=el.cloneNode(!1);n.dataset.c=c;n.style.backgroundColor=c;el.replaceWith(n);return n};
+const paint=(el,c,force)=>{if(!el||(!force&&el.dataset.c===c))return el;const n=el.cloneNode(!1);n.dataset.c=c;n.style.backgroundColor=c;el.replaceWith(n);return n};
 if(safari){T=mk("t")}
 let raf=0;const upd=f=>{raf=0;const y=scrollY,vh=innerHeight,nm=y+NH/2,dz=at(nm),top=dz||pageBg(),bot=at(y+vh-2)||pageBg();
 nav.classList.toggle("dk",!!dz);const k=top+bot;if(!f&&k===last)return;last=k;meta.setAttribute("content",top);if(safari){T=paint(T,top);Bm=paint(Bm,bot)}};
-addEventListener("scroll",()=>{raf||(raf=requestAnimationFrame(()=>upd()))},{passive:!0});
+let idle=0;const settle=()=>{clearTimeout(idle);idle=setTimeout(()=>{upd(!0);if(safari){T=paint(T,T&&T.dataset.c||pageBg(),!0)}},140)};
+addEventListener("scroll",()=>{raf||(raf=requestAnimationFrame(()=>upd()));settle()},{passive:!0});
+addEventListener("touchend",settle,{passive:!0});addEventListener("scrollend",settle);
+addEventListener("pageshow",()=>{scan();settle()});document.addEventListener("visibilitychange",()=>{document.hidden||(upd(!0),settle())});
 let st=0;const soon=()=>{clearTimeout(st);st=setTimeout(scan,150)};addEventListener("resize",soon);addEventListener("load",soon);window.ResizeObserver&&new ResizeObserver(soon).observe(document.body);
 let wasDark=H.classList.contains("is-dark"),dt2=0;new MutationObserver(()=>{upd(!0);const d=H.classList.contains("is-dark");if(wasDark&&!d){clearTimeout(dt2);dt2=setTimeout(scan,1100)}wasDark=d}).observe(H,{attributes:!0,attributeFilter:["class"]});
 scan()})();
@@ -28,3 +31,9 @@ scan()})();
 
 
 ;(()=>{const e=document.querySelector(".statement .st-emb");if(!e||!window.IntersectionObserver)return;new IntersectionObserver(x=>e.classList.toggle("off",!x[0].isIntersecting)).observe(e)})();
+;(()=>{const h=document.querySelector(".nav .home.hm");if(!h||!document.querySelector(".cover.dkh"))return;
+const cl=v=>Math.min(1,Math.max(0,v)),sm=t=>t*t*(3-2*t);let r=0,last=-1;
+const f=()=>{r=0;const vh=innerHeight,y=scrollY;let p;
+  if(innerWidth<810)p=cl((y-vh*.1)/(vh*.32));else{const b=cl((y-10)/(Math.max(11,vh*.55)-10));p=cl((b-.1)/.5)}
+  p=sm(p);if(Math.abs(p-last)<.002)return;last=p;h.style.setProperty("--np",p.toFixed(3))};
+addEventListener("scroll",()=>{r||(r=requestAnimationFrame(f))},{passive:!0});addEventListener("resize",f);addEventListener("pageshow",f);f()})();

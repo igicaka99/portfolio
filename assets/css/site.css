@@ -114,7 +114,6 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
 .cover.dkh .wordmark{will-change:filter,transform;transform-origin:50% 55%;animation:wmout linear both;animation-timeline:scroll(root);animation-range:0 95vh}
 @keyframes wmout{0%{filter:blur(0);transform:scale(1);animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{filter:blur(clamp(9px,1.6vw,30px));transform:scale(.93)}}}
 /* hero grain: a layer above the dots (they sit "behind" it, in space), below the type; it shifts as you scroll */
-.cover.dkh{overflow:clip}
 /* statement emblem: static compass, its words slowly turning around it (same ring as the about badge) */
 .statement .st-emb{position:relative;display:grid;place-items:center;width:clamp(128px,10.6vw,156px);aspect-ratio:1;margin:0 auto clamp(14px,1.6vw,22px);color:var(--ink)}
 .st-emb .ring{position:absolute;inset:0;width:100%;height:100%;animation:abspin 30s linear infinite;will-change:transform}
@@ -133,3 +132,16 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
 .cover.dkh .wordmark h1 .l2{display:inline}
 @media (max-width:809px){.cover.dkh .wordmark h1{font-size:22vw;line-height:.86}.cover.dkh .wordmark h1 .l2{display:block}}
 
+/* home top bar: the compass stands where the name will be; as you scroll the mark turns into the name (no double name next to the big title) */
+.nav .home.hm{--np:0}
+.nav .home.hm .rl{opacity:var(--np);filter:blur(calc((1 - var(--np)) * 3px))}
+.nav .home.hm .hmk{position:absolute;left:50%;top:50%;width:15px;line-height:0;pointer-events:none;opacity:calc(1 - var(--np) * 1.6);transform:translate(-50%,-50%) scale(calc(1 - var(--np) * .3)) rotate(calc(var(--np) * -70deg));filter:blur(calc(var(--np) * 3px))}
+.nav .home.hm .hmk svg{display:block;width:100%;height:auto}
+.nav .home.hm .hmk .pv{fill:var(--bg)}
+.nav.dk .home.hm .hmk .pv{fill:#0c0c0c}
+@media (max-width:809px){.nav .home.hm .hmk{left:0;width:14px;transform:translate(0,-50%) scale(calc(1 - var(--np) * .3)) rotate(calc(var(--np) * -70deg));transform-origin:50% 50%}
+/* phone hero: the name sits on the left margin, on the same axis as the labels */
+.cover.dkh .mid{align-items:flex-start;padding:0 var(--pad);text-align:left}
+.cover.dkh .wordmark{justify-content:flex-start;transform-origin:0 55%}
+.cover.dkh .wordmark h1{font-size:25vw}
+.cover.dkh .tagline{text-align:left}}
