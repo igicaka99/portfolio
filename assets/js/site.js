@@ -11,15 +11,15 @@ let pend=!1;
 const scan=()=>{if(H.classList.contains("is-dark")){pend=!0;return}pend=!1;
 Z=[];NH=nav.offsetHeight;const vw=innerWidth,sy=scrollY,stk=[];
 document.querySelectorAll("main *,body>footer").forEach(e=>{const cs=getComputedStyle(e);if(cs.position==="sticky")stk.push([e,stickyShift(e)]);
-const r=e.getBoundingClientRect();if(r.width<vw*.95||r.height<40)return;const a=num(cs.backgroundColor);if(!a||a.length<3||(a.length>3&&a[3]<.85))return;if(.299*a[0]+.587*a[1]+.114*a[2]>=90)return;
+const r=e.getBoundingClientRect();if(r.width<vw*.95||r.height<40)return;const tn=e.dataset.tint,a=tn?null:num(cs.backgroundColor);if(!tn){if(!a||a.length<3||(a.length>3&&a[3]<.85))return;if(.299*a[0]+.587*a[1]+.114*a[2]>=90)return}
 let d=0;for(const[k,v]of stk)if(k===e||k.contains(e)){d=v;break}
-Z.push({t:r.top+sy+d,b:r.bottom+sy+d,c:hex(a)})});upd(!0)};
-const at=y=>{let c=null;for(const z of Z)if(y>=z.t&&y<z.b)c=z.c;return c};
+Z.push({t:r.top+sy+d,b:r.bottom+sy+d,c:tn||hex(a),k:!!tn})});upd(!0)};
+let zk=!1;const at=(y,f)=>{let c=null,k=!1;for(const z of Z)if(y>=z.t&&y<z.b){c=z.c;k=z.k}if(f)zk=k;return c};
 const mk=(cls)=>{const d=document.createElement("div");d.className="uitint "+cls;d.setAttribute("aria-hidden","true");document.body.append(d);return d};
 const paint=(el,c,force)=>{if(!el||(!force&&el.dataset.c===c))return el;const n=el.cloneNode(!1);n.dataset.c=c;n.style.backgroundColor=c;el.replaceWith(n);return n};
 if(safari){T=mk("t")}
-let raf=0;const upd=f=>{raf=0;const y=scrollY,vh=innerHeight,nm=y+NH/2,dz=at(nm),top=dz||pageBg(),bot=at(y+vh-2)||pageBg();
-nav.classList.toggle("dk",!!dz);const k=top+bot;if(!f&&k===last)return;last=k;meta.setAttribute("content",top);if(safari){T=paint(T,top);Bm=paint(Bm,bot)}};
+let raf=0;const upd=f=>{raf=0;const y=scrollY,vh=innerHeight,nm=y+NH/2,dz=at(nm,1),top=dz||pageBg(),bot=at(y+vh-2)||pageBg();
+nav.classList.toggle("dk",!!dz);zk?nav.style.setProperty("--zc",dz):nav.style.removeProperty("--zc");const k=top+bot;if(!f&&k===last)return;last=k;meta.setAttribute("content",top);if(safari){T=paint(T,top);Bm=paint(Bm,bot)}};
 let idle=0;const settle=()=>{clearTimeout(idle);idle=setTimeout(()=>{upd(!0);if(safari){T=paint(T,T&&T.dataset.c||pageBg(),!0)}},140)};
 addEventListener("scroll",()=>{raf||(raf=requestAnimationFrame(()=>upd()));settle()},{passive:!0});
 addEventListener("touchend",settle,{passive:!0});addEventListener("scrollend",settle);
