@@ -1,5 +1,5 @@
 /* Home hero background: "Blue sky" — the gradient engine's SKY shader (GetLayers recipe), maths kept verbatim.
-   Rendered off-screen in WebGL and copied into the hero's canvas; soft by nature, so it renders at 1 CSS px per pixel and is stretched. */
+   Rendered off-screen in WebGL and copied into the hero's canvas; soft by nature, so it renders at .6 px per CSS px and is stretched. */
 (()=>{
 const host=document.querySelector(".cover.dkh .hx");if(!host)return;
 function be(e) {
@@ -232,7 +232,7 @@ try{
   gl=t;
 }catch(e){cv.remove();return}
 
-const Q=Math.max(.25,Math.min(2,+(new URLSearchParams(location.search).get("skyq"))||1));   // pixels per CSS px (test hook)
+const Q=Math.max(.25,Math.min(2,+(new URLSearchParams(location.search).get("skyq"))||.6));   // pixels per CSS px: the sky is soft, .6 looks the same as full size at a third of the GPU cost (?skyq= to test)
 let T=recipe.startT,W=0,H=0,raf=0,last=0,inView=!0,drawn=!1;
 function size(){
   const r=host.getBoundingClientRect();if(r.width<1||r.height<1)return!1;
