@@ -185,3 +185,43 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
  @keyframes lgslide{0%{transform:translateX(var(--lx,0px));animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{transform:translateX(0)}}
  @keyframes rlin{0%{opacity:0;animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{opacity:1}}
 }}
+
+/* hero name in capitals: one line, one block (desktop and phone). JS fits it to the measure; these sizes are the first paint */
+.cover.dkh .wordmark h1{text-transform:uppercase;letter-spacing:-.045em;line-height:.8;font-size:clamp(56px,11.4vw,240px)}
+.cover.dkh .wordmark h1 .wm-t{white-space:nowrap}
+@media (min-width:810px){:lang(bg) .cover.dkh .wordmark h1{font-size:clamp(52px,10.2vw,220px)}}
+@media (max-width:809px){
+ .cover.dkh .wordmark h1{font-size:15.2vw;line-height:.86}
+ :lang(bg) .cover.dkh .wordmark h1{font-size:13.6vw}
+ .cover.dkh .wordmark h1 .l2{display:inline}
+}
+
+/* desktop top bar on home: what I do stands where the name will be, and turns into the name as you scroll */
+.nav .home.hm .svc{display:none}
+@media (min-width:810px){
+ .cover.dkh .crow.top{display:none}
+ .nav .home.hm{position:relative;left:auto!important;transform:none!important}
+ .nav .home.hm .svc{display:block;position:absolute;left:0;top:50%;white-space:nowrap;pointer-events:none;color:var(--muted);opacity:calc(1 - var(--np) * 2);transform:translateY(calc(-50% - var(--np) * 7px));filter:blur(calc(var(--np) * 3px))}
+ .nav.dk .home.hm .svc{color:#f3f3f19c}
+ .nav .home.hm .rl{opacity:calc(var(--np) * 2 - 1);transform:translateY(calc((1 - var(--np)) * 7px));filter:blur(calc((1 - var(--np)) * 3px))}
+}
+
+/* about: the tools list is gone — expertise and experience side by side on desktop */
+@media (min-width:810px){.about .ab-side{grid-template-columns:1fr 1.25fr}}
+/* about on the phone: organised like the desktop — small mono heads on a hairline, expertise as a running line, compact jobs */
+@media (max-width:809px){
+ .about .ab-grid{gap:44px}
+ .about .ab-side{display:flex;flex-direction:column;gap:30px}
+ .about .ab-side .blk{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-top:16px}
+ .about .ab-side h3{font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin-bottom:14px}
+ .about .exl{display:block;font-size:14px;line-height:1.75}
+ .about .exl li{display:inline}
+ .about .exl li:not(:last-child):after{content:"  /  ";white-space:pre;opacity:.4}
+ .about .job{grid-template-columns:86px 1fr;gap:10px;margin-bottom:16px}
+ .about .job:last-child{margin-bottom:0}
+ .about .job b{font-size:16px}
+ .about .quote{font-size:30px}
+ /* services → how I work → contact: separated, without the empty screens */
+ .services{padding-bottom:64px}
+ .process .pin{height:auto;top:max(68px,calc(50svh - 250px));padding:20px var(--pad) 20px;justify-content:flex-start}
+}

@@ -47,3 +47,9 @@ addEventListener("scroll",()=>{r||(r=requestAnimationFrame(f))},{passive:!0});ad
 if(window.CSS&&CSS.supports("animation-timeline:scroll()"))return;const b=p.firstChild;let r=0;
 const u=()=>{r=0;const m=document.documentElement.scrollHeight-innerHeight,f=m>0?Math.min(1,Math.max(0,scrollY/m)):0;b.style.transform=`translateX(${((f-1)*100).toFixed(3)}%)`;b.style.opacity=f>.012?1:f/.012};
 addEventListener("scroll",()=>{r||(r=requestAnimationFrame(u))},{passive:!0});addEventListener("resize",u);u()})();
+
+/* hero name in capitals on one line: fit it to the measure (desktop ~74% of the width, phone the full text column) */
+(()=>{const h=document.querySelector(".cover.dkh .wordmark h1"),t=h&&h.querySelector(".wm-t");if(!t)return;
+const mid=h.closest(".mid");const fit=()=>{h.style.fontSize="";const W=document.documentElement.clientWidth,fs=parseFloat(getComputedStyle(h).fontSize),w=t.offsetWidth;
+ if(!w||!fs)return;const pad=Math.max(16,parseFloat(getComputedStyle(mid).paddingLeft)||20),target=W<810?W-2*pad:W*.72;h.style.fontSize=(fs*target/w).toFixed(2)+"px"};
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(fit,120)});document.fonts?document.fonts.ready.then(fit):fit();fit()})();
