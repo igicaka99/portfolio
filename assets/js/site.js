@@ -83,14 +83,14 @@ let was=!1,tm=0;new MutationObserver(()=>{const on=H.classList.contains("lb-open
    the hero on the home page. Project pages: the contact block covers the end of the project. Home: Services covers the About section.
    Sticky does the holding natively; JS only drives the dim/recede through a smoothed follower */
 (()=>{const H=document.documentElement,nv=document.querySelector("body>.nav");
-const cover=(m,f)=>{m.classList.add("cvr-h");f.classList.add("cvr-c");const dm=document.createElement("i");dm.className="cvr-dim";dm.setAttribute("aria-hidden","true");m.after(dm);
+const cover=(m,f,D=.64)=>{m.classList.add("cvr-h");f.classList.add("cvr-c");const dm=document.createElement("i");dm.className="cvr-dim";dm.setAttribute("aria-hidden","true");m.after(dm);
  let fh=1,tg=0,cc=-1,rf=0,lt=0,on=!1;
  const ap=p=>{if(p<=.0005){if(on){on=!1;m.style.transform="";dm.style.opacity="0";nv&&nv.style.removeProperty("--cvd")}return}on=!0;
-  m.style.transform=`translate3d(0,${(-p*4).toFixed(3)}svh,0) scale(${(1-p*.065).toFixed(4)})`;dm.style.opacity=(p*.64).toFixed(3);nv&&nv.style.setProperty("--cvd",(p*.64).toFixed(3))};
+  m.style.transform=`translate3d(0,${(-p*4).toFixed(3)}svh,0) scale(${(1-p*.065).toFixed(4)})`;dm.style.opacity=(p*D).toFixed(3);nv&&nv.style.setProperty("--cvd",(p*D).toFixed(3))};
  const st=n=>{rf=0;const k=Math.min(.05,Math.max(0,(n-lt)/1e3));lt=n;let c=cc+(tg-cc)*(1-Math.exp(-k*16));Math.abs(tg-c)<6e-4&&(c=tg);cc=c;ap(c);c!==tg&&(rf=requestAnimationFrame(st))};
  const sc=()=>{const vh=innerHeight,t=f.getBoundingClientRect().top;tg=Math.min(1,Math.max(0,(vh-t)/Math.min(vh,fh)));if(cc<0){cc=tg;ap(tg);return}rf||(lt=performance.now(),rf=requestAnimationFrame(st))};
  const meas=()=>{m.style.setProperty("--mh",m.offsetHeight+"px");fh=Math.max(1,f.offsetHeight);sc()};
  addEventListener("scroll",sc,{passive:!0});addEventListener("resize",meas);window.ResizeObserver&&new ResizeObserver(meas).observe(m);addEventListener("pageshow",()=>{cc=-1;sc()});meas()};
 const m=document.querySelector("body>main"),f=document.querySelector("body>footer.contact");
 if(m&&f&&m.querySelector(":scope>section.project")){H.classList.add("cvr");cover(m,f)}
-const ab=document.querySelector("main>section.about"),sv=ab&&ab.nextElementSibling;if(sv&&sv.matches("section.services")){H.classList.add("cvr");cover(ab,sv)}})();
+const ab=document.querySelector("main>section.about"),sv=ab&&ab.nextElementSibling;if(sv&&sv.matches("section.services")){H.classList.add("cvr");cover(ab,sv,.42)}})();
