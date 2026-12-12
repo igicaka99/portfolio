@@ -59,5 +59,5 @@ const cap=h.parentElement.querySelector(":scope>.cap"),wm=h;const place=()=>{if(
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(fit,120)});document.fonts?document.fonts.ready.then(fit):fit();fit()})();
 
 /* logo band: the looping copy forwards clicks to the original, so the viewer opens the right logo (motion: the ticker engine, jt) */
-(()=>{const sets=document.querySelectorAll(".marks .mk-set");if(sets.length<2)return;const a=[...sets[0].querySelectorAll(".mk")],b=[...sets[1].querySelectorAll(".mk")];
-b.forEach((el,i)=>el.addEventListener("click",e=>{e.preventDefault();a[i]&&a[i].click()}))})();
+(()=>{const sets=[...document.querySelectorAll(".marks .mk-set")];if(sets.length<2)return;const a=[...sets[0].querySelectorAll(".mk")];
+sets.slice(1).forEach(st=>[...st.querySelectorAll(".mk")].forEach((el,i)=>el.addEventListener("click",e=>{e.preventDefault();a[i]&&a[i].click()})))})();

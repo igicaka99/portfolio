@@ -240,7 +240,7 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
    drag / swipe / trackpad to send it either way, it glides back to its cruise). Edges fade into the page like the services ticker */
 .marks{position:relative;padding:var(--mt) 0 var(--mb);--air:clamp(120px,12vw,180px);--mt:calc(var(--air) + 70px);--mb:var(--air);--u:clamp(.62px,.064vw,.92px);--g:clamp(84px,8.4vw,136px)}
 .work:has(.marks){padding-bottom:0}
-.mk-head{display:flex;justify-content:flex-start;margin:0 auto clamp(34px,4vw,56px)}
+.mk-head{display:flex;justify-content:center;margin:0 auto clamp(64px,6.4vw,96px)}
 .mk-row{position:relative;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%)}
 .mk-row.drag{cursor:grabbing}
 .mk-track{display:flex;width:max-content;will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0)}
@@ -253,9 +253,12 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
 html:not(.is-dark) .mk img{filter:invert(1)}
 @media (hover:hover){.mk:hover{opacity:1}}
 .mk:focus{outline:none}.mk:focus-visible{opacity:1}
-@media (max-width:809px){.marks{--air:84px;--mt:calc(var(--air) + 22px);--u:.62px;--g:64px}.mk-head{margin-bottom:26px}.mk{opacity:.85}.mk-row{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%)}}
+@media (max-width:809px){.marks{--air:84px;--mt:calc(var(--air) + 22px);--u:.62px;--g:64px}.mk-head{margin-bottom:46px}.mk{opacity:.85}.mk-row{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%)}}
 /* the logo viewer on the home page: no page-wide blur behind it (too heavy on phones on a long page) — a deeper veil instead;
    and it lets touches through as soon as it starts closing */
 html:has(.marks).lb-open body>:is(nav,main,footer){filter:none}
 html:has(.marks) .lb{background:#0b0b0bf2}
 .lb:not(.on){pointer-events:none}
+
+/* phone: project titles and their tags centred under the image */
+@media (max-width:809px){.work .item .meta{align-items:center;text-align:center}.work .item .meta .n{justify-content:center;text-align:center}}
