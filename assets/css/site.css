@@ -270,3 +270,9 @@ html:has(.marks) .mp.on{background-color:#0a0a0ae6}
    the viewer's own box (and its captions) keeps the visible viewport */
 .lb{background:transparent!important}
 .lb:before{content:"";position:fixed;left:0;right:0;top:-60px;height:calc(100lvh + 160px);background:var(--veil,#0c0c0cb8);z-index:-1}
+
+/* iPhone: Safari never paints fixed layers under its bottom bar, so the veil is continued by an in-page layer placed at the
+   current scroll position (the page is held still while the viewer is open) */
+.lb-floor{position:absolute;left:0;right:0;z-index:49;pointer-events:none;opacity:0;transition:opacity .45s var(--ease);background:#0c0c0cb8}
+html:has(.marks) .lb-floor{background:#0b0b0bf2}
+html.lb-open .lb-floor{opacity:1}

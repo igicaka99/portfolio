@@ -71,3 +71,8 @@ const inPanel=t=>{const pnl=t&&t.closest&&t.closest(".mp-panel");return pnl&&pnl
 document.addEventListener("wheel",e=>{if(!open())return;const p=inPanel(e.target);if(p){const up=e.deltaY<0;if((up&&p.scrollTop<=0)||(!up&&p.scrollTop+p.clientHeight>=p.scrollHeight-1))e.preventDefault();return}e.preventDefault()},{passive:!1});
 document.addEventListener("touchmove",e=>{if(!open())return;if(inPanel(e.target))return;e.preventDefault()},{passive:!1});
 addEventListener("keydown",e=>{if(open()&&[" ","PageDown","PageUp","ArrowDown","ArrowUp","Home","End"].includes(e.key)&&!/INPUT|TEXTAREA/.test((e.target.tagName||"")))e.preventDefault()});})();
+
+/* in-page continuation of the viewer veil under Safari's bottom bar */
+(()=>{const H=document.documentElement;if(!document.querySelector(".lb"))return;const fl=document.createElement("div");fl.className="lb-floor";fl.setAttribute("aria-hidden","true");document.body.appendChild(fl);
+const place=()=>{const vh=Math.max(innerHeight,(window.visualViewport&&visualViewport.height)||0);fl.style.top=Math.round(scrollY-80)+"px";fl.style.height=Math.round(vh+360)+"px"};
+let was=!1,tm=0;new MutationObserver(()=>{const on=H.classList.contains("lb-open");if(on&&!was){clearTimeout(tm);place()}if(!on&&was){clearTimeout(tm);tm=setTimeout(()=>{H.classList.contains("lb-open")||(fl.style.height="0px")},520)}was=on}).observe(H,{attributes:!0,attributeFilter:["class"]})})();
