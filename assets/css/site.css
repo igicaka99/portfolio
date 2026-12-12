@@ -314,3 +314,7 @@ html.cvr .nav:before{background-image:linear-gradient(rgb(0 0 0/var(--cvd,0)),rg
 .contact .pn .pv .t b{font-size:20px}
 .contact .pn .pv .arr{width:40px;height:40px}}
 @media (min-width:810px){.contact .pn{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:end}.contact .pn .t b{font-size:clamp(44px,5.2vw,88px)}}
+
+/* home logo band: more room under the logos, so About starts covering them later and they get a proper moment on screen */
+.marks{--mb:max(var(--air),calc(44svh - 40px))}
+@media (max-width:809px){.marks{--mb:max(var(--air),calc(38svh - 30px))}}
