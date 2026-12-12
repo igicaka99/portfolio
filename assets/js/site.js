@@ -57,3 +57,7 @@ const cap=h.parentElement.querySelector(":scope>.cap"),wm=h;const place=()=>{if(
  const tn=[...h.querySelectorAll(".l2")].pop()||t,txt=tn.lastChild&&tn.lastChild.nodeType===3?tn.lastChild:tn.firstChild;if(!txt||!txt.length)return;const rg=document.createRange();rg.setStart(txt,txt.length-1);rg.setEnd(txt,txt.length);
  const r=rg.getBoundingClientRect(),b=wm.getBoundingClientRect();if(!b.width)return;const k=wm.offsetWidth/b.width,cx=((r.left+r.width/2)-b.left)*k;cap.style.translate="-50% 0";cap.style.left=cx.toFixed(1)+"px"};
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(fit,120)});document.fonts?document.fonts.ready.then(fit):fit();fit()})();
+
+/* logo band: the second (looping) copy forwards clicks to the original, so the viewer opens the right logo */
+(()=>{const sets=document.querySelectorAll(".marks .mk-set");if(sets.length<2)return;const a=[...sets[0].querySelectorAll(".mk")],b=[...sets[1].querySelectorAll(".mk")];
+b.forEach((el,i)=>el.addEventListener("click",e=>{e.preventDefault();a[i]&&a[i].click()}))})();
