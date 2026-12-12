@@ -19,7 +19,7 @@ const mk=(cls)=>{const d=document.createElement("div");d.className="uitint "+cls
 const paint=(el,c,force)=>{if(!el||(!force&&el.dataset.c===c))return el;const n=el.cloneNode(!1);n.dataset.c=c;n.style.backgroundColor=c;el.replaceWith(n);return n};
 if(safari){T=mk("t")}
 let raf=0;const upd=f=>{raf=0;const vh=innerHeight,y=Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight-vh)),nm=y+NH/2,dz=at(nm,1),top=dz||pageBg(),bot=at(y+vh-2)||pageBg();
-nav.classList.toggle("dk",!!dz);zk?nav.style.setProperty("--zc",dz):nav.style.removeProperty("--zc");const k=top+bot;if(!f&&k===last)return;last=k;meta.setAttribute("content",top);if(safari){T=paint(T,top);Bm=paint(Bm,bot)}};
+{const was=nav.classList.contains("dk"),wz=nav.style.getPropertyValue("--zc"),nz=zk&&dz?dz:"";if(was!==!!dz||wz!==nz){nav.classList.add("snap");nav.classList.toggle("dk",!!dz);nz?nav.style.setProperty("--zc",nz):nav.style.removeProperty("--zc");nav.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>nav.classList.remove("snap")))}}const k=top+bot;if(!f&&k===last)return;last=k;meta.setAttribute("content",top);if(safari){T=paint(T,top);Bm=paint(Bm,bot)}};
 let idle=0;const settle=()=>{clearTimeout(idle);idle=setTimeout(()=>{upd(!0);if(safari){T=paint(T,T&&T.dataset.c||pageBg(),!0)}},140)};
 addEventListener("scroll",()=>{raf||(raf=requestAnimationFrame(()=>upd()));settle()},{passive:!0});
 addEventListener("touchend",settle,{passive:!0});addEventListener("scrollend",settle);

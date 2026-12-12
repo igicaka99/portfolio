@@ -285,3 +285,5 @@ html.lb-open .lb-floor{opacity:1}
 @media (max-width:809px){.steps.sd.scrub .step:before{transition:background .12s linear!important}}
 /* phone steps are driven by a smoothed JS follower now (no scroll timeline): keep the dot timing and give the line its own layer */
 @media (max-width:809px){.steps.scrub .step:before{transition:background .12s linear!important}.steps.scrub .rail i{will-change:transform}}
+/* phone: the bar changes between dark and light at the exact moment the content under it does (no half-second fade that left a dark bar over light content), and the Safari tint sliver no longer shows as a separate strip above the bar */
+@media (max-width:809px){.nav.snap,.nav.snap:before,.nav.snap *{transition-property:opacity,transform!important}.uitint.t{top:-11px}}
