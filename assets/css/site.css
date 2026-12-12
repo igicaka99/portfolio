@@ -155,21 +155,17 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
  @keyframes progx{0%{transform:translateX(-100%);opacity:0}1.2%{opacity:1}100%{transform:translateX(0);opacity:1}}
 }
 
-/* hero: the name in the site's language, and one small line to the client under it (house mono), with air between them.
-   On desktop it starts on the second drafting line (where the П/P of the surname stands); on the phone everything is centred */
+/* hero: the name in the site's language and, with air under it, one centred two-line sentence to the client in the house mono.
+   What he does (Branding · Packaging · Print · Web) moved up to the top label */
 .cover.dkh .mid{top:48%;gap:0}
-.cover.dkh .tagline.pitch{align-self:stretch;margin-top:clamp(64px,12vh,140px);padding-left:calc(38.889% + 24px);padding-right:var(--pad);text-align:left}
-.pitch p{font-family:var(--mono);font-size:13px;line-height:1.75;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-.pitch .pl{color:#f3f3f1}
-.pitch .pl br{display:none}
-.pitch .pk{color:#f3f3f19c}
+.cover.dkh .tagline.pitch{align-self:stretch;margin-top:clamp(64px,12vh,140px);padding:0 var(--pad);text-align:center}
+.pitch p{font-family:var(--mono);font-size:13px;line-height:1.75;letter-spacing:.06em;text-transform:uppercase;color:#f3f3f1}
 @media (max-width:809px){
  .cover.dkh .mid{align-items:center;text-align:center;top:46%}
  .cover.dkh .wordmark{justify-content:center;transform-origin:50% 55%}
  .cover.dkh .wordmark h1{font-size:21vw;line-height:.9}
- .cover.dkh .tagline.pitch{padding:0 var(--pad);margin-top:clamp(48px,8vh,72px);text-align:center}
+ .cover.dkh .tagline.pitch{margin-top:clamp(48px,8vh,72px)}
  .pitch p{font-size:11px;letter-spacing:.05em}
- .pitch .pl br{display:inline}
  .cover.dkh .crow.top{justify-content:center}
  .cover.dkh .crow.bottom a{white-space:nowrap}
 }
