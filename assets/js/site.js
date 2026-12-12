@@ -64,3 +64,10 @@ let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(fit,120)});
 /* logo band: the looping copy forwards clicks to the original, so the viewer opens the right logo (motion: the ticker engine, jt) */
 (()=>{const sets=[...document.querySelectorAll(".marks .mk-set")];if(sets.length<2)return;const a=[...sets[0].querySelectorAll(".mk")];
 sets.slice(1).forEach(st=>[...st.querySelectorAll(".mk")].forEach((el,i)=>el.addEventListener("click",e=>{e.preventDefault();a[i]&&a[i].click()})))})();
+
+/* hold the page still while an overlay is open (instead of overflow:hidden on <html>) */
+(()=>{const H=document.documentElement,open=()=>H.classList.contains("lb-open")||H.classList.contains("fb-open")||H.classList.contains("mp-open");
+const inPanel=t=>{const pnl=t&&t.closest&&t.closest(".mp-panel");return pnl&&pnl.scrollHeight>pnl.clientHeight+1?pnl:null};
+document.addEventListener("wheel",e=>{if(!open())return;const p=inPanel(e.target);if(p){const up=e.deltaY<0;if((up&&p.scrollTop<=0)||(!up&&p.scrollTop+p.clientHeight>=p.scrollHeight-1))e.preventDefault();return}e.preventDefault()},{passive:!1});
+document.addEventListener("touchmove",e=>{if(!open())return;if(inPanel(e.target))return;e.preventDefault()},{passive:!1});
+addEventListener("keydown",e=>{if(open()&&[" ","PageDown","PageUp","ArrowDown","ArrowUp","Home","End"].includes(e.key)&&!/INPUT|TEXTAREA/.test((e.target.tagName||"")))e.preventDefault()});})();
