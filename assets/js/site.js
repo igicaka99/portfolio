@@ -51,5 +51,9 @@ addEventListener("scroll",()=>{r||(r=requestAnimationFrame(u))},{passive:!0});ad
 /* hero name in capitals on one line: fit it to the measure (desktop ~74% of the width, phone the full text column) */
 (()=>{const h=document.querySelector(".cover.dkh .wordmark h1"),t=h&&h.querySelector(".wm-t");if(!t)return;
 const mid=h.closest(".mid");const fit=()=>{h.style.fontSize="";const W=document.documentElement.clientWidth,fs=parseFloat(getComputedStyle(h).fontSize),w=t.offsetWidth;
- if(!w||!fs)return;const pad=Math.max(16,parseFloat(getComputedStyle(mid).paddingLeft)||20),target=W<810?W-2*pad:W*.72;h.style.fontSize=(fs*target/w).toFixed(2)+"px"};
+ if(!w||!fs)return;const pad=Math.max(16,parseFloat(getComputedStyle(mid).paddingLeft)||20),target=W<810?Math.min(W-2*pad,W*.74):W*.72;h.style.fontSize=(fs*target/w).toFixed(2)+"px";place()};
+/* © sits over the name: centred over the last letter on desktop, centred over the whole name on the phone */
+const cap=h.parentElement.querySelector(":scope>.cap"),wm=h;const place=()=>{if(!cap)return;if(innerWidth<810){cap.style.left="50%";cap.style.transform="translateX(-50%)";return}
+ const tn=[...h.querySelectorAll(".l2")].pop()||t,txt=tn.lastChild&&tn.lastChild.nodeType===3?tn.lastChild:tn.firstChild;if(!txt||!txt.length)return;const rg=document.createRange();rg.setStart(txt,txt.length-1);rg.setEnd(txt,txt.length);
+ const r=rg.getBoundingClientRect(),b=wm.getBoundingClientRect();if(!b.width)return;const k=wm.offsetWidth/b.width,cx=((r.left+r.width/2)-b.left)*k;cap.style.transform="translateX(-50%)";cap.style.left=cx.toFixed(1)+"px"};
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(fit,120)});document.fonts?document.fonts.ready.then(fit):fit();fit()})();

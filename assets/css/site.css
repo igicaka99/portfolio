@@ -231,3 +231,7 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
 /* the name in the top bar is set in the display face, like a logotype */
 .nav .home .rl{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:-.02em;text-transform:uppercase}
 @media (max-width:809px){.nav .home .rl{font-size:14px}}
+
+/* © over the name (position set by JS): small, a little above the capitals */
+.cover.dkh .wordmark>.cap{top:auto;bottom:calc(100% + 16px);left:auto;margin:0;white-space:nowrap}
+@media (max-width:809px){.cover.dkh .wordmark>.cap{display:block;font-size:10px;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%)}}
