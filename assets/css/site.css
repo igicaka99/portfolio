@@ -289,8 +289,10 @@ html.lb-open .lb-floor{opacity:1}
 @media (max-width:809px){.nav.snap,.nav.snap:before,.nav.snap *{transition-property:opacity,transform!important}.uitint.t{top:-11px}}
 
 /* project pages: the contact block covers the end of the project (holder: sticky main; see site.js) */
-html.cvr body>main{position:sticky;top:calc(100svh - var(--mh,100svh));z-index:0;transform-origin:50% calc(100% - 50svh)}
-html.cvr body>footer.contact{z-index:2}
+.cvr-h{position:sticky;top:calc(100svh - var(--mh,100svh));z-index:0;transform-origin:50% calc(100% - 50svh)}
+.cvr-c{position:relative;z-index:2}
+/* home: Services covers About — Services and the process that follows it keep a solid page background above the held About */
+main>section.services.cvr-c,main>section.services.cvr-c~.process{position:relative;z-index:2;background:var(--bg)}
 /* the shade is one fixed layer over the whole screen (between the project and the contact block), so the edges around the receding page darken with it */
 .cvr-dim{position:fixed;inset:0;z-index:1;background:#000;opacity:0;pointer-events:none}
 /* the top bar's glass darkens by the same amount, so it reads as part of the receding page */
