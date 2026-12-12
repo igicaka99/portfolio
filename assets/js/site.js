@@ -78,3 +78,15 @@ addEventListener("keydown",e=>{if(open()&&[" ","PageDown","PageUp","ArrowDown","
 (()=>{const H=document.documentElement;if(!document.querySelector(".lb"))return;const fl=document.createElement("div");fl.className="lb-floor";fl.setAttribute("aria-hidden","true");document.body.appendChild(fl);
 const place=()=>{const vh=Math.max(innerHeight,(window.visualViewport&&visualViewport.height)||0);fl.style.top=Math.round(scrollY-80)+"px";fl.style.height=Math.round(vh+360)+"px"};
 let was=!1,tm=0;new MutationObserver(()=>{const on=H.classList.contains("lb-open");if(on&&!was){clearTimeout(tm);place()}if(!on&&was){clearTimeout(tm);tm=setTimeout(()=>{H.classList.contains("lb-open")||(fl.style.height="0px")},520)}was=on}).observe(H,{attributes:!0,attributeFilter:["class"]})})();
+
+/* project pages: at the end the dark contact block slides up over the last screen of the project, which stays where it is, dims and
+   steps back a little — the same idea as the hero on the home page. Sticky does the holding natively; JS only drives the dim/recede */
+(()=>{const H=document.documentElement,m=document.querySelector("body>main"),f=document.querySelector("body>footer.contact");if(!m||!f||!m.querySelector(":scope>section.project"))return;
+H.classList.add("cvr");const dm=document.createElement("i");dm.className="cvr-dim";dm.setAttribute("aria-hidden","true");m.after(dm);
+let fh=1,tg=0,cc=-1,rf=0,lt=0,on=!1;const nv=document.querySelector("body>.nav");
+const meas=()=>{H.style.setProperty("--mh",m.offsetHeight+"px");fh=Math.max(1,f.offsetHeight);sc()};
+const ap=p=>{if(p<=.0005){if(on){on=!1;m.style.transform="";dm.style.opacity="0";nv&&nv.style.removeProperty("--cvd")}return}on=!0;
+ m.style.transform=`translate3d(0,${(-p*4).toFixed(3)}svh,0) scale(${(1-p*.065).toFixed(4)})`;dm.style.opacity=(p*.64).toFixed(3);nv&&nv.style.setProperty("--cvd",(p*.64).toFixed(3))};
+const st=n=>{rf=0;const k=Math.min(.05,Math.max(0,(n-lt)/1e3));lt=n;let c=cc+(tg-cc)*(1-Math.exp(-k*16));Math.abs(tg-c)<6e-4&&(c=tg);cc=c;ap(c);c!==tg&&(rf=requestAnimationFrame(st))};
+const sc=()=>{const vh=innerHeight,t=f.getBoundingClientRect().top;tg=Math.min(1,Math.max(0,(vh-t)/Math.min(vh,fh)));if(cc<0){cc=tg;ap(tg);return}rf||(lt=performance.now(),rf=requestAnimationFrame(st))};
+addEventListener("scroll",sc,{passive:!0});addEventListener("resize",meas);window.ResizeObserver&&new ResizeObserver(meas).observe(m);addEventListener("pageshow",()=>{cc=-1;sc()});meas()})();

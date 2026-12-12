@@ -287,3 +287,11 @@ html.lb-open .lb-floor{opacity:1}
 @media (max-width:809px){.steps.scrub .step:before{transition:background .12s linear!important}.steps.scrub .rail i{will-change:transform}}
 /* phone: the bar changes between dark and light at the exact moment the content under it does (no half-second fade that left a dark bar over light content), and the Safari tint sliver no longer shows as a separate strip above the bar */
 @media (max-width:809px){.nav.snap,.nav.snap:before,.nav.snap *{transition-property:opacity,transform!important}.uitint.t{top:-11px}}
+
+/* project pages: the contact block covers the end of the project (holder: sticky main; see site.js) */
+html.cvr body>main{position:sticky;top:calc(100svh - var(--mh,100svh));z-index:0;transform-origin:50% calc(100% - 50svh)}
+html.cvr body>footer.contact{z-index:2}
+/* the shade is one fixed layer over the whole screen (between the project and the contact block), so the edges around the receding page darken with it */
+.cvr-dim{position:fixed;inset:0;z-index:1;background:#000;opacity:0;pointer-events:none}
+/* the top bar's glass darkens by the same amount, so it reads as part of the receding page */
+html.cvr .nav:before{background-image:linear-gradient(rgb(0 0 0/var(--cvd,0)),rgb(0 0 0/var(--cvd,0)))}
