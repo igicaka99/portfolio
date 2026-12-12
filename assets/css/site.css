@@ -173,16 +173,11 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
  .cover.dkh .tagline.pitch{margin-top:clamp(48px,8vh,72px)}
  .pitch p{font-size:11px;letter-spacing:.05em}
  .pitch br.m{display:inline}
- .nav .home.hm~.links .lang{transform:translateX(calc(var(--lx,0px) * (1 - var(--np,1))));will-change:transform}
+ .nav .home.hm~.links .lang{will-change:transform}
  .cover.dkh .crow.top{justify-content:center}
  .cover.dkh .crow.bottom a{white-space:nowrap}
 }
 
-/* phone, home: the language switch glides from the centre to its corner and the name fades in, driven by the scroll timeline itself */
-@supports (animation-timeline:scroll()){@media (max-width:809px){
- .nav .home.hm~.links .lang{animation:lgslide linear both;animation-timeline:scroll(root);animation-range:10vh 42vh}
- .nav .home.hm .rl{animation:rlin linear both;animation-timeline:scroll(root);animation-range:10vh 42vh;filter:none}
- @keyframes lgslide{0%{transform:translateX(var(--lx,0px));animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{transform:translateX(0)}}
  @keyframes rlin{0%{opacity:0;animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{opacity:1}}
 }}
 
@@ -257,7 +252,7 @@ html:not(.is-dark) .mk img{filter:invert(1)}
 /* the logo viewer on the home page: no page-wide blur behind it (too heavy on phones on a long page) — a deeper veil instead;
    and it lets touches through as soon as it starts closing */
 html:has(.marks).lb-open body>:is(nav,main,footer){filter:none}
-html:has(.marks) .lb{background:#0b0b0bf2}
+html:has(.marks) .lb{background:#0c0c0c}
 .lb:not(.on){pointer-events:none}
 
 /* phone: project titles and their tags centred under the image */
