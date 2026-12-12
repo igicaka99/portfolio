@@ -163,14 +163,25 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
 @media (min-width:810px){:lang(bg) .cover.dkh .wordmark h1{font-size:clamp(60px,12.6vw,256px)}}
 .pitch br.m{display:none}
 .pitch p{font-family:var(--mono);font-size:13px;line-height:1.75;letter-spacing:.06em;text-transform:uppercase;color:#f3f3f1}
+/* © mark hangs off the name's corner without pushing it off centre */
+.cover.dkh .wordmark{position:relative}
+.cover.dkh .wordmark>.cap{position:absolute;left:100%;top:.2em;margin-left:10px}
 @media (max-width:809px){
  .cover.dkh .mid{align-items:center;text-align:center;top:46%}
  .cover.dkh .wordmark{justify-content:center;transform-origin:50% 55%}
- .cover.dkh .wordmark h1{font-size:21vw;line-height:.9}
+ .cover.dkh .wordmark h1{font-size:21vw;line-height:1.01}
  .cover.dkh .tagline.pitch{margin-top:clamp(48px,8vh,72px)}
  .pitch p{font-size:11px;letter-spacing:.05em}
  .pitch br.m{display:inline}
- .nav .lang{transform:translateX(calc(var(--lx,0px) * (1 - var(--np,1))));will-change:transform}
+ .nav .home.hm~.links .lang{transform:translateX(calc(var(--lx,0px) * (1 - var(--np,1))));will-change:transform}
  .cover.dkh .crow.top{justify-content:center}
  .cover.dkh .crow.bottom a{white-space:nowrap}
 }
+
+/* phone, home: the language switch glides from the centre to its corner and the name fades in, driven by the scroll timeline itself */
+@supports (animation-timeline:scroll()){@media (max-width:809px){
+ .nav .home.hm~.links .lang{animation:lgslide linear both;animation-timeline:scroll(root);animation-range:10vh 42vh}
+ .nav .home.hm .rl{animation:rlin linear both;animation-timeline:scroll(root);animation-range:10vh 42vh;filter:none}
+ @keyframes lgslide{0%{transform:translateX(var(--lx,0px));animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{transform:translateX(0)}}
+ @keyframes rlin{0%{opacity:0;animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{opacity:1}}
+}}

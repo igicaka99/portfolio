@@ -18,7 +18,7 @@ let zk=!1;const at=(y,f)=>{let c=null,k=!1;for(const z of Z)if(y>=z.t&&y<z.b){c=
 const mk=(cls)=>{const d=document.createElement("div");d.className="uitint "+cls;d.setAttribute("aria-hidden","true");document.body.append(d);return d};
 const paint=(el,c,force)=>{if(!el||(!force&&el.dataset.c===c))return el;const n=el.cloneNode(!1);n.dataset.c=c;n.style.backgroundColor=c;el.replaceWith(n);return n};
 if(safari){T=mk("t")}
-let raf=0;const upd=f=>{raf=0;const y=scrollY,vh=innerHeight,nm=y+NH/2,dz=at(nm,1),top=dz||pageBg(),bot=at(y+vh-2)||pageBg();
+let raf=0;const upd=f=>{raf=0;const vh=innerHeight,y=Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight-vh)),nm=y+NH/2,dz=at(nm,1),top=dz||pageBg(),bot=at(y+vh-2)||pageBg();
 nav.classList.toggle("dk",!!dz);zk?nav.style.setProperty("--zc",dz):nav.style.removeProperty("--zc");const k=top+bot;if(!f&&k===last)return;last=k;meta.setAttribute("content",top);if(safari){T=paint(T,top);Bm=paint(Bm,bot)}};
 let idle=0;const settle=()=>{clearTimeout(idle);idle=setTimeout(()=>{upd(!0);if(safari){T=paint(T,T&&T.dataset.c||pageBg(),!0)}},140)};
 addEventListener("scroll",()=>{raf||(raf=requestAnimationFrame(()=>upd()));settle()},{passive:!0});
@@ -33,12 +33,13 @@ scan()})();
 ;(()=>{const e=document.querySelector(".statement .st-emb");if(!e||!window.IntersectionObserver)return;new IntersectionObserver(x=>e.classList.toggle("off",!x[0].isIntersecting)).observe(e)})();
 ;(()=>{const h=document.querySelector(".nav .home.hm");if(!h||!document.querySelector(".cover.dkh"))return;
 const cl=v=>Math.min(1,Math.max(0,v)),sm=t=>t*t*(3-2*t);let r=0,last=-1;
+const ST=window.CSS&&CSS.supports("animation-timeline:scroll()");
 const f=()=>{r=0;const vh=innerHeight,y=scrollY;let p;
-  if(innerWidth<810)p=cl((y-vh*.1)/(vh*.32));else{const b=cl((y-10)/(Math.max(11,vh*.55)-10));p=cl((b-.1)/.5)}
+  if(innerWidth<810){if(ST){if(last!==1){last=1;h.style.setProperty("--np","1");nv.style.setProperty("--np","1")}return}p=cl((y-vh*.1)/(vh*.32))}else{const b=cl((y-10)/(Math.max(11,vh*.55)-10));p=cl((b-.1)/.5)}
   p=sm(p);if(Math.abs(p-last)<.002)return;last=p;h.style.setProperty("--np",p.toFixed(3));nv.style.setProperty("--np",p.toFixed(3))};
 /* phone: at the very top the language switch stands in the middle of the bar, and slides to its corner as the name comes in */
 const nv=h.closest(".nav"),lg=nv&&nv.querySelector(".lang");
-const mx=()=>{if(!lg)return;lg.style.transition="none";lg.style.transform="none";const r=lg.getBoundingClientRect();nv.style.setProperty("--lx",(innerWidth/2-(r.left+r.width/2)).toFixed(1)+"px");lg.style.transform="";lg.offsetWidth;lg.style.transition=""};
+const mx=()=>{if(!lg)return;lg.style.transition=lg.style.animation="none";lg.style.transform="none";const r=lg.getBoundingClientRect();nv.style.setProperty("--lx",(innerWidth/2-(r.left+r.width/2)).toFixed(1)+"px");lg.style.transform=lg.style.animation="";lg.offsetWidth;lg.style.transition=""};
 addEventListener("scroll",()=>{r||(r=requestAnimationFrame(f))},{passive:!0});addEventListener("resize",()=>{mx();last=-1;f()});addEventListener("pageshow",f);document.fonts&&document.fonts.ready.then(mx);mx();f()})();
 
 /* scroll progress line in the top bar (CSS scroll timeline; JS only where it is missing) */
