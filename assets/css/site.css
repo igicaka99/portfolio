@@ -145,21 +145,8 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
 .cover.dkh .wordmark{justify-content:flex-start;transform-origin:0 55%}
 .cover.dkh .wordmark h1{font-size:25vw}
 .cover.dkh .tagline{text-align:left}}
-/* hero sky (sky.js): the sky replaces the black. Under-layer = the sky's average look, so the first frame fades in without a jump */
-.cover.dkh{background:#4a8ef0 linear-gradient(180deg in oklab,#a9cdf9 0,#acd1fb 25%,#6ba8f8 50%,#2e7eed 75%,#1e74e7 100%);--muted:#ffffffd6;--line:#ffffff40}
-.js .cover.dkh .hx{transition:opacity 1.4s var(--ease) .1s}
-.cover .hx canvas.sky{z-index:0}
-/* zenith: the sky deepens toward the top, as a real one does — keeps the top bar legible over the pale clouds */
-.cover.dkh .hx:after,.cover.dkh .hx::after{content:""!important;display:block!important;position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(26,98,224,.66) 0,rgba(26,98,224,.44) 7%,rgba(26,98,224,.18) 18%,rgba(26,98,224,0) 32%)!important;background-size:auto!important;opacity:1;mix-blend-mode:normal}
-.cover.dkh .hgrid{z-index:2}
-.cover.dkh .hgrid .hz,.cover.dkh .hgrid .vl{background:#ffffff2b}
-.cover.dkh .hgrid .vl b{background:#fff;opacity:.6}
-.cover.dkh .wordmark h1{text-shadow:0 0 .4em rgba(24,92,214,.22)}
-.nav.dk .home.hm .hmk .pv{fill:none}
 .nav.dk:before{background:color-mix(in srgb,var(--zc,#0c0c0c) 78%,transparent)}
 .nav.dk[style*="--zc"]:before{background:transparent;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-color:#ffffff1f}
-/* the hero dims into a deeper blue (not black) as the page covers it */
-.cover.dkh:after{background:#0b2a6b}
 /* scroll progress: a hairline on the bottom edge of the top bar fills as you move through the page */
 .nav .prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;overflow:hidden}
 .nav .prog b{position:absolute;inset:0;background:currentColor;transform:translateX(-100%);will-change:transform}
