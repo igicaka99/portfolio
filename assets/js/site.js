@@ -35,8 +35,11 @@ scan()})();
 const cl=v=>Math.min(1,Math.max(0,v)),sm=t=>t*t*(3-2*t);let r=0,last=-1;
 const f=()=>{r=0;const vh=innerHeight,y=scrollY;let p;
   if(innerWidth<810)p=cl((y-vh*.1)/(vh*.32));else{const b=cl((y-10)/(Math.max(11,vh*.55)-10));p=cl((b-.1)/.5)}
-  p=sm(p);if(Math.abs(p-last)<.002)return;last=p;h.style.setProperty("--np",p.toFixed(3))};
-addEventListener("scroll",()=>{r||(r=requestAnimationFrame(f))},{passive:!0});addEventListener("resize",f);addEventListener("pageshow",f);f()})();
+  p=sm(p);if(Math.abs(p-last)<.002)return;last=p;h.style.setProperty("--np",p.toFixed(3));nv.style.setProperty("--np",p.toFixed(3))};
+/* phone: at the very top the language switch stands in the middle of the bar, and slides to its corner as the name comes in */
+const nv=h.closest(".nav"),lg=nv&&nv.querySelector(".lang");
+const mx=()=>{if(!lg)return;lg.style.transition="none";lg.style.transform="none";const r=lg.getBoundingClientRect();nv.style.setProperty("--lx",(innerWidth/2-(r.left+r.width/2)).toFixed(1)+"px");lg.style.transform="";lg.offsetWidth;lg.style.transition=""};
+addEventListener("scroll",()=>{r||(r=requestAnimationFrame(f))},{passive:!0});addEventListener("resize",()=>{mx();last=-1;f()});addEventListener("pageshow",f);document.fonts&&document.fonts.ready.then(mx);mx();f()})();
 
 /* scroll progress line in the top bar (CSS scroll timeline; JS only where it is missing) */
 (()=>{const n=document.querySelector(".nav");if(!n||n.querySelector(".prog"))return;const p=document.createElement("i");p.className="prog";p.setAttribute("aria-hidden","true");p.innerHTML="<b></b>";n.appendChild(p);

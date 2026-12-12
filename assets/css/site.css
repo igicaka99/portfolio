@@ -159,6 +159,9 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
    What he does (Branding · Packaging · Print · Web) moved up to the top label */
 .cover.dkh .mid{top:48%;gap:0}
 .cover.dkh .tagline.pitch{align-self:stretch;margin-top:clamp(64px,12vh,140px);padding:0 var(--pad);text-align:center}
+/* the Bulgarian name is wider (Cyrillic): a step smaller so it keeps the same air at the edges as the Latin one */
+@media (min-width:810px){:lang(bg) .cover.dkh .wordmark h1{font-size:clamp(60px,12.6vw,256px)}}
+.pitch br.m{display:none}
 .pitch p{font-family:var(--mono);font-size:13px;line-height:1.75;letter-spacing:.06em;text-transform:uppercase;color:#f3f3f1}
 @media (max-width:809px){
  .cover.dkh .mid{align-items:center;text-align:center;top:46%}
@@ -166,6 +169,8 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
  .cover.dkh .wordmark h1{font-size:21vw;line-height:.9}
  .cover.dkh .tagline.pitch{margin-top:clamp(48px,8vh,72px)}
  .pitch p{font-size:11px;letter-spacing:.05em}
+ .pitch br.m{display:inline}
+ .nav .lang{transform:translateX(calc(var(--lx,0px) * (1 - var(--np,1))));will-change:transform}
  .cover.dkh .crow.top{justify-content:center}
  .cover.dkh .crow.bottom a{white-space:nowrap}
 }
