@@ -236,17 +236,26 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
 .cover.dkh .wordmark>.cap{top:auto;bottom:calc(100% + 16px);left:auto;margin:0;white-space:nowrap}
 @media (max-width:809px){.cover.dkh .wordmark>.cap{display:block;font-size:10px;bottom:calc(100% + 12px);left:50%;translate:-50% 0}}
 
-/* marks & logotypes: a slow band of logos after the projects; edges fade like the services ticker; click opens the logo up close */
+/* logos I designed: a band after the projects, moved by script with physics (cruise, slows right down under the cursor,
+   drag / swipe / trackpad to send it either way, it glides back to its cruise). Edges fade into the page like the services ticker */
 .marks{position:relative;padding:clamp(96px,11vw,170px) 0 clamp(80px,9vw,140px);--lh:clamp(84px,8.2vw,124px);--g:clamp(30px,4.2vw,76px)}
-.mk-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;max-width:var(--max);margin:0 auto clamp(34px,4vw,56px);padding:0 var(--pad)}
-.mk-n{color:var(--muted)}
-.mk-row{position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 17%,#000 83%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 17%,#000 83%,transparent 100%)}
-.mk-track{display:flex;width:max-content;animation:mkx 60s linear infinite;will-change:transform}
+.mk-head{display:flex;justify-content:center;margin:0 auto clamp(30px,3.6vw,50px);padding:0 var(--pad)}
+.mk-row{position:relative;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.mk-row.drag{cursor:grabbing}
+.mk-row:before,.mk-row:after{content:"";position:absolute;top:0;bottom:0;width:17%;z-index:2;pointer-events:none;transition:background .9s var(--ease)}
+.mk-row:before{left:0;background:linear-gradient(90deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 0%,transparent) 100%)}
+.mk-row:after{right:0;background:linear-gradient(270deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 0%,transparent) 100%)}
+.mk-track{display:flex;width:max-content;will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0)}
 .mk-set{display:flex;align-items:center;gap:var(--g);padding-right:var(--g)}
-.mk{display:block;flex:none;height:var(--lh);width:calc(var(--lh) * 1.945 * var(--k,1));opacity:.6;transition:opacity .45s var(--ease);-webkit-tap-highlight-color:transparent;cursor:zoom-in}
-.mk img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.mk{display:block;flex:none;height:var(--lh);width:calc(var(--lh) * 1.945 * var(--k,1));opacity:.62;transition:opacity .45s var(--ease);-webkit-tap-highlight-color:transparent;cursor:zoom-in;-webkit-user-drag:none}
+.mk-row.drag .mk{cursor:grabbing}
+.mk img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
 html:not(.is-dark) .mk img{filter:invert(1)}
-@media (hover:hover){.mk-row:hover .mk-track{animation-play-state:paused}.mk:hover{opacity:1}}
+@media (hover:hover){.mk:hover{opacity:1}}
 .mk:focus{outline:none}.mk:focus-visible{opacity:1}
-@keyframes mkx{to{transform:translateX(-50%)}}
-@media (max-width:809px){.marks{padding:64px 0 72px;--lh:80px;--g:16px}.mk-head{flex-direction:column;align-items:center;gap:6px;margin-bottom:22px;white-space:nowrap}.mk{opacity:.85}.mk-track{animation-duration:46s}}
+@media (max-width:809px){.marks{padding:64px 0 72px;--lh:80px;--g:16px}.mk-head{margin-bottom:22px}.mk{opacity:.85}.mk-row:before,.mk-row:after{width:12%}}
+/* the logo viewer on the home page: no page-wide blur behind it (too heavy on phones on a long page) — a deeper veil instead;
+   and it lets touches through as soon as it starts closing */
+html:has(.marks).lb-open body>:is(nav,main,footer){filter:none}
+html:has(.marks) .lb{background:#0b0b0bf2}
+.lb:not(.on){pointer-events:none}

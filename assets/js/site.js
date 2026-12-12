@@ -58,6 +58,35 @@ const cap=h.parentElement.querySelector(":scope>.cap"),wm=h;const place=()=>{if(
  const r=rg.getBoundingClientRect(),b=wm.getBoundingClientRect();if(!b.width)return;const k=wm.offsetWidth/b.width,cx=((r.left+r.width/2)-b.left)*k;cap.style.translate="-50% 0";cap.style.left=cx.toFixed(1)+"px"};
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(fit,120)});document.fonts?document.fonts.ready.then(fit):fit();fit()})();
 
-/* logo band: the second (looping) copy forwards clicks to the original, so the viewer opens the right logo */
-(()=>{const sets=document.querySelectorAll(".marks .mk-set");if(sets.length<2)return;const a=[...sets[0].querySelectorAll(".mk")],b=[...sets[1].querySelectorAll(".mk")];
-b.forEach((el,i)=>el.addEventListener("click",e=>{e.preventDefault();a[i]&&a[i].click()}))})();
+/* logo band: script-driven with simple physics. Cruises left; under the mouse it slows right down (never stops);
+   drag, swipe or trackpad-scroll sends it either way and it glides back to cruise. The looping copy forwards clicks to the original */
+(()=>{const row=document.querySelector(".marks .mk-row"),tr=row&&row.querySelector(".mk-track"),sets=row?row.querySelectorAll(".mk-set"):[];if(!tr||sets.length<2)return;
+const a=[...sets[0].querySelectorAll(".mk")],b=[...sets[1].querySelectorAll(".mk")];
+b.forEach((el,i)=>el.addEventListener("click",e=>{e.preventDefault();a[i]&&a[i].click()}));
+let W=0,x=0,v=0,hover=0,drag=null,moved=!1,raf=0,last=0,inView=!1,cruise=0;
+const small=()=>innerWidth<810,BASE=()=>small()?30:38,SLOW=6;
+const measure=()=>{W=sets[0].getBoundingClientRect().width;x=W?((x%W)-W)%W:0};
+const put=()=>{if(W){x=((x%W)-W)%W}tr.style.transform=`translate3d(${x.toFixed(2)}px,0,0)`};
+const tick=now=>{raf=0;const dt=Math.min(.05,last?(now-last)/1e3:.016);last=now;
+  if(!drag){cruise+=((hover?SLOW:BASE())-cruise)*(1-Math.exp(-dt/(hover?.35:.9)));v+=(cruise-v)*(1-Math.exp(-dt/.75));x-=v*dt;put()}
+  loop()};
+const loop=()=>{if(inView&&!document.hidden){raf||(raf=requestAnimationFrame(tick))}else{last=0}};
+new IntersectionObserver(e=>{inView=e[0].isIntersecting;if(inView){measure();put()}loop()},{rootMargin:"120px 0px"}).observe(row);
+document.addEventListener("visibilitychange",loop);
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{measure();put()},120)});addEventListener("load",()=>{measure();put()});
+row.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")hover=1});
+row.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")hover=0});
+// drag / swipe (vertical pans stay with the page: touch-action:pan-y)
+row.addEventListener("pointerdown",e=>{if(e.button>0)return;drag={id:e.pointerId,x0:e.clientX,lx:e.clientX,lt:performance.now(),on:!1,vs:0};moved=!1});
+row.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.lx,now=performance.now(),dt=Math.max(1,now-drag.lt);
+  if(!drag.on){if(Math.abs(e.clientX-drag.x0)<6)return;drag.on=!0;moved=!0;row.classList.add("drag");try{row.setPointerCapture(e.pointerId)}catch{}}
+  x+=dx;put();const inst=-dx/dt*1e3;drag.vs=drag.vs*.6+inst*.4;drag.lx=e.clientX;drag.lt=now});
+const end=e=>{if(!drag||(e&&e.pointerId!==drag.id))return;if(drag.on){v=Math.max(-2600,Math.min(2600,drag.vs));if(performance.now()-drag.lt>90)v=cruise}row.classList.remove("drag");drag=null;last=0;loop()};
+row.addEventListener("pointerup",end);row.addEventListener("pointercancel",e=>{if(drag&&e.pointerId===drag.id){row.classList.remove("drag");drag=null}});row.addEventListener("lostpointercapture",end);
+// a drag is not a click
+row.addEventListener("click",e=>{if(moved){e.preventDefault();e.stopPropagation();moved=!1}},!0);
+row.addEventListener("dragstart",e=>e.preventDefault());
+// trackpad: sideways scroll moves the band (vertical wheel stays with the page)
+row.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)||Math.abs(e.deltaX)<1)return;e.preventDefault();x-=e.deltaX;put();v=Math.max(-2600,Math.min(2600,e.deltaX*22))},{passive:!1});
+cruise=BASE();v=cruise;measure();put();
+})();
