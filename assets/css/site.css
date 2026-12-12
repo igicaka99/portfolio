@@ -280,3 +280,6 @@ html.lb-open .lb-floor{opacity:1}
 /* phone, How I work: while the steps are scrubbed sideways the active icon only inverts — its looping SVG animation repainted the
    moving strip on every frame and made it hitch at each step */
 @media (max-width:809px){.steps.scrub .step.on .ico svg *,.steps.scrub .step:hover .ico svg *{animation:none!important}.steps.scrub .ico{transition:background-color .35s var(--ease),border-color .35s var(--ease),color .35s var(--ease)}}
+
+/* phone steps: a dot fills the moment the line reaches it */
+@media (max-width:809px){.steps.sd.scrub .step:before{transition:background .12s linear!important}}
