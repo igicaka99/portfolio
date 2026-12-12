@@ -295,3 +295,20 @@ html.cvr body>footer.contact{z-index:2}
 .cvr-dim{position:fixed;inset:0;z-index:1;background:#000;opacity:0;pointer-events:none}
 /* the top bar's glass darkens by the same amount, so it reads as part of the receding page */
 html.cvr .nav:before{background-image:linear-gradient(rgb(0 0 0/var(--cvd,0)),rgb(0 0 0/var(--cvd,0)))}
+
+/* project pages: previous / next project now open the dark contact block (they stay in reach while it covers the page) */
+.contact .pn{padding-top:0;padding-bottom:clamp(64px,7.4vw,120px);margin-bottom:clamp(64px,7.4vw,112px);border-bottom:1px solid var(--line)}
+.contact .pn .t b{font-size:clamp(44px,6vw,96px)}
+.contact .pn .pv .t b{font-size:clamp(22px,2.3vw,34px)}
+.contact .pn .arr{width:clamp(64px,5.6vw,84px);height:clamp(64px,5.6vw,84px)}
+.contact .pn .arr svg{width:22px;height:22px}
+.contact .pn .pv .arr{width:48px;height:48px}
+.contact .pn .pv .arr svg{width:17px;height:17px}
+@media (max-width:809px){.contact .pn{padding-bottom:48px;margin-bottom:56px}
+.contact .pn .nx{padding-bottom:26px}
+.contact .pn .nx .t b{font-size:40px}
+.contact .pn .nx .arr{width:58px;height:58px}
+.contact .pn .pv{padding-top:22px}
+.contact .pn .pv .t b{font-size:20px}
+.contact .pn .pv .arr{width:40px;height:40px}}
+@media (min-width:810px){.contact .pn{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:end}.contact .pn .t b{font-size:clamp(44px,5.2vw,88px)}}
