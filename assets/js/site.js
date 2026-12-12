@@ -37,3 +37,9 @@ const f=()=>{r=0;const vh=innerHeight,y=scrollY;let p;
   if(innerWidth<810)p=cl((y-vh*.1)/(vh*.32));else{const b=cl((y-10)/(Math.max(11,vh*.55)-10));p=cl((b-.1)/.5)}
   p=sm(p);if(Math.abs(p-last)<.002)return;last=p;h.style.setProperty("--np",p.toFixed(3))};
 addEventListener("scroll",()=>{r||(r=requestAnimationFrame(f))},{passive:!0});addEventListener("resize",f);addEventListener("pageshow",f);f()})();
+
+/* scroll progress line in the top bar (CSS scroll timeline; JS only where it is missing) */
+(()=>{const n=document.querySelector(".nav");if(!n||n.querySelector(".prog"))return;const p=document.createElement("i");p.className="prog";p.setAttribute("aria-hidden","true");p.innerHTML="<b></b>";n.appendChild(p);
+if(window.CSS&&CSS.supports("animation-timeline:scroll()"))return;const b=p.firstChild;let r=0;
+const u=()=>{r=0;const m=document.documentElement.scrollHeight-innerHeight,f=m>0?Math.min(1,Math.max(0,scrollY/m)):0;b.style.transform=`translateX(${((f-1)*100).toFixed(3)}%)`;b.style.opacity=f>.012?1:f/.012};
+addEventListener("scroll",()=>{r||(r=requestAnimationFrame(u))},{passive:!0});addEventListener("resize",u);u()})();
