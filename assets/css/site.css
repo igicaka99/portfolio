@@ -160,10 +160,9 @@ html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,tran
 .nav.dk[style*="--zc"]:before{background:transparent;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-color:#ffffff1f}
 /* the hero dims into a deeper blue (not black) as the page covers it */
 .cover.dkh:after{background:#0b2a6b}
-/* scroll progress: a hairline on the bottom edge of the top bar fills as you move through the page; a dot leads it */
-.nav .prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;clip-path:inset(-4px 0 -4px 0)}
+/* scroll progress: a hairline on the bottom edge of the top bar fills as you move through the page */
+.nav .prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;overflow:hidden}
 .nav .prog b{position:absolute;inset:0;background:currentColor;transform:translateX(-100%);will-change:transform}
-.nav .prog b:after{content:"";position:absolute;right:-3px;top:-2px;width:6px;height:6px;border-radius:50%;background:currentColor}
 @supports (animation-timeline:scroll()){
  .nav .prog b{animation:progx linear both;animation-timeline:scroll(root)}
  @keyframes progx{0%{transform:translateX(-100%);opacity:0}1.2%{opacity:1}100%{transform:translateX(0);opacity:1}}
