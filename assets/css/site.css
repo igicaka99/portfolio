@@ -283,3 +283,5 @@ html.lb-open .lb-floor{opacity:1}
 
 /* phone steps: a dot fills the moment the line reaches it */
 @media (max-width:809px){.steps.sd.scrub .step:before{transition:background .12s linear!important}}
+/* phone steps are driven by a smoothed JS follower now (no scroll timeline): keep the dot timing and give the line its own layer */
+@media (max-width:809px){.steps.scrub .step:before{transition:background .12s linear!important}.steps.scrub .rail i{will-change:transform}}
