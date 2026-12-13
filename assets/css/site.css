@@ -327,3 +327,9 @@ html.is-dark .nav.lt{--bg:#f4f3ef;--ink:#101010;--muted:#7a7a7a;--line:#e7e7e7;c
 html.cvm .cvr-h{position:relative!important;top:auto!important;transform:none!important}
 /* phone: the project glow without the large mask over the whole work list (it forced a costly re-composite at every project) */
 @media (max-width:809px){.work>.halo{-webkit-mask-image:none;mask-image:none}}
+
+/* About photo: no white print frame — a clean photo with the same tilt, overlap and shadow; the name sits on the photo */
+.ab-pol,.ab-pol.rv{padding:0;background:#141414;overflow:hidden;border-radius:var(--rad);box-shadow:0 34px 60px -26px #000000d0,0 0 0 1px #ffffff14}
+.ab-pol .ab-pic{border-radius:0}
+.ab-pol figcaption.cap{position:absolute;left:0;right:0;bottom:0;margin:0;padding:48px 18px 16px;color:#f3f3f1d9;font-size:11px;background:linear-gradient(to top,#000000a6,#0000)}
+@media (max-width:809px){.ab-pol,.ab-pol.rv{padding:0}.ab-pol figcaption.cap{padding:36px 14px 12px;font-size:10px}}
