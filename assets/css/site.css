@@ -286,7 +286,8 @@ html.lb-open .lb-floor{opacity:1}
 /* phone steps are driven by a smoothed JS follower now (no scroll timeline): keep the dot timing and give the line its own layer */
 @media (max-width:809px){.steps.scrub .step:before{transition:background .12s linear!important}.steps.scrub .rail i{will-change:transform}}
 /* phone: the bar changes between dark and light at the exact moment the content under it does (no half-second fade that left a dark bar over light content), and the Safari tint sliver no longer shows as a separate strip above the bar */
-@media (max-width:809px){.nav.snap,.nav.snap:before,.nav.snap *{transition-property:opacity,transform!important}.uitint.t{top:-11px}}
+.nav.snap,.nav.snap:before,.nav.snap *{transition-property:opacity,transform!important}
+@media (max-width:809px){.uitint.t{top:-11px}}
 
 /* project pages: the contact block covers the end of the project (holder: sticky main; see site.js) */
 .cvr-h{position:sticky;top:calc(100svh - var(--mh,100svh));transform-origin:50% calc(100% - 50svh)}
@@ -318,3 +319,9 @@ html.cvr .nav:before{background-image:linear-gradient(rgb(0 0 0/var(--cvd,0)),rg
 /* home logo band: more room under the logos, so About starts covering them later and they get a proper moment on screen */
 .marks{--mb:max(var(--air),calc(44svh - 40px))}
 @media (max-width:809px){.marks{--mb:max(var(--air),calc(38svh - 30px))}}
+
+/* About card button: the fill turns dark on hover, so the label must turn light with it */
+.ab-card .pill:hover{color:#f3f3f1}
+/* the bar over a light surface while the page is in its dark mode (e.g. the white About card): light glass, dark text */
+html.is-dark .nav.lt{--bg:#f4f3ef;--ink:#101010;--muted:#7a7a7a;--line:#e7e7e7;color:#101010}
+html.cvm .cvr-h{position:relative!important;top:auto!important;transform:none!important}
