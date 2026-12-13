@@ -325,3 +325,5 @@ html.cvr .nav:before{background-image:linear-gradient(rgb(0 0 0/var(--cvd,0)),rg
 /* the bar over a light surface while the page is in its dark mode (e.g. the white About card): light glass, dark text */
 html.is-dark .nav.lt{--bg:#f4f3ef;--ink:#101010;--muted:#7a7a7a;--line:#e7e7e7;color:#101010}
 html.cvm .cvr-h{position:relative!important;top:auto!important;transform:none!important}
+/* phone: the project glow without the large mask over the whole work list (it forced a costly re-composite at every project) */
+@media (max-width:809px){.work>.halo{-webkit-mask-image:none;mask-image:none}}
