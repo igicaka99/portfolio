@@ -48,7 +48,7 @@ addEventListener("scroll",()=>{r||(r=requestAnimationFrame(u))},{passive:!0});ad
 const mid=h.closest(".mid");const fit=()=>{h.style.fontSize="";const W=document.documentElement.clientWidth,fs=parseFloat(getComputedStyle(h).fontSize),w=t.offsetWidth;
  if(!w||!fs)return;const pad=Math.max(16,parseFloat(getComputedStyle(mid).paddingLeft)||20),target=W<810?Math.min(W-2*pad,W*.74):W*.72;h.style.fontSize=(fs*target/w).toFixed(2)+"px";place()};
 /* © sits over the name: centred over the last letter on desktop, centred over the whole name on the phone */
-const cap=h.parentElement.querySelector(":scope>.cap"),wm=h;const place=()=>{if(!cap)return;if(innerWidth<810){cap.style.left="50%";cap.style.translate="-50% 0";return}
+const cap=h.parentElement.querySelector(":scope>.cap"),wm=h;const place=()=>{if(!cap)return;if(!0){cap.style.left="50%";cap.style.translate="-50% 0";return}/* ©2026 centred above the name on every screen */
  const tn=[...h.querySelectorAll(".l2")].pop()||t,txt=tn.lastChild&&tn.lastChild.nodeType===3?tn.lastChild:tn.firstChild;if(!txt||!txt.length)return;const rg=document.createRange();rg.setStart(txt,txt.length-1);rg.setEnd(txt,txt.length);
  const r=rg.getBoundingClientRect(),b=wm.getBoundingClientRect();if(!b.width)return;const k=wm.offsetWidth/b.width,cx=((r.left+r.width/2)-b.left)*k;cap.style.translate="-50% 0";cap.style.left=cx.toFixed(1)+"px"};
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(fit,120)});document.fonts?document.fonts.ready.then(fit):fit();fit()})();
@@ -88,7 +88,7 @@ const cover=(m,f,D,z)=>{m.classList.add("cvr-h");f.classList.add("cvr-c");m.styl
 const m=document.querySelector("body>main"),f=document.querySelector("body>footer.contact");
 if(m&&f&&m.querySelector(":scope>section.project")){H.classList.add("cvr");cover(m,f,.64,0)}
 const ab=document.querySelector("main>section.about"),wk=ab&&ab.previousElementSibling,sv=ab&&ab.nextElementSibling;
-if(ab){H.classList.add("cvr");wk&&wk.matches("section.work")&&cover(wk,ab,.5,0);sv&&sv.matches("section.services")&&cover(ab,sv,.42,2)}})();
+if(ab){H.classList.add("cvr");wk&&wk.matches("section.work")&&cover(wk,ab,.5,2);sv&&sv.matches("section.services")&&cover(ab,sv,.42,4)}})();
 
 /* phone work list: start loading and decoding the next projects well before they arrive, so nothing is decoded while it scrolls in */
 (()=>{if(!matchMedia("(max-width:809px)").matches||!window.IntersectionObserver)return;const L=[...document.querySelectorAll('.work .item img[loading="lazy"]')];if(!L.length)return;
