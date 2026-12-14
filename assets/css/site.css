@@ -367,3 +367,4 @@ html.cvm .cvr-h{position:relative!important;top:auto!important;transform:none!im
 .ab-pol,.ab-pol.rv{box-shadow:0 34px 60px -26px #000000d0;background:#0c0c0c}
 .ab-pol .ab-pic{display:block;width:100%;margin:0;background:#0c0c0c}
 .ab-pol .ab-pic img{display:block;width:100%;height:100%;object-fit:cover}
+@media (min-width:810px){.cover.dkh .wordmark>.cap{bottom:calc(100% + 30px)}}
