@@ -1,0 +1,29 @@
+/* Test page only: two hero background directions */
+.cover.dkh .hb{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
+html.hb-a .cover .hx,html.hb-b .cover .hx{display:none}
+
+/* A — orbit of real work */
+.hb-ring{position:absolute;inset:0;opacity:0;transition:opacity 1.6s cubic-bezier(.2,.7,.2,1) .2s}
+.hb-on .hb-ring{opacity:1}
+.hb-card{position:absolute;left:0;top:0;width:var(--cw);aspect-ratio:4/3;margin:calc(var(--cw)*-.375) 0 0 calc(var(--cw)*-.5);border-radius:6px;overflow:hidden;background:#151515;box-shadow:0 30px 60px -30px #000;will-change:transform,opacity;backface-visibility:hidden}
+.hb-card.p{aspect-ratio:3/4;margin:calc(var(--cw)*-.5) 0 0 calc(var(--cw)*-.375);width:calc(var(--cw)*.75)}
+.hb-card img{display:block;width:100%;height:100%;object-fit:cover}
+.hb-card:after{content:"";position:absolute;inset:0;background:#0c0c0c;opacity:var(--fog,0)}
+.hb-veil{position:absolute;inset:0;background:radial-gradient(ellipse 46% 30% at 50% 46%,#0c0c0ccc 0,#0c0c0c80 55%,#0c0c0c00 100%)}
+.hb{--cw:clamp(150px,13vw,230px)}
+@media (max-width:809px){.hb{--cw:clamp(96px,29vw,140px)}.hb-veil{background:radial-gradient(ellipse 70% 26% at 50% 46%,#0c0c0cd9 0,#0c0c0c8c 60%,#0c0c0c00 100%)}}
+
+/* B — studio desk under a lamp */
+.hb-st{position:absolute;inset:-3%;opacity:0;transition:opacity 2s cubic-bezier(.2,.7,.2,1) .2s;will-change:transform}
+.hb-on .hb-st{opacity:1}
+.hb-st img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 40%}
+.hb-st .lo{filter:brightness(.38) saturate(.85)}
+.hb-st .hi{filter:brightness(1.08) saturate(1.15) sepia(.12);-webkit-mask-image:radial-gradient(circle var(--lr,34vmax) at var(--lx,60%) var(--ly,40%),#000 0,#0009 35%,#0000 72%);mask-image:radial-gradient(circle var(--lr,34vmax) at var(--lx,60%) var(--ly,40%),#000 0,#0009 35%,#0000 72%)}
+.hb-st .warm{position:absolute;inset:0;mix-blend-mode:soft-light;background:radial-gradient(circle var(--lr,34vmax) at var(--lx,60%) var(--ly,40%),#ff9a3c 0,#ff9a3c00 70%);opacity:.75}
+.hb-shade{position:absolute;inset:0;background:linear-gradient(180deg,#0c0c0c99 0,#0c0c0c00 22%,#0c0c0c00 62%,#0c0c0ce6 100%),radial-gradient(ellipse 60% 34% at 50% 46%,#0c0c0c8c 0,#0c0c0c00 100%)}
+@media (max-width:809px){.hb-st img{object-position:70% 40%}}
+
+/* test switch */
+.hbsw{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);z-index:60;display:flex;gap:4px;padding:4px;border:1px solid #ffffff24;border-radius:999px;background:#0b0b0bc4;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hbsw button{font:12px/1 "PT Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#f3f3f1;background:none;border:0;border-radius:999px;padding:12px 16px;min-height:40px;cursor:pointer;opacity:.6}
+.hbsw button[aria-pressed=true]{background:#f3f3f1;color:#0b0b0b;opacity:1}
