@@ -416,3 +416,15 @@ html.cvm .cvr-h{position:relative!important;top:auto!important;transform:none!im
 @media (max-width:809px){.fig.cut.sh img{filter:drop-shadow(0 1px 1px rgb(30 24 18/.2)) drop-shadow(0 8px 12px rgb(30 24 18/.14))}}
 .fig.cut.sh img,.m-row>.fig.cut.sh img{filter:drop-shadow(0 .5px .8px rgb(20 16 12/.3)) drop-shadow(1px 3px 3.5px rgb(20 16 12/.3))}
 @media (max-width:809px){.fig.cut.sh img,.m-row>.fig.cut.sh img{filter:drop-shadow(0 .4px .6px rgb(20 16 12/.3)) drop-shadow(.5px 2px 2.5px rgb(20 16 12/.26))}}
+/* Hero name stays on screen while you scroll; a soft blurred trace of it rises upward */
+@keyframes dkdim2{to{opacity:.3}}
+@keyframes dkup2{to{translate:0 -9vh}}
+@keyframes wmout2{to{transform:scale(.955);opacity:.8}}
+@keyframes wmghost{0%{opacity:0;transform:translate3d(0,0,0) scaleY(1)}100%{opacity:.55;transform:translate3d(0,-7%,0) scaleY(1.32)}}
+@keyframes tgout{to{opacity:0}}
+.cover.dkh:after{animation-name:dkdim2}
+.cover.dkh .mid{animation-name:dkup2}
+.cover.dkh .wordmark{animation-name:wmout2;will-change:transform,opacity}
+.cover.dkh .wordmark h1.wm{position:relative}
+.cover.dkh .wordmark .wm-g{position:absolute;left:0;top:0;width:100%;pointer-events:none;user-select:none;filter:blur(.085em);transform-origin:50% 100%;opacity:0;will-change:transform,opacity;animation:wmghost linear both;animation-timeline:scroll(root);animation-range:0 85vh}
+.cover.dkh .tagline .pl{animation:tgout linear both;animation-timeline:scroll(root);animation-range:0 55vh}
