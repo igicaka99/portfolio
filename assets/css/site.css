@@ -371,12 +371,14 @@ html.cvm .cvr-h{position:relative!important;top:auto!important;transform:none!im
 /* privacy, wide screens: the title column sits a little lower and never moves — its sticky offset equals where it starts */
 @media (min-width:1100px){.legal{--lp:clamp(124px,9.5vw,150px);padding-top:var(--lp)}.lg-head{margin-top:0;top:var(--lp)}}
 
-/* Work: each project opens with the scroll itself — its frame grows from a smaller window to full size while the picture inside settles from a zoom; name and tags fade up as it completes. Driven by scroll position (no timers), so it never lags behind or leaves an empty space, however fast you scroll */
+/* Work: each project slides in from the right, tied to the scroll — it starts moving as it enters at the bottom and lands exactly in place when its top reaches the upper half of the screen, while the picture inside glides the opposite way (a sliding window). No timers: it is always where the scroll says, so it never lags */
+.work{overflow-x:clip}
 .js .work .list .item.rv,.js .work .list .item.rv:not(.in){opacity:1;transform:none;transition:none}
-.js .work .list .item.rv .media{transform:scale(calc(.82 + .18 * var(--e,1)));transform-origin:50% 70%;will-change:transform}
-.js .work .list .item.rv .media img{scale:calc(1 + .26 * (1 - var(--e,1)));transition:transform var(--zt) var(--ze),opacity .8s var(--ease)}
-.js .work .list .item.rv .meta>*{opacity:clamp(0,(var(--e,1) - .55) * 3.2,1);transform:translateY(calc((1 - var(--e,1)) * 26px));transition:none}
-.js .work .list .item.rv .meta>.tag{opacity:clamp(0,(var(--e,1) - .68) * 3.6,1)}
+.js .work .list .item.rv .media{transform:translate3d(calc((1 - var(--e,1)) * 22vw),0,0);will-change:transform}
+.js .work .list .item.rv .media img{translate:calc((1 - var(--e,1)) * -9%) 0;scale:calc(1 + .14 * (1 - var(--e,1)));transition:transform var(--zt) var(--ze),opacity .8s var(--ease)}
+.js .work .list .item.rv .meta>*{opacity:clamp(0,(var(--e,1) - .5) * 2.6,1);transform:translate3d(calc((1 - var(--e,1)) * 12vw),0,0);transition:none}
+.js .work .list .item.rv .meta>.tag{opacity:clamp(0,(var(--e,1) - .62) * 3,1);transform:translate3d(calc((1 - var(--e,1)) * 16vw),0,0)}
+@media (max-width:809px){.js .work .list .item.rv .media{transform:translate3d(calc((1 - var(--e,1)) * 46vw),0,0)}}
 
 /* About: photo, card and badge arrive together as one composition — the group fades as a whole (no layer shows through another), then each piece settles into its place */
 .js .ab-stage.rv{opacity:0;transform:translateY(56px);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform 1.3s cubic-bezier(.16,1,.3,1)}
@@ -393,3 +395,14 @@ html.cvm .cvr-h{position:relative!important;top:auto!important;transform:none!im
 /* Top bar: when the surface under it changes, it changes with it at once — but as a short, soft cross-fade instead of a hard cut */
 .nav.snap{transition:color .42s cubic-bezier(.33,0,.2,1),filter .45s var(--ease)!important}.nav.snap:before,.nav.snap:after{transition:background-color .42s cubic-bezier(.33,0,.2,1),background-image .42s cubic-bezier(.33,0,.2,1),border-color .42s cubic-bezier(.33,0,.2,1),opacity .42s cubic-bezier(.33,0,.2,1)!important}.nav.snap *{transition-property:color,background-color,border-color,fill,stroke!important;transition-duration:.42s!important;transition-timing-function:cubic-bezier(.33,0,.2,1)!important;transition-delay:0s!important}.nav.snap>.home,.nav.snap>.links{transition:transform .45s var(--ease-out),opacity .35s var(--ease),color .42s cubic-bezier(.33,0,.2,1)!important}.nav.snap .links>a:after{transition:transform .5s var(--ease-out),background-color .42s cubic-bezier(.33,0,.2,1)!important}
 @media (max-width:809px){.nav.snap,.nav.snap:before,.nav.snap:after,.nav.snap *{transition-duration:.3s!important}}
+
+/* Pictures set on a coloured panel (e.g. social media mockups cut onto the panel colour): the frame behind them is the panel itself, not light grey — so no light hairline shows at their edges when the page scales and dims under the contact block */
+.panel.bgc .fig{background:transparent}
+
+/* Project pages: the previous / next strip at the top of the dark contact block is dark glass — the page it is covering shows through, blurred, like the top bar — and the solid black of the contact block starts under it, so the two read as separate layers */
+.contact.pnglass{background:transparent}
+.contact.pnglass:before,.contact.pnglass:after{content:"";position:absolute;left:0;right:0;pointer-events:none;z-index:0}
+.contact.pnglass:after{top:0;height:var(--pnb,0px);background:rgb(12 12 12/.8);-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);border-bottom:1px solid rgb(255 255 255/.09)}
+.contact.pnglass:before{top:var(--pnb,0px);bottom:0;background:#0c0c0c}
+.contact.pnglass>.wrap{position:relative;z-index:1}
+.contact.pnglass .pn{border-bottom-color:transparent}
