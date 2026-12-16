@@ -402,7 +402,7 @@ html.cvm .cvr-h{position:relative!important;top:auto!important;transform:none!im
 /* Project pages: the previous / next strip at the top of the dark contact block is dark glass — the page it is covering shows through, blurred, like the top bar — and the solid black of the contact block starts under it, so the two read as separate layers */
 .contact.pnglass{background:transparent}
 .contact.pnglass:before,.contact.pnglass:after{content:"";position:absolute;left:0;right:0;pointer-events:none;z-index:0}
-.contact.pnglass:after{top:0;height:var(--pnb,0px);background:rgb(12 12 12/.8);-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);border-bottom:1px solid rgb(255 255 255/.09)}
+.contact.pnglass:after{top:0;height:var(--pnb,0px);background:rgb(12 12 12/.86);-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);border-bottom:1px solid rgb(255 255 255/.09)}
 .contact.pnglass:before{top:var(--pnb,0px);bottom:0;background:#0c0c0c}
 .contact.pnglass>.wrap{position:relative;z-index:1}
 .contact.pnglass .pn{border-bottom-color:transparent}
