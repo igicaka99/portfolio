@@ -391,7 +391,7 @@ html.cvm .cvr-h{position:relative!important;top:auto!important;transform:none!im
 .js .ab-stage.rv:not(.in) .ab-card{transform:translate3d(30px,34px,0) rotate(2.5deg)}
 .js .ab-stage.rv:not(.in) .ab-badge{transform:scale(.35) rotate(-80deg)}
 @media (max-width:809px){.js .ab-stage.rv{transform:translateY(36px)}.js .ab-stage.rv:not(.in) .ab-pol{transform:translate3d(-18px,18px,0) rotate(-4deg)}.js .ab-stage.rv:not(.in) .ab-card{transform:translate3d(14px,24px,0) rotate(2deg)}}
-@media (prefers-reduced-motion:reduce){.js .work .list .item.rv .media{clip-path:none}.js .work .list .item.rv .media img{scale:1}.js .ab-stage.rv:not(.in) .ab-pol,.js .ab-stage.rv:not(.in) .ab-card,.js .ab-stage.rv:not(.in) .ab-badge{transform:none}}
+
 
 /* Top bar: when the surface under it changes, it changes with it at once — but as a short, soft cross-fade instead of a hard cut */
 .nav.snap{transition:color .42s cubic-bezier(.33,0,.2,1),filter .45s var(--ease)!important}.nav.snap:before,.nav.snap:after{transition:background-color .42s cubic-bezier(.33,0,.2,1),background-image .42s cubic-bezier(.33,0,.2,1),border-color .42s cubic-bezier(.33,0,.2,1),opacity .42s cubic-bezier(.33,0,.2,1)!important}.nav.snap *{transition-property:color,background-color,border-color,fill,stroke!important;transition-duration:.42s!important;transition-timing-function:cubic-bezier(.33,0,.2,1)!important;transition-delay:0s!important}.nav.snap>.home,.nav.snap>.links{transition:transform .45s var(--ease-out),opacity .35s var(--ease),color .42s cubic-bezier(.33,0,.2,1)!important}.nav.snap .links>a:after{transition:transform .5s var(--ease-out),background-color .42s cubic-bezier(.33,0,.2,1)!important}
