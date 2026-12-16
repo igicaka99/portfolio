@@ -1,0 +1,26 @@
+/* Test page only: big visuals */
+html.vz .cover .hx{display:none}
+.vz-hero{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#0c0c0c}
+.vz-hero figure{position:absolute;inset:-2%;margin:0;opacity:0;transition:opacity 1.6s cubic-bezier(.4,0,.2,1)}
+.vz-hero figure.on{opacity:1}
+.vz-hero img{width:100%;height:100%;object-fit:cover;transform:scale(1.04);filter:brightness(.58) saturate(1.05)}
+.vz-hero figure.on img{animation:vzkb 9s linear forwards}
+@keyframes vzkb{from{transform:scale(1.04)}to{transform:scale(1.12)}}
+.vz-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0c0c0ccc 0,#0c0c0c00 26%,#0c0c0c00 55%,#0c0c0cf2 100%),radial-gradient(ellipse 60% 34% at 50% 46%,#0c0c0c73 0,#0c0c0c00 100%)}
+.vz-hero .pv{position:absolute;inset:0;will-change:transform}
+/* full-bleed visual break */
+.vz-break{position:relative;height:120svh;overflow:hidden;background:#0c0c0c;color:#f3f3f1}
+.vz-break .img{position:absolute;inset:0;will-change:transform}
+.vz-break img{width:100%;height:100%;object-fit:cover;display:block}
+.vz-break:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0c0c0c00 55%,#0c0c0cd9 100%);pointer-events:none}
+.vz-break .lbl{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(28px,5vw,64px);z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.vz-break .lbl .d{font-family:var(--display);font-weight:700;font-size:clamp(40px,7.4vw,132px);line-height:.9;letter-spacing:-.045em;margin:0}
+.vz-break .lbl .cap{color:#f3f3f1b3}
+@media (max-width:809px){.vz-break{height:82svh}.vz-break .lbl{flex-direction:column;align-items:flex-start}}
+html.film .vzsw{display:none}
+/* layout B: name low, like an editorial cover */
+html.vzb .cover .mid{top:auto;bottom:clamp(64px,9svh,104px);transform:none;align-items:flex-start;padding:0 var(--pad);flex-direction:column-reverse;gap:clamp(18px,2.4vw,34px)}
+html.vzb .cover .mid .tagline,html.vzb .cover .mid .pl{text-align:left}
+html.vzb .cover .wordmark>.cap{display:none}
+html.vzb .vz-hero:after{background:linear-gradient(180deg,#0c0c0cb3 0,#0c0c0c00 22%,#0c0c0c00 45%,#0c0c0ce6 100%)}
+html.vzb .cover .mid .tagline{margin-left:0;padding-left:0;align-self:flex-start}
