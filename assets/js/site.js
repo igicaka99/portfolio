@@ -90,6 +90,6 @@ if(m&&f&&m.querySelector(":scope>section.project")){H.classList.add("cvr");cover
 const ab=document.querySelector("main>section.about"),wk=ab&&ab.previousElementSibling,sv=ab&&ab.nextElementSibling;
 if(ab){H.classList.add("cvr");wk&&wk.matches("section.work")&&cover(wk,ab,.5,2);sv&&sv.matches("section.services")&&cover(ab,sv,.42,4)}})();
 
-/* phone work list: start loading and decoding the next projects well before they arrive, so nothing is decoded while it scrolls in */
-(()=>{if(!matchMedia("(max-width:809px)").matches||!window.IntersectionObserver)return;const L=[...document.querySelectorAll('.work .item img[loading="lazy"]')];if(!L.length)return;
+/* work list and About (all widths): start loading and decoding the next projects well before they arrive, so nothing is decoded while it scrolls in */
+(()=>{if(!window.IntersectionObserver)return;const L=[...document.querySelectorAll('.work .item img[loading="lazy"],.about img[loading="lazy"]')];if(!L.length)return;
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const im=e.target;io.unobserve(im);im.loading="eager";const dc=()=>{im.decode&&im.decode().catch(()=>{})};im.complete?dc():im.addEventListener("load",dc,{once:!0})}),{rootMargin:"180% 0px"});L.forEach(im=>io.observe(im))})();
