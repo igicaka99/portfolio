@@ -93,3 +93,10 @@ if(ab){H.classList.add("cvr");wk&&wk.matches("section.work")&&cover(wk,ab,.5,2);
 /* work list and About (all widths): start loading and decoding the next projects well before they arrive, so nothing is decoded while it scrolls in */
 (()=>{if(!window.IntersectionObserver)return;const L=[...document.querySelectorAll('.work .item img[loading="lazy"],.about img[loading="lazy"]')];if(!L.length)return;
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const im=e.target;io.unobserve(im);im.loading="eager";const dc=()=>{im.decode&&im.decode().catch(()=>{})};im.complete?dc():im.addEventListener("load",dc,{once:!0})}),{rootMargin:"180% 0px"});L.forEach(im=>io.observe(im))})();
+
+/* work list: each project's opening is tied to where it is on screen (--e from 0 when its top enters at the bottom, to 1 when its top reaches the middle) */
+(()=>{const L=[...document.querySelectorAll(".work .list .item.rv")];if(!L.length||!window.IntersectionObserver)return;const act=new Set;let raf=0;
+const upd=()=>{raf=0;const vh=innerHeight;for(const it of act){const r=it.getBoundingClientRect();let p=(vh-r.top)/(vh*.5);p=p<0?0:p>1?1:p;const e=1-Math.pow(1-p,3);const v=e.toFixed(4);if(it.__e!==v){it.__e=v;it.style.setProperty("--e",v)}}};
+const req=()=>{raf||(raf=requestAnimationFrame(upd))};
+const io=new IntersectionObserver(es=>{for(const x of es){if(x.isIntersecting)act.add(x.target);else{act.delete(x.target);const v=x.boundingClientRect.top>0?"0":"1";x.target.__e=v;x.target.style.setProperty("--e",v)}}req()},{rootMargin:"10% 0px"});
+L.forEach(it=>{it.__e="0";it.style.setProperty("--e","0");io.observe(it)});addEventListener("scroll",req,{passive:!0});addEventListener("resize",req);window.__lenis&&window.__lenis.on("scroll",req)})();

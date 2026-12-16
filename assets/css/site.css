@@ -371,15 +371,12 @@ html.cvm .cvr-h{position:relative!important;top:auto!important;transform:none!im
 /* privacy, wide screens: the title column sits a little lower and never moves — its sticky offset equals where it starts */
 @media (min-width:1100px){.legal{--lp:clamp(124px,9.5vw,150px);padding-top:var(--lp)}.lg-head{margin-top:0;top:var(--lp)}}
 
-/* Work: each project is revealed like a print being pulled up — the picture is wiped in from the bottom while it settles from a slight zoom; number, name and tags follow a beat later */
+/* Work: each project opens with the scroll itself — its frame grows from a smaller window to full size while the picture inside settles from a zoom; name and tags fade up as it completes. Driven by scroll position (no timers), so it never lags behind or leaves an empty space, however fast you scroll */
 .js .work .list .item.rv,.js .work .list .item.rv:not(.in){opacity:1;transform:none;transition:none}
-.js .work .list .item.rv .media{clip-path:inset(100% 0 0 0 round var(--rad));transition:clip-path 1.25s cubic-bezier(.77,0,.18,1)}
-.js .work .list .item.rv .media img{scale:1.24;transition:scale 1.8s cubic-bezier(.16,1,.3,1),transform var(--zt) var(--ze),opacity .8s var(--ease)}
-.js .work .list .item.rv.in .media{clip-path:inset(0 0 0 0 round var(--rad))}
-.js .work .list .item.rv.in .media img{scale:1}
-.js .work .list .item.rv .meta>*{opacity:0;transform:translateY(18px);transition:opacity .8s cubic-bezier(.22,1,.36,1) .45s,transform 1s cubic-bezier(.16,1,.3,1) .45s}
-.js .work .list .item.rv .meta>*+*{transition-delay:.58s}
-.js .work .list .item.rv.in .meta>*{opacity:1;transform:none}
+.js .work .list .item.rv .media{transform:scale(calc(.82 + .18 * var(--e,1)));transform-origin:50% 70%;will-change:transform}
+.js .work .list .item.rv .media img{scale:calc(1 + .26 * (1 - var(--e,1)));transition:transform var(--zt) var(--ze),opacity .8s var(--ease)}
+.js .work .list .item.rv .meta>*{opacity:clamp(0,(var(--e,1) - .55) * 3.2,1);transform:translateY(calc((1 - var(--e,1)) * 26px));transition:none}
+.js .work .list .item.rv .meta>.tag{opacity:clamp(0,(var(--e,1) - .68) * 3.6,1)}
 
 /* About: photo, card and badge arrive together as one composition — the group fades as a whole (no layer shows through another), then each piece settles into its place */
 .js .ab-stage.rv{opacity:0;transform:translateY(56px);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform 1.3s cubic-bezier(.16,1,.3,1)}
