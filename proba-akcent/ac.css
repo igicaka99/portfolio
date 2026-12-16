@@ -1,0 +1,20 @@
+/* Test page only: one accent colour, used sparingly as a signature */
+:root{--acc:#2340ff}
+html[data-ac=o]{--acc:#ff5418}
+html[data-ac=r]{--acc:#e8231c}
+html[data-ac=b]{--acc:#2340ff}
+.nav .prog b{background:var(--acc)!important}
+.status .dot{color:var(--acc)!important;background:var(--acc)!important}
+.hgrid .vl b{background:var(--acc)!important;opacity:1!important;box-shadow:0 0 10px var(--acc)}
+.item .meta .n span:first-child{color:var(--acc)!important}
+.acc .h .cap,.acc .h .p{color:var(--acc)!important}
+.ticker .bar{background:var(--acc)!important}
+.acs{color:var(--acc)}
+.acd{color:var(--acc)}
+::selection{background:var(--acc);color:#fff}
+.pill:hover,.btn:hover{border-color:var(--acc)}
+.acsw{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 70px);transform:translateX(-50%);z-index:60;display:flex;gap:4px;padding:4px;border:1px solid #ffffff24;border-radius:999px;background:#0b0b0bd0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.acsw button{font:12px/1 "PT Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#f3f3f1;background:none;border:0;border-radius:999px;padding:12px 14px;min-height:40px;cursor:pointer;display:flex;gap:8px;align-items:center;opacity:.6}
+.acsw button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.acsw button[aria-pressed=true]{background:#f3f3f1;color:#0b0b0b;opacity:1}
+html.film .acsw{display:none}
