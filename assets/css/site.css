@@ -578,3 +578,22 @@ body{background-color:var(--bg);transition:background-color .9s var(--ease)}
 }
 .nstk{position:relative!important;top:auto!important}
 @media (max-width:809px){.uitint.t{top:-6px}}
+/* progressive blur at the bottom of each work picture */
+.work .item .media>.pb{position:absolute;left:0;right:0;bottom:0;height:60%;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s var(--ease)}
+.work .item .media>.pb>i{position:absolute;inset:0;-webkit-backdrop-filter:blur(var(--b));backdrop-filter:blur(var(--b));-webkit-mask-image:linear-gradient(to top,#000 var(--s),transparent var(--e));mask-image:linear-gradient(to top,#000 var(--s),transparent var(--e))}
+.work .item .media>.pb>i:nth-child(1){--b:1.5px;--s:0%;--e:100%}
+.work .item .media>.pb>i:nth-child(2){--b:4px;--s:10%;--e:62%}
+.work .item .media>.pb>i:nth-child(3){--b:9px;--s:0%;--e:34%}
+.work .item:not(.near) .media>.pb{display:none}
+.work .item:is(:hover,:focus-visible,.eye) .media>.pb{opacity:1;transition:opacity 1.1s var(--ease)}
+@media (max-width:809px){
+/* top bar: colour changes as a slow, soft cross-fade */
+body>.nav.snap{transition:color .8s cubic-bezier(.33,0,.2,1),background-color .8s cubic-bezier(.33,0,.2,1),filter .8s var(--ease)!important}
+.nav.snap:before,.nav.snap:after,.nav.snap *{transition-duration:.8s!important}
+body>.nav{transition:background-color .8s cubic-bezier(.33,0,.2,1),color .8s cubic-bezier(.33,0,.2,1),filter .8s var(--ease)}
+/* zoom: tied to the same moment as the fade and the text, very soft at both ends */
+.item .media img{will-change:transform;backface-visibility:hidden;transition:transform 2.2s cubic-bezier(.37,0,.18,1),opacity .8s var(--ease)}
+.item.on .media img{transform:scale(1)}
+.item.eye .media img{transform:scale(1.04)}
+.work .item.eye .media>.pb{transition:opacity 1.3s var(--ease)}
+}
