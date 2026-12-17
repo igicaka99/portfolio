@@ -613,3 +613,11 @@ body>.nav,body>.nav.snap{transition:background-color .7s cubic-bezier(.45,0,.55,
 body>.nav.snap:has(.home.hm) .links>a.cta{transition:opacity .45s var(--ease),transform .55s cubic-bezier(.22,1,.36,1),filter .45s var(--ease),background-color .7s cubic-bezier(.75,0,.25,1),color .7s cubic-bezier(.75,0,.25,1)!important}
 body>.nav.np1.snap:has(.home.hm) .links>a.cta{transition:opacity 1s var(--ease) .15s,transform 1.2s cubic-bezier(.22,1,.36,1) .15s,filter 1s var(--ease) .15s,background-color .7s cubic-bezier(.75,0,.25,1),color .7s cubic-bezier(.75,0,.25,1)!important}
 }
+/* process: five steps (Brief first) */
+@media (min-width:810px){.steps{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.ico svg .ln{transform-origin:19px 27px}
+.step:hover .ico svg .ln,.step.on .ico svg .ln{animation:line 1.5s ease-in-out infinite}
+.step:hover .ico svg .ln.l2,.step.on .ico svg .ln.l2{animation-delay:.18s}
+/* logos sit right after the numbers, before Selected work */
+.statement .marks{--mt:clamp(110px,10vw,170px);--mb:0px}
+@media (max-width:809px){.statement .marks{--mt:84px;--mb:0px}}
