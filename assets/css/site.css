@@ -416,3 +416,34 @@ html.cvm .cvr-h{position:relative!important;top:auto!important;transform:none!im
 @media (max-width:809px){.fig.cut.sh img{filter:drop-shadow(0 1px 1px rgb(30 24 18/.2)) drop-shadow(0 8px 12px rgb(30 24 18/.14))}}
 .fig.cut.sh img,.m-row>.fig.cut.sh img{filter:drop-shadow(0 .5px .8px rgb(20 16 12/.3)) drop-shadow(1px 3px 3.5px rgb(20 16 12/.3))}
 @media (max-width:809px){.fig.cut.sh img,.m-row>.fig.cut.sh img{filter:drop-shadow(0 .4px .6px rgb(20 16 12/.3)) drop-shadow(.5px 2px 2.5px rgb(20 16 12/.26))}}
+/* Hero: on scroll the whole hero goes softly out of focus; the name widens, splits into a light RGB fringe and stays readable */
+@keyframes wmout3{0%{filter:blur(0);transform:scale(1);animation-timing-function:cubic-bezier(.4,0,.6,1)}100%{filter:blur(clamp(2.5px,.42vw,7px));transform:scale(1.07)}}
+@keyframes dkup3{to{translate:0 -8vh;opacity:.9}}
+@keyframes dkdim3{to{opacity:.35}}
+@keyframes dkbot{to{translate:0 -10vh;opacity:0;filter:blur(3px)}}
+@keyframes tgblur{to{opacity:0;filter:blur(3px)}}
+@keyframes rgbR{0%{opacity:0;transform:translate3d(0,0,0)}30%{opacity:.95}100%{opacity:1;transform:translate3d(-.06em,-.012em,0)}}
+@keyframes rgbB{0%{opacity:0;transform:translate3d(0,0,0)}30%{opacity:.95}100%{opacity:1;transform:translate3d(.06em,.012em,0)}}
+.cover.dkh .wordmark{animation-name:wmout3;animation-range:0 90vh}
+.cover.dkh .mid{animation-name:dkup3}
+.cover.dkh .crow.bottom{animation-name:dkbot;animation-range:0 70vh}
+.cover.dkh:after{animation-name:dkdim3}
+.cover.dkh .tagline .pl{animation:tgblur linear both;animation-timeline:scroll(root);animation-range:0 60vh}
+.cover.dkh .wordmark h1.wm{position:relative;isolation:isolate}
+.cover.dkh .wordmark .wm-c{position:absolute;left:0;top:0;width:100%;z-index:-1;pointer-events:none;user-select:none;mix-blend-mode:screen;opacity:0;will-change:transform,opacity;animation:rgbR linear both;animation-timeline:scroll(root);animation-range:0 90vh}
+.cover.dkh .wordmark .wm-c.r{color:#ff2a1f}
+.cover.dkh .wordmark .wm-c.b{color:#1f6bff;animation-name:rgbB}
+@media (max-width:809px){.cover.dkh .crow.top>*{animation:tgblur linear both;animation-timeline:scroll(root);animation-range:0 30vh}}
+/* Hero availability (bottom right): slowly turning asterisk */
+.cover .crow .av{display:flex;align-items:center;justify-content:flex-end;gap:9px;white-space:nowrap}
+.cover .crow .av .ast{width:10px;height:10px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;animation:astspin 9s linear infinite}
+.cover .crow .av span{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .5s var(--ease-out)}
+.cover .crow .av:hover span{background-size:100% 1px}
+.cover .crow .av:hover .ast{animation-duration:2.4s}
+@keyframes astspin{to{transform:rotate(360deg)}}
+/* Hero: hovering “Latest —” shows a small preview of that project next to the cursor */
+.npv{position:fixed;left:0;top:0;z-index:40;width:clamp(170px,15vw,240px);aspect-ratio:var(--ar,1.3);border-radius:10px;overflow:hidden;pointer-events:none;opacity:0;transform-origin:0 100%;box-shadow:0 18px 40px -12px rgb(0 0 0/.55),0 0 0 1px rgb(255 255 255/.08);transition:opacity .35s var(--ease),aspect-ratio .45s var(--ease-out);will-change:transform,opacity;background:#151515}
+.npv.on{opacity:1}
+.npv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s var(--ease)}
+.npv img.on{opacity:1}
+@media (max-width:809px){.cover.dkh .crow.bottom .c{display:none}.cover.dkh .crow.bottom .av{justify-content:flex-start;gap:13px;margin-top:-6px}.cover.dkh .crow.bottom .av .ast{width:11px;height:11px;margin-left:1px}}

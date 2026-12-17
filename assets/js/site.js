@@ -102,3 +102,20 @@ const io=new IntersectionObserver(es=>{for(const x of es){if(x.isIntersecting||x
 (()=>{const f=document.querySelector("footer.contact"),pn=f&&f.querySelector(".pn");if(!pn)return;f.classList.add("pnglass");f.dataset.tint="#0c0c0c";
 const set=()=>{const v=Math.round(pn.getBoundingClientRect().bottom-f.getBoundingClientRect().top)+"px";f.style.getPropertyValue("--pnb")!==v&&f.style.setProperty("--pnb",v)};set();
 window.ResizeObserver&&new ResizeObserver(set).observe(pn);addEventListener("load",set);setTimeout(()=>dispatchEvent(new Event("resize")),60)})();
+(()=>{const t=document.querySelector(".cover.dkh .wordmark .wm-t");if(!t)return;["r","b"].forEach(k=>{const g=t.cloneNode(!0);g.className="wm-t wm-c "+k;g.setAttribute("aria-hidden","true");t.after(g)})})();
+(()=>{const st=document.querySelector(".cover .status"),roll=st&&st.querySelector(".roll");if(!roll||!matchMedia("(hover:hover) and (pointer:fine)").matches)return;
+const imgFor=a=>{const m=(a.getAttribute("href")||"").match(/work\/([^/]+)\//);if(!m)return null;const it=document.querySelector('.work .item[data-pid="'+m[1]+'"] img');if(!it)return null;const ss=(it.getAttribute("srcset")||"").split(",")[0].trim().split(" ")[0]||it.getAttribute("src");return{src:ss,ar:(+it.getAttribute("width")||4)/(+it.getAttribute("height")||3)}};
+const box=document.createElement("div");box.className="npv";box.setAttribute("aria-hidden","true");document.body.appendChild(box);
+const cache={};let cur=null,on=!1,raf=0,mx=0,my=0,x=0,y=0,s=.86,ts=.86,r=0,lx=0;
+function show(a){const d=imgFor(a);if(!d)return;if(cur===d.src)return;cur=d.src;box.style.setProperty("--ar",Math.max(.75,Math.min(1.6,d.ar)).toFixed(3));
+  let im=cache[d.src];if(!im){im=new Image();im.decoding="async";im.alt="";im.src=d.src;cache[d.src]=im;box.appendChild(im)}
+  box.querySelectorAll("img").forEach(e=>e.classList.toggle("on",e===im))}
+function tick(){raf=0;const k=.16;x+=(mx-x)*k;y+=(my-y)*k;s+=(ts-s)*.14;const v=(mx-lx);lx=mx;r+=((Math.max(-8,Math.min(8,(mx-x)*.06)))-r)*.12;
+  box.style.transform=`translate3d(${(x+18).toFixed(1)}px,${(y-box.offsetHeight-18).toFixed(1)}px,0) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(3)})`;
+  if(on||Math.abs(ts-s)>.002||Math.abs(mx-x)>.3)raf=requestAnimationFrame(tick)}
+const go=()=>{raf||(raf=requestAnimationFrame(tick))};
+st.addEventListener("mouseenter",e=>{mx=x=lx=e.clientX;my=y=e.clientY;const a=roll.querySelector("a.on")||roll.querySelector("a");a&&show(a);on=!0;ts=1;box.classList.add("on");go()});
+st.addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;const a=roll.querySelector("a.on");a&&show(a);go()});
+st.addEventListener("mouseleave",()=>{on=!1;ts=.86;box.classList.remove("on");go()});
+addEventListener("scroll",()=>{if(on){on=!1;ts=.86;box.classList.remove("on");go()}},{passive:!0});
+new MutationObserver(()=>{if(on){const a=roll.querySelector("a.on");a&&show(a)}}).observe(roll,{subtree:!0,attributes:!0,attributeFilter:["class"]})})();
