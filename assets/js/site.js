@@ -113,9 +113,9 @@ function tick(){raf=0;const k=.16;x+=(mx-x)*k;y+=(my-y)*k;s+=(ts-s)*.14;const v=
   box.style.transform=`translate3d(${(x+18).toFixed(1)}px,${(y-box.offsetHeight-18).toFixed(1)}px,0) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(3)})`;
   if(on||Math.abs(ts-s)>.002||Math.abs(mx-x)>.3)raf=requestAnimationFrame(tick)}
 const go=()=>{raf||(raf=requestAnimationFrame(tick))};
-st.addEventListener("mouseenter",e=>{mx=x=lx=e.clientX;my=y=e.clientY;const a=roll.querySelector("a.on")||roll.querySelector("a");a&&show(a);on=!0;ts=1;box.classList.add("on");go()});
-st.addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;const a=roll.querySelector("a.on");a&&show(a);go()});
-st.addEventListener("mouseleave",()=>{on=!1;ts=.86;box.classList.remove("on");go()});
+roll.addEventListener("mouseenter",e=>{mx=x=lx=e.clientX;my=y=e.clientY;const a=roll.querySelector("a.on")||roll.querySelector("a");a&&show(a);on=!0;ts=1;box.classList.add("on");go()});
+roll.addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;const a=roll.querySelector("a.on");a&&show(a);go()});
+roll.addEventListener("mouseleave",()=>{on=!1;ts=.86;box.classList.remove("on");go()});
 addEventListener("scroll",()=>{if(on){on=!1;ts=.86;box.classList.remove("on");go()}},{passive:!0});
 new MutationObserver(()=>{if(on){const a=roll.querySelector("a.on");a&&show(a)}}).observe(roll,{subtree:!0,attributes:!0,attributeFilter:["class"]})})();
 (()=>{const w=document.querySelector(".ft-wm");if(!w)return;const f=w.parentElement;const fit=()=>{w.style.fontSize="100px";const W=f.clientWidth,ww=w.getBoundingClientRect().width;if(ww>0)w.style.fontSize=(100*W/ww*.975).toFixed(2)+"px"};fit();document.fonts&&document.fonts.ready.then(fit);let t;addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(fit,120)});
