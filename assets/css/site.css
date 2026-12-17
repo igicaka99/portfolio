@@ -279,7 +279,7 @@ html.lb-open .lb-floor{opacity:1}
 .stack>.statement{box-shadow:0 3px 0 0 var(--bg)}
 /* phone, How I work: while the steps are scrubbed sideways the active icon only inverts — its looping SVG animation repainted the
    moving strip on every frame and made it hitch at each step */
-@media (max-width:809px){.steps.scrub .step.on .ico svg *,.steps.scrub .step:hover .ico svg *{animation:none!important}.steps.scrub .ico{transition:background-color .35s var(--ease),border-color .35s var(--ease),color .35s var(--ease)}}
+@media (max-width:809px){.steps.scrub .ico{transition:background-color .35s var(--ease),border-color .35s var(--ease),color .35s var(--ease)}}
 
 /* phone steps: a dot fills the moment the line reaches it */
 @media (max-width:809px){.steps.sd.scrub .step:before{transition:background .12s linear!important}}
@@ -443,14 +443,9 @@ html.cvm .cvr-h{position:relative!important;top:auto!important;transform:none!im
 @media (max-width:809px){.cover.dkh .crow.bottom .c{display:none}.cover.dkh .crow.bottom .av{justify-content:flex-start;gap:13px;margin-top:-6px}.cover.dkh .crow.bottom .av .ast{width:11px;height:11px;margin-left:1px}}
 
 /* ===== Warm paper, moving film grain, talk button, studio footer ===== */
-/* grain lives on the page surfaces, under the content, so photos stay clean */
-body:before{content:"";position:fixed;inset:-160px;z-index:-1;pointer-events:none;background:url(../img/grain.png) 0 0/160px 160px;opacity:.06;will-change:transform;animation:grn 1s steps(1) infinite}
-.grs{isolation:isolate}
-.grn{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:clip}
-.grn:before{content:"";position:sticky;top:-160px;display:block;width:calc(100% + 320px);height:calc(100vh + 320px);margin:-160px 0 0 -160px;background:url(../img/grain.png) 0 0/160px 160px;opacity:.06;will-change:transform;animation:grn 1s steps(1) infinite}
-.contact.pnglass>.grn{z-index:0}
+body:after{content:"";position:fixed;inset:-160px;z-index:9990;pointer-events:none;background:url(../img/grain.png) 0 0/160px 160px;opacity:.05;will-change:transform;animation:grn 1s steps(1) infinite}
 @keyframes grn{0%{transform:translate3d(0,0,0)}10%{transform:translate3d(-43px,27px,0)}20%{transform:translate3d(61px,-38px,0)}30%{transform:translate3d(-77px,-12px,0)}40%{transform:translate3d(24px,71px,0)}50%{transform:translate3d(93px,29px,0)}60%{transform:translate3d(-29px,-83px,0)}70%{transform:translate3d(-97px,51px,0)}80%{transform:translate3d(48px,97px,0)}90%{transform:translate3d(71px,-66px,0)}}
-@media (max-width:809px){body:before,.grn:before{opacity:.05;background-size:128px 128px}}
+@media (max-width:809px){body:after{opacity:.045;background-size:128px 128px}}
 .nav .links>a.cta{display:inline-flex;align-items:center;padding:9px 16px;margin-left:4px;border-radius:999px;background:var(--ink);color:var(--bg);line-height:1;transition:background-color .42s var(--ease),color .42s var(--ease),transform .5s var(--ease-out)}
 .nav .links>a.cta:after{display:none}
 .nav .links>a.cta:hover{transform:translateY(-1px)}
@@ -484,11 +479,11 @@ body:before{content:"";position:fixed;inset:-160px;z-index:-1;pointer-events:non
  .ft-mail{font-size:min(6.9vw,40px)}
  .ft-wm{line-height:.8}
 }
-.ft-wm .k{display:none}
-@media (max-width:809px){.ft-wm .n{display:none}.ft-wm .k{display:inline-block}.contact{padding-bottom:env(safe-area-inset-bottom,0px)}}
+.ft-wm .n{display:none}
+@media (max-width:809px){.contact{padding-bottom:env(safe-area-inset-bottom,0px)}}
 footer.contact{box-shadow:0 70vh 0 0 #0c0c0c}
 /* iOS: the bar's glass reaches up under the status bar / island */
-@supports (-webkit-touch-callout:none){.nav:before{top:-90px}}
+@supports (-webkit-touch-callout:none){.nav{transition:background-color .42s var(--ease)}.nav.bar{background-color:color-mix(in srgb,var(--bg) 78%,transparent)}.nav.bar.dk{background-color:color-mix(in srgb,#0c0c0c 78%,transparent)}.nav.bar:before{background-color:transparent!important}.nav.hid{background-color:transparent}}
 /* about photo: no dark rim around the turned picture */
 .ab-pol,.ab-pol.rv{background:transparent}
 .ab-pol .ab-pic{display:block;border-radius:inherit}
@@ -505,3 +500,5 @@ footer.contact{box-shadow:0 70vh 0 0 #0c0c0c}
  .cover.dkh .crow.bottom .av{margin-top:0}
  .cover .crow .hcta{display:inline-flex;align-items:center;padding:11px 18px;border-radius:999px;background:#f0ece4;color:#0c0c0c;line-height:1;white-space:nowrap}
 }
+@media (max-width:809px){.cover.dkh .mid{gap:14px}.cover.dkh .mid>.tagline{margin-top:-2px}}
+.status .roll{transition:width .6s cubic-bezier(.16,1,.3,1)}
