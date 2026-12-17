@@ -494,7 +494,7 @@ footer.contact{box-shadow:0 70vh 0 0 #0c0c0c}
 .ab-pol,.ab-pol.rv{background:transparent}
 .ab-pol .ab-pic{display:block;border-radius:inherit}
 /* selected work: the side text sits lower */
-@media (min-width:810px){.work .side{top:clamp(110px,15vh,190px);padding-top:clamp(20px,2.6vw,56px)}}
+@media (min-width:810px){.work .side{top:clamp(110px,calc(262px - 7vw),150px);padding-top:clamp(0px,calc(40px - 1.6vw),18px)}}
 /* phone hero: "Latest" centred under the line; availability left, talk button right */
 .cover .crow .hcta{display:none}
 @media (max-width:809px){
