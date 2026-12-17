@@ -102,4 +102,3 @@ const io=new IntersectionObserver(es=>{for(const x of es){if(x.isIntersecting||x
 (()=>{const f=document.querySelector("footer.contact"),pn=f&&f.querySelector(".pn");if(!pn)return;f.classList.add("pnglass");f.dataset.tint="#0c0c0c";
 const set=()=>{const v=Math.round(pn.getBoundingClientRect().bottom-f.getBoundingClientRect().top)+"px";f.style.getPropertyValue("--pnb")!==v&&f.style.setProperty("--pnb",v)};set();
 window.ResizeObserver&&new ResizeObserver(set).observe(pn);addEventListener("load",set);setTimeout(()=>dispatchEvent(new Event("resize")),60)})();
-(()=>{const t=document.querySelector(".cover.dkh .wordmark .wm-t");if(!t||!CSS.supports("animation-timeline:scroll()"))return;const g=t.cloneNode(!0);g.className="wm-t wm-g";g.setAttribute("aria-hidden","true");t.after(g)})();

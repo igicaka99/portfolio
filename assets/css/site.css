@@ -428,3 +428,11 @@ html.cvm .cvr-h{position:relative!important;top:auto!important;transform:none!im
 .cover.dkh .wordmark h1.wm{position:relative}
 .cover.dkh .wordmark .wm-g{position:absolute;left:0;top:0;width:100%;pointer-events:none;user-select:none;filter:blur(.085em);transform-origin:50% 100%;opacity:0;will-change:transform,opacity;animation:wmghost linear both;animation-timeline:scroll(root);animation-range:0 85vh}
 .cover.dkh .tagline .pl{animation:tgout linear both;animation-timeline:scroll(root);animation-range:0 55vh}
+/* Hero name in WebGL (herogl.js): DOM glyphs hidden once the canvas has taken over; light moving film grain */
+.wmm .cover.dkh .mid,.wmm .cover.dkh .wordmark,.wmm .cover.dkh .wordmark h1{animation:none!important;transition:none!important}
+.glwm .cover.dkh .wordmark h1.wm{visibility:hidden}
+.js .cover.dkh .hx{opacity:1;transition:none}
+.cover.dkh .hx:before{content:"";position:absolute;inset:-128px;background:url(../img/grain.png) 0 0/128px 128px;opacity:.05;pointer-events:none;will-change:transform;animation:grn .9s steps(1) infinite}
+@keyframes grn{0%{transform:translate3d(0,0,0)}12%{transform:translate3d(-37px,21px,0)}25%{transform:translate3d(53px,-44px,0)}37%{transform:translate3d(-71px,-9px,0)}50%{transform:translate3d(18px,66px,0)}62%{transform:translate3d(87px,33px,0)}75%{transform:translate3d(-24px,-79px,0)}87%{transform:translate3d(-91px,48px,0)}}
+@keyframes dkdim2{to{opacity:.22}}
+.cover.dkh .wordmark .wm-g{display:none}
