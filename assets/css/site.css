@@ -469,7 +469,7 @@ body:after{content:"";position:fixed;inset:-160px;z-index:9990;pointer-events:no
 .ft-small .legal-lnk:hover{color:var(--ink)}
 .ft-msg{font-family:var(--display);font-size:clamp(17px,1.32vw,22px);line-height:1.42;letter-spacing:-.01em;text-wrap:pretty}
 .ft-mail{font-size:clamp(30px,4.3vw,84px);line-height:1;font-weight:500;letter-spacing:-.045em;white-space:nowrap;padding-bottom:.06em}
-.ft-wm{position:relative;z-index:1;display:block;width:max-content;margin:0 calc(-1 * var(--pad));padding:0 calc(var(--pad) * 0);font-weight:700;text-transform:uppercase;letter-spacing:-.055em;line-height:.74;white-space:nowrap;font-size:16vw;user-select:none;pointer-events:none;margin-bottom:-.035em}
+.ft-wm{position:relative;z-index:1;display:block;width:max-content;margin:0 calc(-1 * var(--pad));padding:0 calc(var(--pad) * 0);font-weight:700;text-transform:uppercase;letter-spacing:-.035em;line-height:.74;white-space:nowrap;font-size:16vw;user-select:none;pointer-events:none;margin-bottom:-.035em}
 .ft-wm span{display:inline-block}
 @media (max-width:809px){
  .contact{min-height:0;padding-top:44px}
