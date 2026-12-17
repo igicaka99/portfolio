@@ -621,3 +621,7 @@ body>.nav.np1.snap:has(.home.hm) .links>a.cta{transition:opacity 1s var(--ease) 
 /* logos sit right after the numbers, before Selected work */
 .statement .marks{--mt:clamp(110px,10vw,170px);--mb:0px}
 @media (max-width:809px){.statement .marks{--mt:84px;--mb:0px}}
+/* statement: a short slogan in huge bold type instead of a second explanation */
+.statement p.big.slg{font-size:clamp(64px,11.5vw,210px);line-height:.9;letter-spacing:-.058em;max-width:none;text-wrap:balance}
+@media (max-width:809px){.statement p.big.slg{font-size:min(19vw,92px)}}
+.statement p.big.slg+.stats{margin-top:clamp(18px,2.6vw,48px)}
