@@ -605,3 +605,11 @@ body>.nav.np1.snap:has(.home.hm) .links>a.cta{transition:opacity 1s var(--ease) 
 }
 /* iPhone (no covering effect): the next-project band at the top of the footer has nothing to show through, so it is solid dark like the rest of the footer */
 html:not(.cvr) .contact.pnglass:after{background:#0c0c0c;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (max-width:809px){
+/* bar colour on the phone: the background cross-fades evenly, the text and the button switch fastest right at the middle of that fade, so the words never sit in the same tone as the bar for more than an instant */
+body>.nav,body>.nav.snap{transition:background-color .7s cubic-bezier(.45,0,.55,1),color .7s cubic-bezier(.75,0,.25,1),filter .7s var(--ease)!important}
+.nav.snap:before,.nav.snap:after{transition-duration:.7s!important;transition-timing-function:cubic-bezier(.45,0,.55,1)!important}
+.nav.snap *{transition-duration:.7s!important;transition-timing-function:cubic-bezier(.75,0,.25,1)!important}
+body>.nav.snap:has(.home.hm) .links>a.cta{transition:opacity .45s var(--ease),transform .55s cubic-bezier(.22,1,.36,1),filter .45s var(--ease),background-color .7s cubic-bezier(.75,0,.25,1),color .7s cubic-bezier(.75,0,.25,1)!important}
+body>.nav.np1.snap:has(.home.hm) .links>a.cta{transition:opacity 1s var(--ease) .15s,transform 1.2s cubic-bezier(.22,1,.36,1) .15s,filter 1s var(--ease) .15s,background-color .7s cubic-bezier(.75,0,.25,1),color .7s cubic-bezier(.75,0,.25,1)!important}
+}
