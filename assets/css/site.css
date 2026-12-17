@@ -535,3 +535,8 @@ body{background-color:var(--bg);transition:background-color .9s var(--ease)}
  .work .item .media>.meta .n{font-size:min(18px,5vw);gap:10px}
  .work .item .media>.meta .tag{font-size:9.5px;padding:5px 10px}
 }
+/* Pictures open like a curtain, bottom to top, as they come up the screen, and close again when you scroll back up past them */
+.js .wp{clip-path:inset(100% 0 0 0 round var(--rad));transition:clip-path 1.05s cubic-bezier(.77,0,.18,1)}
+.js .wp.op{clip-path:inset(0 0 0 0 round var(--rad))}
+.js .work .list .item.rv .media.wp,.js .work .list .item.rv.vis .media.wp{opacity:1;transform:none;transition:clip-path 1.05s cubic-bezier(.77,0,.18,1)}
+.js .fig.rv.wp,.js .fig.rv.wp:not(.in){opacity:1;transform:none;transition:clip-path 1.05s cubic-bezier(.77,0,.18,1)}
