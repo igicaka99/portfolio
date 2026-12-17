@@ -564,3 +564,15 @@ body{background-color:var(--bg);transition:background-color .9s var(--ease)}
 .work .item .media>.meta,.work .item .media>.meta>*{width:100%}
 .work .item .media>.meta .ds{max-width:none}
 .work .item .media>.meta .n{justify-content:flex-start;text-align:left}
+/* iOS Safari does not draw sticky content under its bottom toolbar: an ordinary dark block behind the sticky hero fills that strip, so the hero reaches the bottom edge */
+.stack:has(>.cover.dkh):before{content:"";position:absolute;left:0;right:0;top:0;height:calc(100lvh + 240px);z-index:0;background:#0c0c0c;pointer-events:none}
+@media (max-width:809px){
+.nav:has(.home.hm) .links>a.cta{opacity:0;pointer-events:none;transform:translate3d(0,-6px,0) scale(.94);filter:blur(5px);transition:opacity .45s var(--ease),transform .55s cubic-bezier(.22,1,.36,1),filter .45s var(--ease),background-color .42s var(--ease),color .42s var(--ease)}
+.nav.np1:has(.home.hm) .links>a.cta{opacity:1;pointer-events:auto;transform:none;filter:none;transition:opacity 1s var(--ease) .15s,transform 1.2s cubic-bezier(.22,1,.36,1) .15s,filter 1s var(--ease) .15s,background-color .42s var(--ease),color .42s var(--ease)}
+.work .item .media>.meta .n,.work .item .media>.meta .ds{text-shadow:none}
+.work .item .media>.meta>*{transform:translate3d(0,10px,0);transition:opacity .5s var(--ease),transform .7s cubic-bezier(.22,1,.36,1)}
+.work .item.eye .media>.meta>*{transition:opacity 1s var(--ease) .15s,transform 1.3s cubic-bezier(.22,1,.36,1) .15s}
+.work .item.eye .media>.meta>.ds{transition-delay:.28s,.28s}
+.work .item .media:after{transform:none;will-change:opacity;transition:opacity .7s var(--ease)}
+.work .item.eye .media:after{transition:opacity 1.2s var(--ease)}
+}
