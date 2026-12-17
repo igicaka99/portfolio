@@ -19,8 +19,8 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 float fb(vec2 p){return .62*vn(p)+.38*vn(p*2.13+7.7);}
 vec2 warp(vec2 s,out vec2 rig){
   float cx=(B.x+B.z)*.5,th=B.w-B.y;
-  float fl=fb(vec2(s.x/(R.x*.09),TM*.16))-.5;
-  float st=Q*(.55+fl*.9);
+  float fl=fb(vec2(s.x/(R.x*.2),TM*.14))-.5;
+  float st=Q*(.55+fl*.7);
   float e=s.y-YE,u=e,w=0.;
   if(FILM>.5&&e<FILM){float g=max(e,.35);u=FILM+FILM*log(g/FILM);w=1.-g/FILM;}
   float yp=YE+u;
@@ -63,7 +63,7 @@ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri
 gl.uniform1i(U.T,0);
 const tc=document.createElement("canvas"),tx=tc.getContext("2d");
 
-let BB=[0,0,0,0],W=0,H=0,K=1,ye=60,col=[.953,.953,.945];
+let FSZ=100,BB=[0,0,0,0],W=0,H=0,K=1,ye=60,col=[.953,.953,.945];
 function draw(){
   const r=cover.getBoundingClientRect();if(!r.width)return!1;
   const ph=innerWidth<810;K=Math.min(devicePixelRatio||1,ph?1.5:2);
@@ -86,7 +86,7 @@ function draw(){
       tx.fillText(up?ch.toUpperCase():ch,(q.left-cr.left)*K,(bl-cr.top)*K);
       x0=Math.min(x0,q.left-cr.left);x1=Math.max(x1,q.right-cr.left);y0=Math.min(y0,q.top-cr.top);y1=Math.max(y1,q.bottom-cr.top)}}
   de.classList.remove("wmm");
-  BB=[x0*K,y0*K,x1*K,y1*K];
+  BB=[x0*K,y0*K,x1*K,y1*K];FSZ=parseFloat(cs.fontSize)*K;
   gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!1);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tc);
   return!0;
@@ -105,9 +105,9 @@ function frame(now){
   const act=Q>.003||E>.004;
   if(act!==on){on=act;de.classList.toggle("glwm",on)}
   if(on&&y<chh*1.25){
-    const yE=ye*K,film=(10+38*Q)*K,lift=Q*Math.max(0,(BB[1]-yE)-(BB[3]-BB[1])*.55*Q+(BB[3]-BB[1])*.30);
+    const yE=ye*K,film=(10+38*Q)*K,lift=Q*Math.max(0,(BB[1]-yE)-(BB[3]-BB[1])*.55*Q+FSZ*.26);
     gl.uniform2f(U.R,W,H);gl.uniform4f(U.B,BB[0],BB[1],BB[2],BB[3]);
-    gl.uniform1f(U.Q,Q);gl.uniform1f(U.E,E);gl.uniform1f(U.TM,(now-t0)/1e3);gl.uniform1f(U.K,K);
+    gl.uniform1f(U.Q,Q);gl.uniform1f(U.E,E);gl.uniform1f(U.TM,F&&F[3]!=null?F[3]:(now-t0)/1e3);gl.uniform1f(U.K,K);
     gl.uniform1f(U.YE,yE);gl.uniform1f(U.RISE,lift);gl.uniform1f(U.FILM,Q>.002?film:0);gl.uniform1f(U.O,1-.08*Q);
     gl.uniform3f(U.C,col[0],col[1],col[2]);
     gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
@@ -115,7 +115,7 @@ function frame(now){
     const x0=Math.max(0,BB[0]-pad-sp),x1=Math.min(W,BB[2]+pad+sp),yt=Math.max(0,yE-4*K),yb=Math.min(H,BB[3]-lift+pad+(BB[3]-BB[1])*.3);
     if(x1>x0&&yb>yt){gl.enable(gl.SCISSOR_TEST);gl.scissor(Math.floor(x0),Math.floor(H-yb),Math.ceil(x1-x0),Math.ceil(yb-yt));gl.drawArrays(gl.TRIANGLES,0,3)}
   }
-  const moving=Math.abs(p-ps)>2e-4||E>.002||!!F;
+  const moving=Math.abs(p-ps)>2e-4||E>.002||!!(F&&!F[2]);
   idle=moving?0:idle+1;
   if(idle<3)raf=requestAnimationFrame(frame);
 }
