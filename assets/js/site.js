@@ -31,7 +31,7 @@ const f=()=>{r=0;const vh=innerHeight,y=Math.max(0,scrollY);let p;
    if(rl){rl.style.transition=first?"none":`opacity .45s cubic-bezier(.22,.61,.36,1) ${p?".2s":"0s"}`;rl.style.opacity=p;rl.style.filter="none"}
    if(first){lg&&lg.offsetWidth;requestAnimationFrame(()=>{ready=!0})}return}
   if(lg&&lg.style.transform)lg.style.transform="";if(rl&&rl.style.opacity){rl.style.opacity="";rl.style.filter=""}{const b=cl((y-10)/(Math.max(11,vh*.55)-10));p=cl((b-.1)/.5)}
-  p=sm(p);if(Math.abs(p-last)<.002)return;last=p;h.style.setProperty("--np",p.toFixed(3));nv.style.setProperty("--np",p.toFixed(3))};
+  p=sm(p);if(Math.abs(p-last)<.002)return;last=p;h.style.setProperty("--np",p.toFixed(3));nv.style.setProperty("--np",p.toFixed(3));nv.classList.toggle("np1",p>.6)};
 /* phone: at the very top the language switch stands in the middle of the bar, and slides to its corner as the name comes in */
 const nv=h.closest(".nav"),lg=nv&&nv.querySelector(".lang");
 const mx=()=>{if(!lg)return;const t=lg.style.transform;lg.style.transition="none";lg.style.transform="none";const r=lg.getBoundingClientRect();LX=innerWidth/2-(r.left+r.width/2);lg.style.transform=t;lg.offsetWidth;ready=!1};
@@ -118,3 +118,5 @@ st.addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;const a=roll.query
 st.addEventListener("mouseleave",()=>{on=!1;ts=.86;box.classList.remove("on");go()});
 addEventListener("scroll",()=>{if(on){on=!1;ts=.86;box.classList.remove("on");go()}},{passive:!0});
 new MutationObserver(()=>{if(on){const a=roll.querySelector("a.on");a&&show(a)}}).observe(roll,{subtree:!0,attributes:!0,attributeFilter:["class"]})})();
+(()=>{const w=document.querySelector(".ft-wm");if(!w)return;const f=w.parentElement;const fit=()=>{w.style.fontSize="100px";const W=f.clientWidth,ww=w.getBoundingClientRect().width;if(ww>0)w.style.fontSize=(100*W/ww*.975).toFixed(2)+"px"};fit();document.fonts&&document.fonts.ready.then(fit);let t;addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(fit,120)});
+document.querySelectorAll(".ft-up").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();scrollTo({top:0,behavior:"smooth"})}))})();
