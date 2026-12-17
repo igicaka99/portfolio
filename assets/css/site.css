@@ -436,3 +436,8 @@ html.cvm .cvr-h{position:relative!important;top:auto!important;transform:none!im
 @keyframes grn{0%{transform:translate3d(0,0,0)}12%{transform:translate3d(-37px,21px,0)}25%{transform:translate3d(53px,-44px,0)}37%{transform:translate3d(-71px,-9px,0)}50%{transform:translate3d(18px,66px,0)}62%{transform:translate3d(87px,33px,0)}75%{transform:translate3d(-24px,-79px,0)}87%{transform:translate3d(-91px,48px,0)}}
 @keyframes dkdim2{to{opacity:.22}}
 .cover.dkh .wordmark .wm-g{display:none}
+.cover.dkh .hx canvas.wmgl{visibility:hidden}
+.glwm .cover.dkh .hx canvas.wmgl{visibility:visible}
+@keyframes capout{to{filter:opacity(0)}}
+.cover.dkh .wordmark>.cap{animation:capout linear both;animation-timeline:scroll(root);animation-range:0 30vh}
+@media (max-width:809px){.cover.dkh .crow.top>*{animation:capout linear both;animation-timeline:scroll(root);animation-range:0 22vh}}
