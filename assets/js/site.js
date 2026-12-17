@@ -28,7 +28,7 @@ const f=()=>{r=0;const vh=innerHeight,y=Math.max(0,scrollY);let p;
   if(innerWidth<810){p=last===1?(y>vh*.1?1:0):(y>vh*.2?1:0);if(p===last)return;const first=last<0||!ready;last=p;
    /* phone: scroll only decides the state; the slide itself is a timed compositor transition, so it cannot stutter while iOS scrolls */
    if(lg){lg.style.transition=first?"none":"transform .7s cubic-bezier(.65,0,.25,1)";lg.style.transform=`translate3d(${(LX*(1-p)).toFixed(2)}px,0,0)`}
-   if(rl){rl.style.transition=first?"none":`opacity .45s cubic-bezier(.22,.61,.36,1) ${p?".2s":"0s"}`;rl.style.opacity=p;rl.style.filter="none"}
+   if(rl){rl.style.transition=first?"none":`opacity .45s cubic-bezier(.22,.61,.36,1) ${p?".2s":"0s"}`;rl.style.opacity=p;rl.style.filter="none"}nv&&nv.classList.toggle("np1",p>.6);
    if(first){lg&&lg.offsetWidth;requestAnimationFrame(()=>{ready=!0})}return}
   if(lg&&lg.style.transform)lg.style.transform="";if(rl&&rl.style.opacity){rl.style.opacity="";rl.style.filter=""}{const b=cl((y-10)/(Math.max(11,vh*.55)-10));p=cl((b-.1)/.5)}
   p=sm(p);if(Math.abs(p-last)<.002)return;last=p;h.style.setProperty("--np",p.toFixed(3));nv.style.setProperty("--np",p.toFixed(3));nv.classList.toggle("np1",p>.6)};
@@ -120,3 +120,5 @@ addEventListener("scroll",()=>{if(on){on=!1;ts=.86;box.classList.remove("on");go
 new MutationObserver(()=>{if(on){const a=roll.querySelector("a.on");a&&show(a)}}).observe(roll,{subtree:!0,attributes:!0,attributeFilter:["class"]})})();
 (()=>{const w=document.querySelector(".ft-wm");if(!w)return;const f=w.parentElement;const fit=()=>{w.style.fontSize="100px";const W=f.clientWidth,ww=w.getBoundingClientRect().width;if(ww>0)w.style.fontSize=(100*W/ww*.975).toFixed(2)+"px"};fit();document.fonts&&document.fonts.ready.then(fit);let t;addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(fit,120)});
 document.querySelectorAll(".ft-up").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();scrollTo({top:0,behavior:"smooth"})}))})();
+(()=>{document.querySelectorAll(".cover.dkh,.statement,.about,.services,footer.contact").forEach(e=>{if(e.querySelector(":scope>.grn"))return;e.classList.add("grs");const g=document.createElement("i");g.className="grn";g.setAttribute("aria-hidden","true");e.appendChild(g)});
+const st=document.querySelector(".cover.dkh .crow.bottom .status"),mid=document.querySelector(".cover.dkh .mid"),cb=st&&st.parentElement;if(st&&mid){const mq=matchMedia("(max-width:809px)");const place=()=>{if(mq.matches){st.parentElement!==mid&&mid.appendChild(st)}else if(st.parentElement!==cb){cb.insertBefore(st,cb.firstChild)}};place();mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place)}})();
