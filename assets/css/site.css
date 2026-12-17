@@ -576,3 +576,5 @@ body{background-color:var(--bg);transition:background-color .9s var(--ease)}
 .work .item .media:after{transform:none;will-change:opacity;transition:opacity .7s var(--ease)}
 .work .item.eye .media:after{transition:opacity 1.2s var(--ease)}
 }
+.nstk{position:relative!important;top:auto!important}
+@media (max-width:809px){.uitint.t{top:-6px}}
