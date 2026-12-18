@@ -698,3 +698,21 @@ html.pcv body>main{position:relative;z-index:1;animation:pcvMove linear both;ani
 html.pcv body>main:after{content:"";position:absolute;inset:0;background:#0c0c0c;opacity:0;pointer-events:none;z-index:50;animation:pcvDim linear both;animation-timeline:--ftc;animation-range:entry 0% entry 100%}
 @keyframes pcvMove{from{transform:translate3d(0,0px,0)}to{transform:translate3d(0,var(--fth,100vh),0)}}
 @keyframes pcvDim{from{opacity:0}to{opacity:.6}}
+/* iPhone home: held sections (see the script) */
+.hcv{animation-name:pcvMove;animation-duration:1ms;animation-timing-function:linear;animation-fill-mode:both;animation-range:entry 0% entry 100%}
+.hcv>.hcv-dim{position:absolute;inset:0;z-index:60;background:#0c0c0c;opacity:0;pointer-events:none;animation-name:pcvDim;animation-duration:1ms;animation-timing-function:linear;animation-fill-mode:both;animation-range:entry 0% entry 100%}
+/* About: more room after the experience before Services comes over it */
+.about .ab-grid{margin-bottom:clamp(140px,26vh,300px)}
+@media (max-width:809px){
+.about .ab-grid{margin-bottom:22vh}
+/* phone bar: background, text and button change colour together, with one quick, soft curve */
+body>.nav,body>.nav.snap{transition:background-color .45s cubic-bezier(.4,0,.2,1),color .45s cubic-bezier(.4,0,.2,1),filter .45s var(--ease)!important}
+.nav.snap:before,.nav.snap:after,.nav.snap *{transition-duration:.45s!important;transition-timing-function:cubic-bezier(.4,0,.2,1)!important}
+body>.nav.snap:has(.home.hm) .links>a.cta{transition:opacity .45s var(--ease),transform .55s cubic-bezier(.22,1,.36,1),filter .45s var(--ease),background-color .45s cubic-bezier(.4,0,.2,1),color .45s cubic-bezier(.4,0,.2,1)!important}
+body>.nav.np1.snap:has(.home.hm) .links>a.cta{transition:opacity 1s var(--ease) .15s,transform 1.2s cubic-bezier(.22,1,.36,1) .15s,filter 1s var(--ease) .15s,background-color .45s cubic-bezier(.4,0,.2,1),color .45s cubic-bezier(.4,0,.2,1)!important}
+}
+/* phone project pages: the project text sits in a window, like the statement on the home page */
+@media (max-width:809px){
+.m-notes{margin-top:40px;padding:26px 22px 28px;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:var(--rad)}
+}
+.hcv-c{background-color:var(--bg)}
