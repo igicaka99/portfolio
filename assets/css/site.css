@@ -689,3 +689,12 @@ body>.nav.np1.snap:has(.home.hm) .links>a.cta{transition:opacity 1s var(--ease) 
 .about .job b{font-size:clamp(17px,1.25vw,21px)}
 .about .job>div>span{font-size:14.5px}
 }
+/* About quote: the same size as the Selected work heading, on every screen */
+.about .ab-grid .quote,.about .quote{font-size:clamp(44px,5.4vw,78px);line-height:.95;letter-spacing:-.05em}
+/* iPhone project pages: the footer slides over the end of the project like on desktop; the project is held in place by a scroll-driven move tied to the footer coming in */
+html.pcv body{timeline-scope:--ftc}
+html.pcv body>footer.contact{view-timeline-name:--ftc;view-timeline-axis:block;position:relative;z-index:3}
+html.pcv body>main{position:relative;z-index:1;animation:pcvMove linear both;animation-timeline:--ftc;animation-range:entry 0% entry 100%}
+html.pcv body>main:after{content:"";position:absolute;inset:0;background:#0c0c0c;opacity:0;pointer-events:none;z-index:50;animation:pcvDim linear both;animation-timeline:--ftc;animation-range:entry 0% entry 100%}
+@keyframes pcvMove{from{transform:translate3d(0,0px,0)}to{transform:translate3d(0,var(--fth,100vh),0)}}
+@keyframes pcvDim{from{opacity:0}to{opacity:.6}}
