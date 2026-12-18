@@ -659,3 +659,13 @@ body>.nav.np1.snap:has(.home.hm) .links>a.cta{transition:opacity 1s var(--ease) 
 .project .p-visual>.row{padding-inline:0}
 .project .cols.gal .fig{width:min(calc(100vw - 2 * var(--pad)),calc(84svh * var(--ar)))!important}
 }
+/* statement window: text left, numbers as a clean list on the right that fills the column */
+@media (min-width:1101px){
+.statement.v2 .st-row{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);justify-content:stretch;align-items:end;column-gap:clamp(56px,7vw,140px)}
+.statement.v2 .st-p{max-width:56ch;font-size:15.5px}
+.statement.v2 .stats{display:block;width:100%;padding:0}
+.statement.v2 .stat{width:auto;flex-direction:row;align-items:baseline;justify-content:space-between;gap:24px;padding:16px 0 14px;border-left:0;border-top:1px solid var(--line)}
+.statement.v2 .stat:first-child{border-top:0;padding-top:0}
+.statement.v2 .stat b{font-size:clamp(40px,3.6vw,62px);order:2}
+.statement.v2 .stat .cap{order:1}
+}
