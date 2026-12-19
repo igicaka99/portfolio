@@ -716,3 +716,32 @@ body>.nav.np1.snap:has(.home.hm) .links>a.cta{transition:opacity 1s var(--ease) 
 .m-notes{margin-top:40px;padding:26px 22px 28px;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:var(--rad)}
 }
 .hcv-c{background-color:var(--bg)}
+/* work pictures: on hover a light glass interface — name top left, arrow top right, the project's disciplines as glass pills — no darkening */
+.work .item .media>.pb{display:none}
+.work .item .media:after,.work .item:is(:hover,:focus-visible,.eye) .media:after{opacity:0!important}
+.work .item .media>.meta{top:0;bottom:0;left:0;right:0;width:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;align-items:start;gap:0 16px;padding:clamp(18px,1.5vw,24px);background:none;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none;opacity:1;pointer-events:none;color:#fff}
+.work .item .media>.meta>*{width:auto}
+.work .item .media>.meta .ds{display:none}
+.work .item .media>.meta .n{grid-column:1;grid-row:1;font-size:clamp(20px,1.55vw,27px);color:#fff;text-shadow:0 1px 2px rgb(0 0 0/.2),0 2px 26px rgb(0 0 0/.38)}
+.work .item .media>.meta .go{grid-column:2;grid-row:1;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgb(24 24 24/.26);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);box-shadow:inset 0 0 0 1px rgb(255 255 255/.14)}
+.work .item .media>.meta .go svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.work .item .media>.meta .tg{grid-column:1/-1;grid-row:3;align-self:end;display:flex;flex-wrap:wrap;gap:8px}
+.work .item .media>.meta .tg i{font-style:normal;font-family:var(--mono);font-size:11px;line-height:1;letter-spacing:.07em;text-transform:uppercase;color:#fff;padding:8px 12px 7px;border-radius:999px;background:rgb(24 24 24/.26);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);box-shadow:inset 0 0 0 1px rgb(255 255 255/.14);white-space:nowrap}
+/* soft entrance: name drops in, arrow grows in, pills rise one after another */
+.work .item .media>.meta .n{opacity:0;transform:translate3d(0,-10px,0);transition:opacity .45s var(--ease),transform .7s cubic-bezier(.22,1,.36,1)}
+.work .item .media>.meta .go{opacity:0;transform:scale(.82);transition:opacity .45s var(--ease),transform .7s cubic-bezier(.22,1,.36,1)}
+.work .item .media>.meta .tg i{opacity:0;transform:translate3d(0,10px,0);transition:opacity .45s var(--ease),transform .7s cubic-bezier(.22,1,.36,1)}
+.work .item:is(:hover,:focus-visible,.eye) .media>.meta .n{opacity:1;transform:none;transition:opacity .7s var(--ease) .05s,transform 1s cubic-bezier(.22,1,.36,1) .05s}
+.work .item:is(:hover,:focus-visible,.eye) .media>.meta .go{opacity:1;transform:none;transition:opacity .7s var(--ease) .12s,transform 1s cubic-bezier(.22,1,.36,1) .12s}
+.work .item:is(:hover,:focus-visible,.eye) .media>.meta .tg i{opacity:1;transform:none;transition:opacity .7s var(--ease),transform 1s cubic-bezier(.22,1,.36,1)}
+.work .item:is(:hover,:focus-visible,.eye) .media>.meta .tg i:nth-child(1){transition-delay:.16s}
+.work .item:is(:hover,:focus-visible,.eye) .media>.meta .tg i:nth-child(2){transition-delay:.22s}
+.work .item:is(:hover,:focus-visible,.eye) .media>.meta .tg i:nth-child(3){transition-delay:.28s}
+.work .item:hover .media>.meta .go{background:rgb(24 24 24/.36)}
+@media (max-width:809px){
+.work .item .media>.meta{padding:14px}
+.work .item .media>.meta .n{font-size:min(20px,5.4vw);white-space:normal}
+.work .item .media>.meta .go{width:36px;height:36px}
+.work .item .media>.meta .tg{gap:6px}
+.work .item .media>.meta .tg i{font-size:9.5px;padding:7px 10px 6px}
+}
