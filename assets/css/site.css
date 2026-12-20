@@ -380,14 +380,6 @@ html.cvm .cvr-h{position:relative!important;top:auto!important;transform:none!im
 /* Pictures set on a coloured panel (e.g. social media mockups cut onto the panel colour): the frame behind them is the panel itself, not light grey — so no light hairline shows at their edges when the page scales and dims under the contact block */
 .panel.bgc .fig{background:transparent}
 
-/* Project pages: the previous / next strip at the top of the dark contact block is dark glass — the page it is covering shows through, blurred, like the top bar — and the solid black of the contact block starts under it, so the two read as separate layers */
-.contact.pnglass{background:transparent}
-.contact.pnglass:before,.contact.pnglass:after{content:"";position:absolute;left:0;right:0;pointer-events:none;z-index:0}
-.contact.pnglass:after{top:0;height:var(--pnb,0px);background:rgb(12 12 12/.5);-webkit-backdrop-filter:blur(10px) saturate(125%);backdrop-filter:blur(10px) saturate(125%);border-bottom:1px solid rgb(255 255 255/.09)}
-.contact.pnglass:before{top:var(--pnb,0px);bottom:0;background:#0c0c0c}
-.contact.pnglass>.wrap{position:relative;z-index:1}
-.contact.pnglass .pn{border-bottom-color:transparent}
-
 /* Cut-out visuals (a print cut along its contour, a menu without its white sheet): they sit straight on the page; where marked, the page adds a soft, realistic shadow that follows the contour */
 .fig.free.cut,.m-row>.fig.free.cut{background:none;overflow:visible;border-radius:0;isolation:auto}
 .m-row>.fig.free.cut img{mix-blend-mode:normal}
@@ -428,7 +420,6 @@ html.cvm .cvr-h{position:relative!important;top:auto!important;transform:none!im
 .grn>i{position:absolute;left:0;right:0;top:calc(-100vh - 200px);bottom:calc(-100vh - 200px)}
 .grn>i>b{position:sticky;top:-160px;display:block;width:calc(100% + 320px);height:calc(100vh + 320px);margin-left:-160px;background:url(../img/grain.png) 0 0/160px 160px;opacity:.05;will-change:transform}
 html.grn-on .grn>i>b{animation:grn 1s steps(1) infinite}
-.contact.pnglass>.grn{z-index:0}
 @keyframes grn{0%{transform:translate3d(0,0,0)}10%{transform:translate3d(-43px,27px,0)}20%{transform:translate3d(61px,-38px,0)}30%{transform:translate3d(-77px,-12px,0)}40%{transform:translate3d(24px,71px,0)}50%{transform:translate3d(93px,29px,0)}60%{transform:translate3d(-29px,-83px,0)}70%{transform:translate3d(-97px,51px,0)}80%{transform:translate3d(48px,97px,0)}90%{transform:translate3d(71px,-66px,0)}}
 @media (max-width:809px){.grn>i>b{opacity:.045;background-size:128px 128px}}
 .nav .links>a.cta{display:inline-flex;align-items:center;padding:9px 16px;margin-left:4px;border-radius:999px;background:var(--ink);color:var(--bg);line-height:1;transition:background-color .42s var(--ease),color .42s var(--ease),transform .5s var(--ease-out)}
@@ -582,8 +573,6 @@ body>.nav{transition:background-color .8s cubic-bezier(.33,0,.2,1),color .8s cub
 body>.nav.snap:has(.home.hm) .links>a.cta{transition:opacity .45s var(--ease),transform .55s cubic-bezier(.22,1,.36,1),filter .45s var(--ease),background-color .8s cubic-bezier(.33,0,.2,1),color .8s cubic-bezier(.33,0,.2,1)!important}
 body>.nav.np1.snap:has(.home.hm) .links>a.cta{transition:opacity 1s var(--ease) .15s,transform 1.2s cubic-bezier(.22,1,.36,1) .15s,filter 1s var(--ease) .15s,background-color .8s cubic-bezier(.33,0,.2,1),color .8s cubic-bezier(.33,0,.2,1)!important}
 }
-/* iPhone (no covering effect): the next-project band at the top of the footer has nothing to show through, so it is solid dark like the rest of the footer */
-html:not(.cvr) .contact.pnglass:after{background:#0c0c0c;-webkit-backdrop-filter:none;backdrop-filter:none}
 @media (max-width:809px){
 /* bar colour on the phone: the background cross-fades evenly, the text and the button switch fastest right at the middle of that fade, so the words never sit in the same tone as the bar for more than an instant */
 body>.nav,body>.nav.snap{transition:background-color .7s cubic-bezier(.45,0,.55,1),color .7s cubic-bezier(.75,0,.25,1),filter .7s var(--ease)!important}
@@ -885,18 +874,17 @@ html:has(.site-menu[open]) {overflow:hidden}
 @media screen {#index.catalogue .media.waiting img[loading="lazy"] {display:none}}
 
 /* A project uses one document order at every viewport. */
-.project.case {padding-top:96px;padding-bottom:60px}
+.project.case {padding-top:clamp(106px,8vw,136px);padding-bottom:clamp(24px,2.4vw,40px)}
 .case>.wrap {gap:clamp(42px,5.3vw,80px)}
-.case .case-bar,.case-turn,.case-head {display:flex;align-items:center;justify-content:space-between}
-.case .case-bar {margin-bottom:calc(10px - clamp(42px,5.3vw,80px));border-bottom:1px solid var(--line);padding-bottom:10px}
-.case .case-bar .cap,.case .case-info>.cap,.case .case-head .cap,.case .capt .cap,.case .credit .cap {color:inherit;opacity:.76;line-height:1.55}
-.case .case-bar .back {display:none;margin:0;align-self:center}
+.case-bar,.case-turn,.case-head {display:flex;align-items:center;justify-content:space-between}
+.case .case-info>.cap,.case .case-head .cap,.case .capt .cap,.case .credit .cap {color:inherit;opacity:.76;line-height:1.55}
+.case-bar .back {display:none;margin:0;align-self:center}
 .case-turn {gap:6px}
 .case-turn span {margin-right:14px}
 .case-turn a {border:1px solid var(--line);border-radius:50%;width:44px;height:44px;display:grid;place-items:center;transition:background .2s,color .2s}
 .case-turn svg {width:20px;height:20px}
 .case-turn a:hover,.case-turn a:focus-visible {background:var(--ink);color:var(--bg)}
-.case .case-head {gap:32px;margin:16px 0 calc(32px - clamp(42px,5.3vw,80px));align-items:flex-end}
+.case .case-head {gap:32px;margin:0 0 calc(32px - clamp(42px,5.3vw,80px));align-items:flex-end}
 .case .case-head h1 {font-size:clamp(48px,5.65vw,84px);line-height:.98;letter-spacing:-.055em;overflow-wrap:anywhere;text-wrap:balance}
 .case .case-head .cap {max-width:35%;text-align:right;padding-bottom:4px;text-wrap:balance}
 .case .p-intro {display:grid;grid-template-columns:minmax(0,2.28fr) minmax(290px,1fr);gap:clamp(32px,3.8vw,60px);align-items:start}
@@ -910,7 +898,7 @@ html:has(.site-menu[open]) {overflow:hidden}
 .case .fig.det::after {content:none}
 .case :focus-visible {outline:2px solid currentColor;outline-offset:3px}
 .case .row {gap:16px}
-.case .credit {gap:14px}
+.case .credit {border:0;padding:0;margin-top:calc(24px - clamp(42px,5.3vw,80px));text-wrap:pretty}
 .case .capt .cap:last-child:not(:first-child) {text-align:right}
 .case .row>.panel {width:100%;margin-inline:0;box-sizing:border-box}
 .case .case-info+.p-visual .cols.eq .col>.fig {overflow:hidden;border-radius:var(--rad)}
@@ -925,7 +913,7 @@ html:has(.site-menu[open]) {overflow:hidden}
 .lb.case-view button {background-color:rgba(15,15,15,.74)}
 .lb.case-view .x {z-index:3}
 @media (max-width:1099px) {
-  .case .case-bar .back {display:inline-flex;align-items:center;min-height:44px}
+  .case-bar .back {display:inline-flex;align-items:center;min-height:44px}
   .case-label {display:none}
 }
 @media (max-width:999px) {
@@ -938,11 +926,10 @@ html:has(.site-menu[open]) {overflow:hidden}
   .case .p-visual {width:100%;margin:0}
 }
 @media (max-width:809px) {
-  .project.case {padding-top:72px;padding-bottom:44px}
-  .case .case-bar {padding-bottom:6px}
-  .case .case-bar .cap {font-size:11px;letter-spacing:.045em}
+  .project.case {padding-top:82px;padding-bottom:22px}
+  .case-bar .cap {font-size:11px;letter-spacing:.045em}
   .case-turn span {margin-right:6px}
-  .case .case-head {gap:12px;margin:12px 0 calc(22px - clamp(42px,5.3vw,80px))}
+  .case .case-head {gap:12px;margin:0 0 calc(22px - clamp(42px,5.3vw,80px))}
   .case .case-head h1 {font-size:clamp(36px,10.2vw,58px);line-height:1.04}
   .case .case-head .cap {font-size:11px;letter-spacing:.04em}
   .case .p-visual,.case .row>.cols,.case .row>.panel,.case .book>img,.case .split .imgs,.case .row.narrow .cols {margin:0;width:100%}
@@ -969,7 +956,7 @@ html:has(.site-menu[open]) {overflow:hidden}
   .case .swatches {gap:18px;display:grid;grid-template-columns:repeat(2,1fr)}
 }
 @media (max-width:359px) {
- .case .case-bar .cap {font-size:10px;letter-spacing:0}
+ .case-bar .cap {font-size:10px;letter-spacing:0}
  .case-turn {gap:3px}
 }
 @media (max-width:809px) {
@@ -1206,28 +1193,24 @@ body > nav.nav .prog b {background:currentColor}
   .case[data-case="short-stories"] .posters,.case[data-case="short-stories"] .cols.g-s {gap:6px}
 }
 
-/* One compact glass strip, with a solid contact area beneath it. */
-footer.contact:has(.pn) {min-height:0;padding-top:clamp(20px,1.9vw,30px)}
-.contact.pnglass:after {background:rgb(12 12 12/.72)}
-.contact .pn {align-items:center;padding:0 0 clamp(20px,1.9vw,30px);margin-bottom:clamp(42px,5vw,78px)}
-.contact .pn a {align-items:center;gap:clamp(12px,1.3vw,22px)}
-.contact .pn .t {gap:5px}
-.contact .pn .t .cap {color:inherit;opacity:.82}
-.contact .pn a .t b {font-size:clamp(21px,2.05vw,34px);line-height:1.07;letter-spacing:-.035em;text-wrap:balance}
-.contact .pn a .arr {width:48px;height:48px}
-.contact .pn a .arr svg {width:18px;height:18px}
-.contact:has(.pn) .ft-bot {padding-top:clamp(68px,8vw,128px)}
+/* Keep project navigation on the paper, outside the receding artwork.
+   Contact starts on its own solid surface. */
+.case-nav {
+  position:relative;z-index:2;padding-inline:var(--pad);background:var(--bg);color:var(--ink)
+}
+.case-bar {max-width:1600px;border-top:1px solid var(--line);padding-block:clamp(18px,1.7vw,28px);gap:12px}
+.case-bar .cap {color:inherit;line-height:1.55;opacity:.8}
+.case-bar .back {position:relative;white-space:nowrap}
+.case-bar .back:hover {opacity:1}
+.case-turn {flex:none;white-space:nowrap}
+.case-turn a {scroll-margin-block:96px}
+.case-nav :focus-visible {outline:2px solid currentColor;outline-offset:3px}
+.case-nav + footer.contact {min-height:0;padding-top:clamp(42px,5vw,78px)}
+.case-nav + .contact .ft-bot {padding-top:clamp(68px,8vw,128px)}
 @media (max-width:809px) {
-  footer.contact:has(.pn) {padding-top:16px}
-  .contact .pn {display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding-bottom:16px;margin-bottom:38px}
-  .contact .pn .pv,.contact .pn .nx {order:initial;padding:0;border:none;gap:10px}
-  .contact .pn .pv .t {display:none}
-  .contact .pn .nx {justify-content:space-between}
-  .contact .pn a .arr {width:44px;height:44px}
-  .contact .pn a .t b {font-size:clamp(18px,5vw,24px)}
-  .contact .pn a .cap {font-size:10px;letter-spacing:.04em}
-  .contact .pn a:hover .t b {transform:none}
-  .contact:has(.pn) .ft-bot {padding-top:54px}
+  .case-bar {padding-block:14px;gap:8px}
+  .case-nav + footer.contact {padding-top:38px}
+  .case-nav + .contact .ft-bot {padding-top:54px}
 }
 @media (max-width:809px) and (prefers-reduced-motion:reduce), (max-width:809px) and (max-height:520px) {
   .process .pin {position:static;height:auto}
@@ -1258,9 +1241,8 @@ footer.contact:has(.pn) {min-height:0;padding-top:clamp(20px,1.9vw,30px)}
   .process .steps {align-items:flex-start}
   .process .step p {opacity:.9}
 }
-html.pcv .contact.pnglass:after {background:rgb(12 12 12/.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 
-/* The return link moves to the page below 1100px. */
+/* Narrow layouts keep the return link with the project arrows. */
 @media (min-width:810px) and (max-width:1099px) {
   .nav a.home:not(.hm) {left:var(--pad);transform:none}
 }
@@ -1364,8 +1346,7 @@ html:has(.project.case) .lb.social-art ~ .lb-floor {
 /* Match the home statement window and keep the action with its spreads. */
 @media (max-width:809px) {
   .case>.gallery-first {gap:12px}
-  .case .gallery-first .case-bar {margin-bottom:-2px}
-  .case .gallery-first .case-head {margin:10px 0}
+  .case .gallery-first .case-head {margin:0 0 10px}
   .case .gallery-first .row:has(.flip-open) {gap:14px}
   .case .gallery-first .flip-open {margin:0 0 6px;align-self:center;width:min(100%,420px)}
   .case .gallery-first .swatches {margin-block:10px 0}
@@ -1390,8 +1371,7 @@ html:has(.project.case) .lb.social-art ~ .lb-floor {
   .case .gallery-first .case-info .capt .cap:first-child:not(:only-child) {
     font:700 17px/1.2 var(--display);letter-spacing:-.025em;text-transform:none;opacity:1
   }
-  .case .gallery-first .credit {margin-top:6px;border:0;padding:0;gap:14px;flex-direction:row;align-items:baseline}
-  .case .gallery-first .credit .cap:last-child {white-space:nowrap;flex-shrink:0}
+  .case .gallery-first .credit {margin-top:6px}
 }
 .lb.case-view.social-art .zm>img {box-shadow:none;filter:drop-shadow(0 12px 22px rgb(0 0 0/.28))}
 .lb.case-view.social-art .hint {color:rgb(255 255 255/.8)}
