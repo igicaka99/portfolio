@@ -907,8 +907,7 @@ html:has(.site-menu[open]) {overflow:hidden}
 .case .flip-open svg {width:18px;height:18px;flex-shrink:0}
 .case .fig {cursor:zoom-in;position:relative}
 .case .fig img,.case .book img,.case .tile img,.case .fig:hover img,.case .fig.in img {transform:none!important;clip-path:none!important;transition:opacity .24s ease!important;will-change:auto}
-.case .fig[data-lbg="case"]:after {content:"↗";position:absolute;inset:auto 12px 12px auto;display:grid;place-items:center;font:20px/1 var(--mono);width:36px;height:36px;background:rgb(18 18 18 / .68);color:#fff;border-radius:50%;opacity:0;transition:opacity .2s;pointer-events:none;mask:none}
-.case .fig:hover:after,.case .fig:focus-visible:after {opacity:1}
+.case .fig.det::after {content:none}
 .case :focus-visible {outline:2px solid currentColor;outline-offset:3px}
 .case .row {gap:16px}
 .case .credit {gap:14px}
@@ -973,15 +972,11 @@ html:has(.site-menu[open]) {overflow:hidden}
  .case .case-bar .cap {font-size:10px;letter-spacing:0}
  .case-turn {gap:3px}
 }
-@media (hover:none) {
- .case .fig[data-lbg="case"]:after {opacity:1;inset:auto 8px 8px auto;width:28px;height:28px;font-size:16px}
-}
 @media (max-width:809px) {
   .lb.case-view.det:not(.zoomed) .hint {display:block;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 42px);font-size:10px;pointer-events:none}
 }
 .case .book img[role=button] {cursor:zoom-in}
 .case .book .shade {pointer-events:none}
-.case .fig[data-lbg="case"]:after {background-image:none}
 .lb.case-view {transition:opacity .2s ease,visibility 0s .2s}
 .lb.case-view.on {transition:opacity .2s ease}
 .lb.case-view button:focus-visible {outline:2px solid white;outline-offset:3px}
@@ -1145,7 +1140,17 @@ body > nav.nav .prog b {background:currentColor}
 /* Give the artwork the full page width. Keep text columns readable. */
 .project.case>.wrap {max-width:1600px}
 .case .p-intro {grid-template-columns:minmax(0,1fr) clamp(292px,24vw,380px)}
-.case .row .panel.pad-l {padding:clamp(10px,2.4vw,36px)}
+/* Separately expose the four spreads on the page paper. Coordinates follow
+   the 2400 × 1152 source, including its green binding. */
+.case .row .catalogue-spreads {overflow:visible;background:none}
+.catalogue-spreads .fig {
+  filter:drop-shadow(0 1px 2px rgb(26 33 23 / .32)) drop-shadow(0 clamp(3px,.55vw,9px) clamp(4px,.9vw,14px) rgb(26 33 23 / .25));
+}
+.catalogue-spreads .fig img,.lb.case-view img[src*="/kaylaka-catalogue"] {
+  --spreads:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2400 1152' preserveAspectRatio='none'%3E%3Crect x='328' y='107' width='1745' height='620' rx='5'/%3E%3Crect x='90' y='845' width='720' height='256' rx='2'/%3E%3Crect x='840' y='845' width='720' height='256' rx='2'/%3E%3Crect x='1590' y='845' width='720' height='256' rx='2'/%3E%3C/svg%3E");
+  -webkit-mask:var(--spreads) center / 100% 100% no-repeat;
+  mask:var(--spreads) center / 100% 100% no-repeat;
+}
 .case .panel>.cols {min-width:0;width:100%}
 .case .social .fig {min-width:0;border-radius:clamp(6px,1vw,16px);background:none;box-shadow:0 6px 16px #13282435}
 .case .social img {display:block;width:100%;height:auto}
@@ -1155,11 +1160,33 @@ body > nav.nav .prog b {background:currentColor}
 .case:is([data-case="short-stories"],[data-case="marks-logotypes"]) .p-intro {grid-template-columns:100%;gap:30px}
 .case:is([data-case="short-stories"],[data-case="marks-logotypes"]) .case-info {display:flex;flex-direction:row;gap:24px;align-items:baseline}
 .case:is([data-case="short-stories"],[data-case="marks-logotypes"]) .case-info p {max-width:86ch}
+/* Project notes share a baseline with their label in wide galleries.
+   Limit the centring area on short displays so the catalogue link stays visible. */
+@media (min-width:1000px) {
+  .case .p-intro {align-items:center}
+  .case .case-info {padding:0;gap:clamp(18px,1.55vw,26px)}
+  .case:not([data-case="short-stories"],[data-case="marks-logotypes"]) .case-info {
+    align-self:start;justify-content:center;min-height:min(100%,71vh)
+  }
+  .case .case-info>.cap {display:flex;align-items:center;gap:16px;align-self:stretch}
+  .case .case-info>.cap::after {content:"";flex:1;height:1px;background:var(--line)}
+  .case .case-info .intro,.case .copy .intro,.case .book .txt .intro {
+    font:400 clamp(14px,1vw,15.5px)/1.7 var(--mono);text-wrap:pretty
+  }
+  /* The longer DP description shares its column with the book button. */
+  .case[data-case="dp-dreams"] .p-intro {grid-template-columns:minmax(0,1fr) clamp(292px,26vw,400px)}
+  .case[data-case="dp-dreams"] .case-info {gap:18px}
+  .case[data-case="dp-dreams"] .case-info .intro {line-height:1.62}
+  .case:is([data-case="short-stories"],[data-case="marks-logotypes"]) .case-info {
+    display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,2.5fr);gap:clamp(32px,3.8vw,60px);
+    width:min(100%,1040px);justify-self:center;padding-block:clamp(12px,1.6vw,28px)
+  }
+  .case:is([data-case="short-stories"],[data-case="marks-logotypes"]) .case-info>.cap {align-self:baseline}
+}
 .case[data-case="short-stories"] .posters {display:grid;grid-template-columns:1.326fr .811fr;gap:8px}
 .case[data-case="short-stories"] .posters .cols {min-width:0}
 @media (max-width:999px) {
   .case .p-intro {grid-template-columns:100%}
-  .case .social .fig:not(:first-child)::after {display:none}
   .case[data-case="short-stories"] .posters {grid-template-columns:100%}
 }
 @media (max-width:809px) {
@@ -1170,7 +1197,6 @@ body > nav.nav .prog b {background:currentColor}
   .case .p-visual {min-width:0}
   .case .split .copy {min-width:0}
   .case .row {gap:12px}
-  .case .row .panel.pad-l {padding:8px}
   .case .p-visual .logos {grid-template-columns:repeat(2,minmax(0,1fr))}
   .case .cols.has-stack .col.stack {gap:6px}
 }
@@ -1221,7 +1247,6 @@ footer.contact:has(.pn) {min-height:0;padding-top:clamp(20px,1.9vw,30px)}
 @media (max-width:809px) {
   .case .book {overflow:visible}
   .case .book>img {border-radius:var(--rad)}
-  .case .posters .cols:nth-child(2) .fig::after {display:none}
   .case .row.posters {row-gap:6px}
 }
 @media (min-width:521px) and (max-width:809px) {
@@ -1288,7 +1313,6 @@ html:has(.project.case) .lb-floor {background:rgb(10 10 10/.96)}
     padding-block:clamp(40px,12vw,84px);
     padding-inline:max(clamp(13%,calc(25% - 44px),23%),calc((100% - var(--art-width))/2))
   }
-  .case .social>.fig:first-child::after {width:22px;height:22px;font-size:14px}
 }
 /* One post and a preview of the next. Both axes scale together on short laptops. */
 .case .kaylaka-track {
