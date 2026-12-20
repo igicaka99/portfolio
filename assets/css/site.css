@@ -11,7 +11,7 @@ html.fb-open{overflow:hidden}
 @keyframes stx{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--tx),0,0)}}@keyframes srail{from{transform:scaleX(0)}to{transform:scaleX(1)}}.steps.sd{animation:stx linear both;animation-timeline:scroll(root);animation-range:var(--r0) var(--r1)}.steps.sd .rail i{animation:srail linear both;animation-timeline:scroll(root);animation-range:var(--r0) var(--r1);transition:none!important}
 .about .ab-scene{position:relative;padding:clamp(24px,4vw,64px) 0 clamp(64px,7vw,110px);margin-bottom:clamp(48px,6vw,96px);isolation:isolate}
 .ab-floor{position:absolute;inset:-48px -12%;z-index:-1;pointer-events:none;background-image:linear-gradient(#ffffff1f 1px,transparent 1px),linear-gradient(90deg,#ffffff1f 1px,transparent 1px),linear-gradient(#ffffff0c 1px,transparent 1px),linear-gradient(90deg,#ffffff0c 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:center center;-webkit-mask-image:radial-gradient(ellipse 58% 60% at 50% 50%,#000 35%,transparent 78%);mask-image:radial-gradient(ellipse 58% 60% at 50% 50%,#000 35%,transparent 78%)}
-html:not(.is-dark) .ab-floor{background-image:linear-gradient(#0000001a 1px,transparent 1px),linear-gradient(90deg,#0000001a 1px,transparent 1px),linear-gradient(#0000000b 1px,transparent 1px),linear-gradient(90deg,#0000000b 1px,transparent 1px)}
+html:not(.is-dark) .about:not(.dark-page) .ab-floor{background-image:linear-gradient(#0000001a 1px,transparent 1px),linear-gradient(90deg,#0000001a 1px,transparent 1px),linear-gradient(#0000000b 1px,transparent 1px),linear-gradient(90deg,#0000000b 1px,transparent 1px)}
 .ab-stage{position:relative;width:min(100%,1000px);margin:0 auto;display:grid;grid-template-columns:30% 1fr;align-items:center}
 .ab-pol{position:relative;z-index:2;margin:0 -44px 0 0;padding:12px 12px 0;background:#fff;border-radius:var(--rad);box-shadow:0 34px 60px -26px #000000c0,0 2px 8px #00000059;rotate:-3deg}
 .ab-pic{aspect-ratio:1;border-radius:var(--rad);overflow:hidden;background:#cfc8bc}.ab-pic img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1)}
@@ -290,8 +290,13 @@ html.lb-open .lb-floor{opacity:1}
 /* project pages: the contact block covers the end of the project (holder: sticky main; see site.js) */
 .cvr-h{position:sticky;top:calc(100svh - var(--mh,100svh));transform-origin:50% calc(100% - 50svh)}
 .cvr-c:not(.cvr-h){position:relative}
-/* home: Services covers About — Services and the process that follows it keep a solid page background above the held About */
-main>section.services.cvr-c{background:var(--bg)}
+/* Each surface keeps its own colours as the next one slides over it. */
+.home-page main>.work {background:var(--bg);z-index:1}
+.home-page main>.about {z-index:2}
+.home-page main>.services {position:relative;z-index:3}
+.home-page main>.dark-page {background:var(--bg);color:var(--ink)}
+.home-page main>.home-pin {position:sticky;top:var(--stop,auto)}
+html.cvm .home-page main>.home-pin {position:relative;top:auto}
 /* the shade is one fixed layer over the whole screen (between the project and the contact block), so the edges around the receding page darken with it */
 .cvr-dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}
 /* the top bar's glass darkens by the same amount, so it reads as part of the receding page */
@@ -479,7 +484,18 @@ footer.contact{box-shadow:0 70vh 0 0 #0c0c0c}
 @media (max-width:809px){.cover.dkh .mid{top:51%}}
 .status .roll{transition:width .6s cubic-bezier(.16,1,.3,1)}
 body{background-color:var(--bg);transition:background-color .9s var(--ease)}
-@media (max-width:809px){.cover.dkh{height:100svh;height:100lvh;padding-bottom:calc(24px + 100lvh - 100svh)}}
+/* Let the cover bleed below the Safari toolbar without moving the bottom links. */
+@media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
+  .home-page .cover.dkh {
+    --bleed:max(28px,env(safe-area-max-inset-bottom,0px));
+    min-height:0;height:calc(100vh + 28px);height:var(--cover-size,calc(100lvh + var(--bleed)));
+    padding-bottom:var(--cover-pad,calc(24px + 100lvh - 100svh + var(--bleed)))
+  }
+  .home-page .cover.dkh .mid {top:calc(51% - var(--bleed) / 2)}
+  html:has(body.home-page),body.home-page {background-color:#0c0c0c;transition:none}
+  .home-page .glassfix {display:none}
+  .home-page main>.grs>.grn>i>b {animation:none!important;will-change:auto}
+}
 
 @media (min-width:810px){.cover.dkh .wordmark>.cap{font-size:14px;bottom:calc(100% + clamp(24px,2.2vw,36px))}}
 /* Index: on wide screens the work column grows to the left, so the text moves away from the projects while the projects keep their size; the text sits at the same height on every screen */
@@ -692,9 +708,6 @@ html.pcv body>main{position:relative;z-index:1;animation:pcvMove linear both;ani
 html.pcv body>main:after{content:"";position:absolute;inset:0;background:#0c0c0c;opacity:0;pointer-events:none;z-index:50;animation:pcvDim linear both;animation-timeline:--ftc;animation-range:entry 0% entry 100%}
 @keyframes pcvMove{from{transform:translate3d(0,0px,0)}to{transform:translate3d(0,var(--fth,100vh),0)}}
 @keyframes pcvDim{from{opacity:0}to{opacity:.6}}
-/* iPhone home: held sections (see the script) */
-.hcv{animation-name:pcvMove;animation-duration:1ms;animation-timing-function:linear;animation-fill-mode:both;animation-range:entry 0% entry 100%}
-.hcv>.hcv-dim{position:absolute;inset:0;z-index:60;background:#0c0c0c;opacity:0;pointer-events:none;animation-name:pcvDim;animation-duration:1ms;animation-timing-function:linear;animation-fill-mode:both;animation-range:entry 0% entry 100%}
 /* About: more room after the experience before Services comes over it */
 .about .ab-grid{margin-bottom:clamp(140px,26vh,300px)}
 @media (max-width:809px){
@@ -709,7 +722,6 @@ body>.nav.np1.snap:has(.home.hm) .links>a.cta{transition:opacity 1s var(--ease) 
 @media (max-width:809px){
 .m-notes{margin-top:40px;padding:26px 22px 28px;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:var(--rad)}
 }
-.hcv-c{background-color:var(--bg)}
 /* work pictures: on hover a light glass interface — name top left, arrow top right, the project's disciplines as glass pills — no darkening */
 .work .item .media>.pb{display:none}
 .work .item .media:after,.work .item:is(.hov,:focus-visible,.eye) .media:after{opacity:0!important}
@@ -1136,7 +1148,15 @@ body > nav.nav .prog b {background:currentColor}
 @media print {.ip-pointer {display:none}}
 
 .site-menu a.d {font:400 clamp(22px,6.6vw,30px)/1.2 var(--mono);letter-spacing:-.02em}
-.ft-nav a {font-family:var(--mono);font-size:clamp(16px,1.3vw,21px);font-weight:400}
+.ft-nav a {font:700 clamp(20px,1.65vw,28px)/1.2 var(--display);letter-spacing:-.035em}
+@media (min-width:810px) {
+  /* Reserve the fixed navigation height when the page reaches its end. */
+  footer.contact {min-height:calc(100svh - 74px)}
+  footer.contact .ft-bot {padding-top:clamp(36px,calc(100svh - 19vw - 338px),128px)}
+}
+@media (max-width:809px) {
+  .ft-nav a {font-size:clamp(20px,5.4vw,25px)}
+}
 .mp-direct div {flex-wrap:wrap;row-gap:10px}
 @media (max-width:389px) {
   :lang(bg).legal h1 {font-size:min(44px,11.75vw)}
@@ -1402,3 +1422,15 @@ html:has(.project.case) .lb.social-art ~ .lb-floor {
 }
 .lb.case-view.social-art .zm>img {box-shadow:none;filter:drop-shadow(0 12px 22px rgb(0 0 0/.28))}
 .lb.case-view.social-art .hint {color:rgb(255 255 255/.8)}
+
+@media (hover:none) and (pointer:coarse) and (orientation:landscape) and (max-height:520px) {
+  .home-page .cover.dkh .mid {top:calc(55% - var(--bleed) / 2)}
+  .home-page .cover.dkh .tagline.pitch {margin-top:clamp(18px,7svh,36px)}
+}
+@media (max-width:809px) and (orientation:landscape) and (max-height:520px) {
+  .home-page .cover.dkh .wordmark h1 .l2 {display:inline}
+  .home-page .cover.dkh .wordmark h1 {max-width:100%;font-size:min(10vw,16svh)!important}
+  .home-page .cover.dkh .mid>.status {margin-top:12px}
+  .home-page .cover.dkh .tagline br.m,.home-page .cover.dkh .crow.top {display:none}
+  .home-page .cover.dkh .crow.bottom {margin-top:auto}
+}
