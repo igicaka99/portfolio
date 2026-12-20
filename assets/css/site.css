@@ -1147,10 +1147,6 @@ body > nav.nav .prog b {background:currentColor}
 .case .p-intro {grid-template-columns:minmax(0,1fr) clamp(292px,24vw,380px)}
 .case .row .panel.pad-l {padding:clamp(10px,2.4vw,36px)}
 .case .panel>.cols {min-width:0;width:100%}
-.case .row .social {
-  display:grid;grid-template-columns:1.81fr .803fr .799fr .803fr;align-items:center;
-  gap:clamp(10px,1.35vw,22px);padding:clamp(26px,4vw,64px) clamp(20px,3vw,48px);background:#869491
-}
 .case .social .fig {min-width:0;border-radius:clamp(6px,1vw,16px);background:none;box-shadow:0 6px 16px #13282435}
 .case .social img {display:block;width:100%;height:auto}
 .case .row.narrow .cols {width:92%}
@@ -1163,8 +1159,6 @@ body > nav.nav .prog b {background:currentColor}
 .case[data-case="short-stories"] .posters .cols {min-width:0}
 @media (max-width:999px) {
   .case .p-intro {grid-template-columns:100%}
-  .case .row .social {grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,16px);padding:5%}
-  .case .social .fig:first-child {grid-column:1/-1;margin-bottom:1%}
   .case .social .fig:not(:first-child)::after {display:none}
   .case[data-case="short-stories"] .posters {grid-template-columns:100%}
 }
@@ -1176,7 +1170,6 @@ body > nav.nav .prog b {background:currentColor}
   .case .p-visual {min-width:0}
   .case .split .copy {min-width:0}
   .case .row {gap:12px}
-  .case .row .social {padding:5% 4%;row-gap:16px}
   .case .row .panel.pad-l {padding:8px}
   .case .p-visual .logos {grid-template-columns:repeat(2,minmax(0,1fr))}
   .case .cols.has-stack .col.stack {gap:6px}
@@ -1265,3 +1258,70 @@ html:has(.project.case) .lb-floor {background:rgb(10 10 10/.96)}
 @media (min-width:810px) and (max-height:300px) {
   .lb.case-view .view-zoom {top:20px;right:76px}
 }
+
+/* The social mockups share a baseline width and retain their own proportions. */
+.case .row .social {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:center;
+  column-gap:clamp(8px,1.55vw,26px);
+  row-gap:clamp(18px,2.4vw,40px);
+  padding:clamp(36px,4.5vw,76px) max(10%,calc((100% - 1080px)/2));
+  background:#869491
+}
+.case .social .fig:first-child {grid-column:1/-1}
+@media (max-width:999px) {
+  .case .row .social {padding:6%}
+}
+@media (max-width:809px) {
+  .case .row .social {padding:5% 4%;row-gap:16px}
+}
+/* Size only the social mockups in the viewer, including after a swipe.
+   Keep the zoom layer at viewport size for precise touch coordinates. */
+html:has(.project.case) .lb.social-art ~ .lb-floor {
+  background:rgb(10 10 10/.73);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)
+}
+.lb.case-view.social-art .zm>img {
+  max-width:min(76vw,calc(100vw - 144px));
+  max-height:min(74dvh,calc(100dvh - 110px));
+  border-radius:clamp(7px,1vw,16px)
+}
+@media (max-width:809px) {
+  .lb.case-view.social-art .zm>img {max-width:89vw;max-height:min(72dvh,calc(100dvh - 148px));border-radius:8px}
+}
+
+/* Match the home statement window and keep the action with its spreads. */
+@media (max-width:809px) {
+  .case>.gallery-first {gap:12px}
+  .case .gallery-first .case-bar {margin-bottom:-2px}
+  .case .gallery-first .case-head {margin:10px 0}
+  .case .gallery-first .row:has(.flip-open) {gap:14px}
+  .case .gallery-first .flip-open {margin:0 0 6px;align-self:center;width:min(100%,420px)}
+  .case .gallery-first .swatches {margin-block:10px 0}
+  .case[data-case="short-stories"] .gallery-first .p-visual {gap:8px}
+  .case .gallery-first>.case-info {
+    display:flex;flex-direction:column;align-items:stretch;gap:0;
+    margin:10px -8px 0;padding:clamp(21px,5.8vw,32px) clamp(18px,5.2vw,32px);
+    border-radius:var(--rad);background:color-mix(in srgb,var(--ink) 5%,transparent)
+  }
+  .case .gallery-first>.case-info>.cap {margin:0 0 14px;display:flex;align-items:center;gap:14px;font-size:11px}
+  .case .gallery-first>.case-info>.cap::after {content:"";height:1px;flex:1;background:var(--line)}
+  .case .gallery-first .case-info .intro {font:400 clamp(13.5px,3.54vw,15px)/1.7 var(--mono);max-width:65ch;text-wrap:pretty}
+  .case .gallery-first .case-info>:is(.txt,.copy,.capt) {
+    display:flex;flex-direction:column;gap:6px;align-items:start;
+    margin-top:18px;padding-top:16px;border-top:1px solid var(--line);min-width:0
+  }
+  .case .gallery-first .case-info h2 {font-size:clamp(25px,7vw,34px);line-height:1.04;letter-spacing:-.04em;text-wrap:balance}
+  .case .gallery-first .case-info h2~.intro {margin-top:8px}
+  .case .gallery-first .case-info :is(.txt,.copy,.capt) .cap {
+    font:400 11px/1.6 var(--mono);letter-spacing:.02em;opacity:.76;color:inherit;text-wrap:pretty
+  }
+  .case .gallery-first .case-info .capt .cap:first-child:not(:only-child) {
+    font:700 17px/1.2 var(--display);letter-spacing:-.025em;text-transform:none;opacity:1
+  }
+  .case .gallery-first .credit {margin-top:6px;border:0;padding:0;gap:14px;flex-direction:row;align-items:baseline}
+  .case .gallery-first .credit .cap:last-child {white-space:nowrap;flex-shrink:0}
+}
+.lb.case-view.social-art .zm>img {box-shadow:none;filter:drop-shadow(0 12px 22px rgb(0 0 0/.28))}
+.lb.case-view.social-art .hint {color:rgb(255 255 255/.8)}
