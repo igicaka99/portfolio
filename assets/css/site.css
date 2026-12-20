@@ -1268,7 +1268,7 @@ html:has(.project.case) .lb-floor {background:rgb(10 10 10/.96)}
   row-gap:clamp(24px,5.6vw,48px);
   background:#869491
 }
-.case .social .fig:first-child {grid-column:1/-1}
+.case .social>.fig:first-child {grid-column:1/-1}
 @media (min-width:810px) {
   .case .row .social {
     padding-block:clamp(56px,6vw,100px);
@@ -1276,7 +1276,7 @@ html:has(.project.case) .lb-floor {background:rgb(10 10 10/.96)}
     column-gap:clamp(22px,2.4vw,40px);
     row-gap:clamp(32px,3.4vw,56px)
   }
-  .case .social .fig:first-child {justify-self:center;width:clamp(min(480px,95%),78%,940px)}
+  .case .social>.fig:first-child {justify-self:center;width:clamp(min(480px,95%),78%,940px)}
   .case .social .fig {
     box-shadow:none;
     filter:drop-shadow(0 10px 12px rgb(22 51 41/.18)) drop-shadow(0 2px 3px rgb(22 51 41/.10))
@@ -1288,8 +1288,40 @@ html:has(.project.case) .lb-floor {background:rgb(10 10 10/.96)}
     padding-block:clamp(40px,12vw,84px);
     padding-inline:max(clamp(13%,calc(25% - 44px),23%),calc((100% - var(--art-width))/2))
   }
-  .case .social .fig:first-child::after {width:22px;height:22px;font-size:14px}
+  .case .social>.fig:first-child::after {width:22px;height:22px;font-size:14px}
 }
+/* One post and a preview of the next. Both axes scale together on short laptops. */
+.case .kaylaka-track {
+  position:relative;
+  container-type:inline-size;
+  /* Keep the overlapping footer out of the pinned area on tall displays. */
+  margin-bottom:max(0px,calc(50svh - 22vw - 106px))
+}
+.case .kaylaka-track .panel.social {
+  --unit:min(1cqi,calc((100svh - 116px) / 44));
+  position:sticky;
+  top:calc(50svh + 37px - 22 * var(--unit));
+  height:calc(44 * var(--unit));
+  display:grid;
+  grid-template-columns:calc(55 * var(--unit)) calc(26 * var(--unit));
+  grid-template-rows:minmax(0,1fr);
+  justify-content:center;
+  gap:calc(6 * var(--unit));
+  padding:0;
+  overflow:clip
+}
+.case .kaylaka-track .social>.fig:first-child {grid-column:1;width:100%}
+.case .kaylaka-feed {
+  position:relative;
+  grid-column:2;
+  align-self:start;
+  display:flex;
+  flex-direction:column;
+  gap:calc(2 * var(--unit));
+  padding-block:calc(3 * var(--unit));
+  will-change:transform
+}
+.case .kaylaka-feed>.fig {flex:none}
 /* Size only the social mockups in the viewer, including after a swipe.
    Keep the zoom layer at viewport size for precise touch coordinates. */
 html:has(.project.case) .lb.social-art ~ .lb-floor {
