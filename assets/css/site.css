@@ -658,6 +658,33 @@ body>.nav.np1.snap:has(.home.hm) .links>a.cta{transition:opacity 1s var(--ease) 
 }
 /* About quote: the same size as the Selected work heading, on every screen */
 .about .ab-grid .quote,.about .quote{font-size:clamp(44px,5.4vw,78px);line-height:.95;letter-spacing:-.05em}
+/* The project stops at a stable inset. The navigation and contact continue
+   in normal flow, with only the dimmer tied to scroll progress. */
+html.phone-hold body {timeline-scope:--phone-contact}
+html.phone-hold body>main {
+  position:sticky;top:var(--project-stop);z-index:0;transform:none;animation:none
+}
+html.phone-hold body>footer.contact {
+  position:relative;z-index:3;view-timeline-name:--phone-contact
+}
+html.phone-hold .cvr-dim {display:none}
+@supports (animation-timeline:view()) {
+  html.phone-hold body>main::after {
+    content:"";position:absolute;inset:auto 0 0;height:min(100%,100lvh);z-index:50;
+    pointer-events:none;background:#0c0c0c;opacity:0;
+    animation:pcvDim linear both;animation-timeline:--phone-contact;
+    animation-range:entry 0% entry 100%
+  }
+}
+/* Safari can expose the document canvas below the last line during a swipe.
+   Keep the paper on main and match the canvas to the footer at that edge. */
+html.contact-edge,html.contact-edge body {background-color:#0c0c0c;transition:none}
+@media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
+  body:has(>footer.contact)>main {background-color:var(--bg);transition:background-color .9s var(--ease)}
+  footer.contact {box-shadow:none;padding-bottom:env(safe-area-inset-bottom,0px)}
+  footer.contact>.grn>i>b,.case-nav>.grn>i>b {animation:none!important;will-change:auto}
+  html:has(.case-nav) main .grn>i>b {animation:none!important;will-change:auto}
+}
 /* iPhone project pages: the footer slides over the end of the project like on desktop; the project is held in place by a scroll-driven move tied to the footer coming in */
 html.pcv body{timeline-scope:--ftc}
 html.pcv body>footer.contact{view-timeline-name:--ftc;view-timeline-axis:block;position:relative;z-index:3}
