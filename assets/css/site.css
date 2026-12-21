@@ -1680,7 +1680,7 @@ html:lang(en) .stk-s h2{font-size:20.6vw}
 .stk-in{position:relative;box-sizing:border-box;min-height:var(--h);display:flex;flex-direction:column;justify-content:space-between;gap:36px;padding:clamp(28px,3vw,54px);border-radius:clamp(18px,1.9vw,32px);background:var(--c);color:#f0ece4;transform-origin:50% 0;overflow:hidden}
 .js .stk-in{will-change:transform}
 .stk-in:after{content:"";position:absolute;inset:0;background:var(--c);opacity:var(--d,0);pointer-events:none}
-.stk-c h3{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(48px,7.1vw,132px);line-height:.98;letter-spacing:-.055em}
+.stk-c h3{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(48px,7.1vw,132px);line-height:.98;letter-spacing:-.038em}
 .stk-c h3 span{display:block;overflow:hidden;padding:.04em .1em .16em 0;margin-bottom:-.16em}
 .stk-c h3 b{display:block;font-weight:inherit;transition:transform 1.35s cubic-bezier(.19,1,.22,1)}
 .stk-c h3 span+span{color:#958f85}.stk-c h3 span+span b{transition-delay:.09s}
