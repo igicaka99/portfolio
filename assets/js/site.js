@@ -683,6 +683,8 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
 /* Services cards: pinning is plain CSS sticky; this only eases the earlier cards back as the next one covers them, and reveals the type */
 (()=>{const S=document.querySelector(".stk-s");if(!S)return;const C=[...S.querySelectorAll(".stk-c")].map(el=>({el,b:el.querySelector(".stk-in"),k:0})),
 show=[S.querySelector("h2"),...C.map(c=>c.el)];
+const h=S.querySelector("h2"),w=h.querySelector("span"),L=S.querySelector(".stk-l");/* the title spans exactly the width of the cards, whichever font is present */
+const fit=()=>{const f=parseFloat(getComputedStyle(h).fontSize),t=L.offsetWidth-(innerWidth<810?12:0);if(!f||!w.offsetWidth)return;h.style.setProperty("--fs",(f*t/(w.offsetWidth-f*.012)).toFixed(2)+"px");h.style.marginLeft=innerWidth<810?"":Math.max(0,(h.parentNode.clientWidth-L.offsetWidth)/2-parseFloat(getComputedStyle(S).paddingLeft))+"px"};fit();document.fonts&&document.fonts.ready.then(fit);let iw=innerWidth;addEventListener("resize",()=>{if(innerWidth!==iw){iw=innerWidth;fit()}});
 if(window.IntersectionObserver){const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");o.unobserve(e.target)}}),{rootMargin:"0px 0px -22% 0px"});show.forEach(e=>o.observe(e))}else show.forEach(e=>e.classList.add("in"));
 if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
 const flat=matchMedia("(max-height:500px)");let raf=0,last=0;
