@@ -481,3 +481,8 @@ html:not(.is-dark) .marks .mk img{filter:none}
 .emb{display:flex;justify-content:center;padding:clamp(60px,9vw,150px) 0 clamp(80px,11vw,180px);overflow:hidden}
 .emb svg{width:clamp(180px,26vw,380px);height:auto;color:var(--bg);overflow:visible;filter:drop-shadow(-1.5px -1.5px 1px var(--emb-hi)) drop-shadow(2px 3px 2.5px var(--emb-lo)) drop-shadow(0 10px 22px var(--emb-lo2));transition:color .9s var(--ease)}
 .emb svg circle{fill:var(--bg)}
+
+.mp-send{flex-wrap:wrap;gap:8px 18px}
+.mp-copy-text{color:inherit;text-decoration:underline;min-height:44px}
+.mp-copy-text:disabled{opacity:.5;text-decoration:none}
+.mp-direct div{flex-wrap:wrap}

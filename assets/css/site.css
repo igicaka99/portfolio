@@ -1466,18 +1466,20 @@ html:has(.project.case) .lb.social-art ~ .lb-floor {
 @keyframes section-depth {from{transform:none}to{transform:translateY(-3svh) scale(.946)}}
 @keyframes section-shade {to{opacity:.42}}
 
-/* Direct contact actions stay native, including inside the form. */
-a[href^="tel:"],.mp-compose,.mp-addr,.mp-go {touch-action:manipulation}
+/* Direct contact actions */
+a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipulation}
 .mp-send {flex-wrap:wrap;gap:8px 18px}
-.mp-compose,.mp-go {min-height:44px}
+.mp-compose,.mp-copy-text {min-height:44px}
 .mp .mp-compose {padding-inline:16px}
-.mp-go {color:inherit;text-decoration:underline;text-underline-offset:4px}
-.mp-go:disabled {text-decoration:none;cursor:progress}
-.mp-fail[role="status"] {color:#c3bfb9}
-.mp-result {position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));right:var(--pad,20px);max-width:90vw;z-index:55;padding:14px 20px;background:#141414;color:#f0ece4;border:1px solid #555;border-radius:20px;font:400 14px/1.4 var(--mono)}
-.mp-result[hidden] {display:none}
-.mp-fail {flex-basis:100%}
+.mp-copy-text {color:inherit;text-decoration:underline;text-underline-offset:4px}
+.mp-copy-text:disabled {opacity:.5;cursor:default;text-decoration:none}
+.mp-copy-help {font-size:13px;color:var(--ink)}
 .mp-addr:hover {text-decoration:underline;text-underline-offset:4px}
+.mp-priv {margin:0}
+.mp #mp-t:focus {outline:none}
+@media (min-height:740px) {
+  .mp .fld textarea {height:clamp(104px,16svh,180px)}
+}
 @media (pointer:coarse) {
   .ft-nav a[href^="tel:"] {display:flex;align-items:center;min-height:44px;width:fit-content;margin-block:-9px}
 }
