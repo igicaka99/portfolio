@@ -680,5 +680,16 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   fine.addEventListener('change',hide);
 })();
 
-/* Services banner: the title rises from behind the hand once the picture is in view; one service open at a time */
-(()=>{const B=document.querySelector(".bn");if(!B)return;const its=[...document.querySelectorAll("#services .service-index .it")];its.forEach(it=>it.querySelector(".h").addEventListener("click",()=>{if(it.classList.contains("open"))its.forEach(x=>{if(x!==it&&x.classList.contains("open"))x.querySelector(".h").click()})}));if(!window.IntersectionObserver){B.classList.add("in");return}const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){B.classList.add("in");o.disconnect()}},{threshold:.35});o.observe(B)})();
+/* Services cards: pinning is plain CSS sticky; this only eases the earlier cards back as the next one covers them, and reveals the type */
+(()=>{const S=document.querySelector(".stk-s");if(!S)return;const C=[...S.querySelectorAll(".stk-c")].map(el=>({el,b:el.querySelector(".stk-in"),k:0})),
+show=[S.querySelector("h2"),...C.map(c=>c.el)];
+if(window.IntersectionObserver){const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");o.unobserve(e.target)}}),{rootMargin:"0px 0px -22% 0px"});show.forEach(e=>o.observe(e))}else show.forEach(e=>e.classList.add("in"));
+if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+const flat=matchMedia("(max-height:500px)");let raf=0,last=0;
+function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1e3||.016);last=now;const e=1-Math.exp(-dt*12),R=C.map(c=>c.el.getBoundingClientRect());let busy=!1,deep=0;
+ for(let i=C.length-1;i>=0;i--){const c=C[i],n=R[i+1];let t=0;if(n&&!flat.matches)t=Math.max(0,Math.min(1,1-(n.top-R[i].top-16)/(R[i].height*.94)));deep+=t;
+  c.k+=(deep-c.k)*e;if(Math.abs(deep-c.k)>.0008)busy=!0;else c.k=deep;
+  c.b.style.transform=c.k?`scale(${(1-c.k*.032).toFixed(5)})`:"none";c.b.style.setProperty("--d",Math.min(.72,Math.max(0,c.k-.25)*.9).toFixed(3))}
+ if(busy)kick()}
+function kick(){if(!raf){if(performance.now()-last>80)last=performance.now()-16;raf=requestAnimationFrame(frame)}}
+addEventListener("scroll",()=>{const r=S.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>-200)kick()},{passive:!0});addEventListener("resize",kick);kick()})();
