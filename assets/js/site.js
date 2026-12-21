@@ -2,7 +2,9 @@
 // Size that dark area independently of the visible text and bottom links.
 (() => {
   const cover = document.querySelector('.home-page .stack > .cover.dkh');
-  if (!cover) return;
+  const paper = cover?.nextElementSibling;
+  if (!paper?.classList.contains('statement')) return;
+  const nativeTimeline = CSS.supports('animation-timeline:scroll(root)');
   const phone = matchMedia('(max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px)');
   const viewport = window.visualViewport;
   let width, frame, pending = false;
@@ -11,6 +13,7 @@
     if (!phone.matches) {
       if (width != null) {
         for (const prop of ['--cover-size','--cover-pad','--cover-extra']) cover.style.removeProperty(prop);
+        paper.style.removeProperty('--under-bar');
         width = undefined;
       }
       return;
@@ -37,10 +40,21 @@
     const edge = Math.max(visible, display <= visible + 200 ? display : 0) + 2;
     cover.style.setProperty('--cover-size',size+'px');
     cover.style.setProperty('--cover-pad',pad);
-    cover.style.setProperty('--cover-extra',Math.max(0,edge-size)+'px');
+    const extra = Math.max(0,edge-size);
+    cover.style.setProperty('--cover-extra',extra+'px');
+    // Keep the black backing behind the browser but bring the paper up
+    // to the first visible pixel. The browser moves it with the document.
+    const bottom = viewport && viewport.scale === 1 ? Math.ceil(viewport.height + Math.max(0,viewport.offsetTop)) : visible;
+    paper.style.setProperty('--under-bar',Math.max(0,size+extra-bottom-1)+'px');
   }
   function queue() {
     if (!frame) frame = requestAnimationFrame(fit);
+  }
+  if (!nativeTimeline) {
+    // Older engines only need a guard while resting at the very top.
+    const guard = () => paper.classList.toggle('paper-start', scrollY <= 0);
+    guard();
+    window.addEventListener('scroll',guard,{passive:true});
   }
   fit();
   for (const event of ['resize','pageshow','load']) window.addEventListener(event,queue,{passive:true});

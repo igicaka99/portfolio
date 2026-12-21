@@ -509,6 +509,61 @@ body{background-color:var(--bg);transition:background-color .9s var(--ease)}
   .home-page main>.grs>.grn>i>b {animation:none!important;will-change:auto}
 }
 
+/* The sheet begins at the visible edge. Only the area under browser
+   controls needs the extra dark paint, not extra scroll distance. */
+@media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
+  .home-page .cover.dkh + .statement {
+    margin-top:calc(-1 * var(--under-bar,0px));
+    box-shadow:0 3px 0 var(--bg),0 -12px 30px rgb(0 0 0 / .2)
+  }
+  .home-page .cover.dkh + .statement::before {
+    content:"";position:absolute;inset:0 0 auto;height:var(--under-bar,0px);
+    z-index:4;pointer-events:none;background:#0c0c0c;transform-origin:bottom
+  }
+  /* Keep the paper texture still on both layers while they overlap. */
+  .home-page .stack>.grs>.grn {
+    background:url(../img/grain.png) 0 0/128px 128px;opacity:.045
+  }
+  .home-page .stack>.grs>.grn>i {display:none}
+  .home-page .cover.dkh :is(.wordmark,.tagline .pl,.crow.top>*,.crow.bottom),
+  .home-page .cover.dkh .mid,
+  .home-page .cover.dkh::after {
+    animation:none;will-change:auto
+  }
+  @supports not (animation-timeline:scroll(root)) {
+    .home-page .cover.dkh + .statement:not(.paper-start)::before {display:none}
+  }
+  @supports (animation-timeline:scroll(root)) {
+    .home-page .cover.dkh + .statement::before {
+      animation:uncover-paper 1ms linear both;
+      animation-timeline:scroll(root);
+      animation-range:0 max(1px,var(--under-bar,0px))
+    }
+    @media (prefers-reduced-motion:no-preference) {
+      .home-page .cover.dkh .mid {
+        animation:cover-depth 1ms linear both;
+        animation-timeline:scroll(root);
+        animation-range:0 86svh
+      }
+      .home-page .cover.dkh::after {
+        animation:cover-shade 1ms linear both;
+        animation-timeline:scroll(root);
+        animation-range:0 80svh
+      }
+    }
+  }
+}
+@keyframes uncover-paper {
+  from {transform:scaleY(1);opacity:1}
+  35% {opacity:0}
+  to {transform:scaleY(0);opacity:0}
+}
+@keyframes cover-depth {
+  from {transform:translateY(-50%) scale(1)}
+  to {transform:translateY(calc(-50% - 5svh)) scale(.925)}
+}
+@keyframes cover-shade {from{opacity:0}to{opacity:.52}}
+
 @media (min-width:810px){.cover.dkh .wordmark>.cap{font-size:14px;bottom:calc(100% + clamp(24px,2.2vw,36px))}}
 /* Index: on wide screens the work column grows to the left, so the text moves away from the projects while the projects keep their size; the text sits at the same height on every screen */
 @media (min-width:810px){
@@ -1046,6 +1101,16 @@ body > nav.nav::before {content:none}
 body > nav.nav .links>a.cta {
   color:var(--bg);background:var(--ink);
   transition:opacity .45s var(--ease),transform .5s var(--ease-out),filter .45s var(--ease),background-color .24s steps(2,jump-none),color .24s steps(2,jump-none)!important;
+}
+/* Keep the language switch clear of the contact link on the first swipe. */
+@media (max-width:809px) and (prefers-reduced-motion:no-preference) {
+  body.home-page > nav.nav .links>a.cta {
+    filter:none;
+    transition:opacity .16s ease-out,visibility 0s .16s,background-color .24s,color .24s!important
+  }
+  body.home-page > nav.nav.np1 .links>a.cta {
+    transition:opacity .22s ease-out .48s,visibility 0s .48s,background-color .24s,color .24s!important
+  }
 }
 body > nav.nav .home.hm .svc {color:var(--muted)}
 body > nav.nav .lang {border-color:var(--line)}
