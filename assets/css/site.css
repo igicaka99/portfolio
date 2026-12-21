@@ -1672,8 +1672,8 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
 .bn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;pointer-events:none}
 .bn .bn-hand{z-index:2}
 .bn:after{content:"";position:absolute;inset:auto 0 0;height:25%;z-index:3;background:linear-gradient(to bottom,rgba(12,12,12,0),rgba(12,12,12,.06) 14%,rgba(12,12,12,.26) 32%,rgba(12,12,12,.58) 54%,rgba(12,12,12,.86) 74%,rgba(12,12,12,.97) 88%,#0c0c0c 97%);pointer-events:none}
-.bn h2{position:absolute;z-index:1;left:0;right:0;top:19%;margin:0;display:flex;justify-content:center;gap:var(--gap,7.4vw);font-size:var(--fs,20.4vw);line-height:.76;letter-spacing:-.055em;text-transform:uppercase;color:#101010;white-space:nowrap}
-html:lang(en) .bn h2{--fs:18.6vw;--gap:6.6vw}
+.bn h2{position:absolute;z-index:1;left:0;right:0;top:19%;margin:0;display:flex;justify-content:center;gap:var(--gap,7.4vw);font-size:var(--fs,20.2vw);line-height:.76;letter-spacing:-.03em;text-transform:uppercase;color:#101010;white-space:nowrap}
+html:lang(en) .bn h2{--fs:18.2vw;--gap:6.6vw}
 .bn h2 span{display:block;clip-path:inset(0 -.15em);padding:.03em .06em .05em 0}
 .bn h2 i{display:block;font-style:normal;transition:transform 1.5s cubic-bezier(.19,1,.22,1)}
 .bn h2 span+span i{transition-delay:.09s}
@@ -1688,8 +1688,8 @@ html:lang(en) .bn h2{--fs:18.6vw;--gap:6.6vw}
 .bn{aspect-ratio:auto;height:max(520px,132vw);max-height:none}
 .bn img{height:82%;object-position:50% 100%}
 .bn:after{height:42%;background:linear-gradient(to bottom,rgba(12,12,12,0),rgba(12,12,12,.05) 9%,rgba(12,12,12,.24) 22%,rgba(12,12,12,.6) 36%,rgba(12,12,12,.92) 47%,#0c0c0c 54%)}
-.bn h2,html:lang(en) .bn h2{--fs:23.4vw;--gap:0px;top:auto;bottom:0;left:var(--pad);right:auto;justify-content:flex-start;z-index:4;color:#f0ece4;margin-left:-.04em}
-html:lang(en) .bn h2{--fs:19.6vw}
+.bn h2,html:lang(en) .bn h2{--fs:22.6vw;--gap:0px;top:auto;bottom:0;left:var(--pad);right:auto;justify-content:flex-start;z-index:4;color:#f0ece4;margin-left:-.04em}
+html:lang(en) .bn h2{--fs:18.8vw}
 .bn h2 span{padding-right:0}
 .bn .cap.l{top:auto;bottom:calc(var(--fs,26vw)*.76 + 22px);color:#d8d3ca}
 .bn .cap.l{bottom:calc(23.4vw*.8 + 18px)}html:lang(en) .bn .cap.l{bottom:calc(19.6vw*.8 + 18px)}
