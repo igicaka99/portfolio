@@ -1,3 +1,55 @@
+// Some mobile browsers paint page content behind their floating controls.
+// Size that dark area independently of the visible text and bottom links.
+(() => {
+  const cover = document.querySelector('.home-page .stack > .cover.dkh');
+  if (!cover) return;
+  const phone = matchMedia('(max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px)');
+  const viewport = window.visualViewport;
+  let width, frame, pending = false;
+  function fit() {
+    frame = 0;
+    if (!phone.matches) {
+      if (width != null) {
+        for (const prop of ['--cover-size','--cover-pad','--cover-extra']) cover.style.removeProperty(prop);
+        width = undefined;
+      }
+      return;
+    }
+    // Freeze the layout during a swipe. Refit on rotation or on return to the top.
+    if (width === innerWidth && (scrollY > 0 || (viewport && viewport.scale > 1.01))) {
+      pending = true;
+      return;
+    }
+    pending = false;
+    width = innerWidth;
+    cover.style.removeProperty('--cover-size');
+    cover.style.removeProperty('--cover-pad');
+    cover.style.setProperty('--cover-extra','0px');
+    const size = cover.offsetHeight;
+    const pad = getComputedStyle(cover).paddingBottom;
+    const visible = Math.ceil(Math.max(innerHeight, document.documentElement.clientHeight,
+      viewport ? viewport.height + Math.max(0,viewport.offsetTop) : 0));
+    // Some devices report portrait screen dimensions even in landscape.
+    // Avoid stretching the cover to a desktop or split-screen display.
+    const matchesWidth = value => Math.abs(value - width) <= 2;
+    const display = matchesWidth(screen.width) ? screen.height :
+      matchesWidth(screen.height) ? screen.width : 0;
+    const edge = Math.max(visible, display <= visible + 200 ? display : 0) + 2;
+    cover.style.setProperty('--cover-size',size+'px');
+    cover.style.setProperty('--cover-pad',pad);
+    cover.style.setProperty('--cover-extra',Math.max(0,edge-size)+'px');
+  }
+  function queue() {
+    if (!frame) frame = requestAnimationFrame(fit);
+  }
+  fit();
+  for (const event of ['resize','pageshow','load']) window.addEventListener(event,queue,{passive:true});
+  viewport?.addEventListener('resize',queue,{passive:true});
+  window.addEventListener('scroll',() => {
+    if (pending && scrollY <= 0) queue();
+  },{passive:true});
+})();
+
 // On phones the artwork reads as a single gallery. Move existing nodes so
 // keyboard order, captions and the flipbook stay in sync after rotation.
 (() => {
@@ -333,22 +385,12 @@ new MutationObserver(()=>{const on=H.classList.contains("lb-open");if(on&&!was){
   const about = document.querySelector('main > .about');
   if (work && about) {
     const sections = [work,about];
-    const hero = document.querySelector('.cover.dkh');
     const probe = document.querySelector('.viewport-probe');
     let height, width;
     function layout() {
       if (!phone.matches || width !== innerWidth) {
         width = innerWidth;
         height = probe?.offsetHeight || innerHeight;
-        if (hero && phone.matches) {
-          // Keep the content below the hero stationary when browser chrome changes.
-          hero.style.removeProperty('--cover-size');
-          hero.style.removeProperty('--cover-pad');
-          const size = hero.offsetHeight;
-          const pad = getComputedStyle(hero).paddingBottom;
-          hero.style.setProperty('--cover-size',size+'px');
-          hero.style.setProperty('--cover-pad',pad);
-        }
       }
       const stops = sections.map(el => Math.min(0,height - el.offsetHeight));
       sections.forEach((el,i) => {

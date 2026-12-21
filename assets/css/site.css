@@ -489,10 +489,21 @@ body{background-color:var(--bg);transition:background-color .9s var(--ease)}
 @media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
   .home-page .cover.dkh {
     --bleed:max(28px,env(safe-area-max-inset-bottom,0px));
-    min-height:0;height:calc(100vh + 28px);height:var(--cover-size,calc(100lvh + var(--bleed)));
-    padding-bottom:var(--cover-pad,calc(24px + 100lvh - 100svh + var(--bleed)))
+    --cover-extra:0px;
+    transition-property:none;
+    min-height:0;
+    height:calc(100vh + 28px + var(--cover-extra));
+    padding-bottom:calc(52px + var(--cover-extra))
   }
-  .home-page .cover.dkh .mid {top:calc(51% - var(--bleed) / 2)}
+  @supports (height:100lvh) {
+    .home-page .cover.dkh {
+      height:calc(var(--cover-size,100lvh + var(--bleed)) + var(--cover-extra));
+      padding-bottom:calc(var(--cover-pad,24px + 100lvh - 100svh + var(--bleed)) + var(--cover-extra))
+    }
+  }
+  /* Cover the toolbar even before the first viewport measurement. */
+  html.js:not(.loaded) .home-page .cover.dkh {--cover-extra:140px}
+  .home-page .cover.dkh .mid {top:calc(51% - var(--bleed) / 2 - var(--cover-extra) * .51)}
   html:has(body.home-page),body.home-page {background-color:#0c0c0c;transition:none}
   .home-page .glassfix {display:none}
   .home-page main>.grs>.grn>i>b {animation:none!important;will-change:auto}
@@ -1426,7 +1437,7 @@ html:has(.project.case) .lb.social-art ~ .lb-floor {
 .lb.case-view.social-art .hint {color:rgb(255 255 255/.8)}
 
 @media (hover:none) and (pointer:coarse) and (orientation:landscape) and (max-height:520px) {
-  .home-page .cover.dkh .mid {top:calc(55% - var(--bleed) / 2)}
+  .home-page .cover.dkh .mid {top:calc(55% - var(--bleed) / 2 - var(--cover-extra) * .55)}
   .home-page .cover.dkh .tagline.pitch {margin-top:clamp(18px,7svh,36px)}
 }
 @media (max-width:809px) and (orientation:landscape) and (max-height:520px) {
