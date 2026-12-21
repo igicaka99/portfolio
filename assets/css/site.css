@@ -509,16 +509,11 @@ body{background-color:var(--bg);transition:background-color .9s var(--ease)}
   .home-page main>.grs>.grn>i>b {animation:none!important;will-change:auto}
 }
 
-/* The sheet begins at the visible edge. Only the area under browser
-   controls needs the extra dark paint, not extra scroll distance. */
+/* One continuous, opaque sheet, including the area behind browser controls. */
 @media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
   .home-page .cover.dkh + .statement {
-    margin-top:calc(-1 * var(--under-bar,0px));
+    margin-top:calc(-1 * var(--paper-overlap,0px));
     box-shadow:0 3px 0 var(--bg),0 -12px 30px rgb(0 0 0 / .2)
-  }
-  .home-page .cover.dkh + .statement::before {
-    content:"";position:absolute;inset:0 0 auto;height:var(--under-bar,0px);
-    z-index:4;pointer-events:none;background:#0c0c0c;transform-origin:bottom
   }
   /* Keep the paper texture still on both layers while they overlap. */
   .home-page .stack>.grs>.grn {
@@ -530,16 +525,16 @@ body{background-color:var(--bg);transition:background-color .9s var(--ease)}
   .home-page .cover.dkh::after {
     animation:none;will-change:auto
   }
-  @supports not (animation-timeline:scroll(root)) {
-    .home-page .cover.dkh + .statement:not(.paper-start)::before {display:none}
-  }
   @supports (animation-timeline:scroll(root)) {
-    .home-page .cover.dkh + .statement::before {
-      animation:uncover-paper 1ms linear both;
-      animation-timeline:scroll(root);
-      animation-range:0 max(1px,var(--under-bar,0px))
-    }
     @media (prefers-reduced-motion:no-preference) {
+      /* Recover the browser bar distance in the first part of the swipe.
+         Move the whole section together, leaving it in normal flow afterwards. */
+      .home-page .cover.dkh + .statement {
+        margin-top:calc(-1 * (var(--paper-overlap,0px) + var(--paper-travel,0px)));
+        animation:paper-entry 1ms cubic-bezier(.25,.5,.5,1) both;
+        animation-timeline:scroll(root);
+        animation-range:0 max(1px,calc(1.5 * var(--paper-travel,0px)))
+      }
       .home-page .cover.dkh .mid {
         animation:cover-depth 1ms linear both;
         animation-timeline:scroll(root);
@@ -553,10 +548,9 @@ body{background-color:var(--bg);transition:background-color .9s var(--ease)}
     }
   }
 }
-@keyframes uncover-paper {
-  from {transform:scaleY(1);opacity:1}
-  35% {opacity:0}
-  to {transform:scaleY(0);opacity:0}
+@keyframes paper-entry {
+  from {transform:translateY(var(--paper-travel,0px))}
+  to {transform:none}
 }
 @keyframes cover-depth {
   from {transform:translateY(-50%) scale(1)}

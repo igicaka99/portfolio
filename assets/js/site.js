@@ -4,7 +4,7 @@
   const cover = document.querySelector('.home-page .stack > .cover.dkh');
   const paper = cover?.nextElementSibling;
   if (!paper?.classList.contains('statement')) return;
-  const nativeTimeline = CSS.supports('animation-timeline:scroll(root)');
+  const floatingBar = CSS.supports('-webkit-touch-callout','none');
   const phone = matchMedia('(max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px)');
   const viewport = window.visualViewport;
   let width, frame, pending = false;
@@ -13,7 +13,8 @@
     if (!phone.matches) {
       if (width != null) {
         for (const prop of ['--cover-size','--cover-pad','--cover-extra']) cover.style.removeProperty(prop);
-        paper.style.removeProperty('--under-bar');
+        paper.style.removeProperty('--paper-overlap');
+        paper.style.removeProperty('--paper-travel');
         width = undefined;
       }
       return;
@@ -42,19 +43,15 @@
     cover.style.setProperty('--cover-pad',pad);
     const extra = Math.max(0,edge-size);
     cover.style.setProperty('--cover-extra',extra+'px');
-    // Keep the black backing behind the browser but bring the paper up
-    // to the first visible pixel. The browser moves it with the document.
+    // Safari can paint below visualViewport, behind its floating controls.
+    // Place the physical edge of the paper there, never a mask over it.
     const bottom = viewport && viewport.scale === 1 ? Math.ceil(viewport.height + Math.max(0,viewport.offsetTop)) : visible;
-    paper.style.setProperty('--under-bar',Math.max(0,size+extra-bottom-1)+'px');
+    const start = floatingBar ? edge : Math.max(visible, bottom) + 1;
+    paper.style.setProperty('--paper-overlap',Math.max(0,size+extra-start)+'px');
+    paper.style.setProperty('--paper-travel',Math.max(0,start-bottom-1)+'px');
   }
   function queue() {
     if (!frame) frame = requestAnimationFrame(fit);
-  }
-  if (!nativeTimeline) {
-    // Older engines only need a guard while resting at the very top.
-    const guard = () => paper.classList.toggle('paper-start', scrollY <= 0);
-    guard();
-    window.addEventListener('scroll',guard,{passive:true});
   }
   fit();
   for (const event of ['resize','pageshow','load']) window.addEventListener(event,queue,{passive:true});
