@@ -295,6 +295,7 @@ html.lb-open .lb-floor{opacity:1}
 .home-page main>.about {z-index:2}
 .home-page main>.services {position:relative;z-index:3}
 .home-page main>.dark-page {background:var(--bg);color:var(--ink)}
+.home-page main>.about.dark-page {background-color:var(--soft)}
 .home-page main>.home-pin {position:sticky;top:var(--stop,auto)}
 html.cvm .home-page main>.home-pin {position:relative;top:auto}
 /* the shade is one fixed layer over the whole screen (between the project and the contact block), so the edges around the receding page darken with it */
@@ -711,7 +712,8 @@ html.pcv body>main:after{content:"";position:absolute;inset:0;background:#0c0c0c
 /* About: more room after the experience before Services comes over it */
 .about .ab-grid{margin-bottom:clamp(140px,26vh,300px)}
 @media (max-width:809px){
-.about .ab-grid{margin-bottom:22vh}
+/* Keep the Services edge stable when the mobile browser bar moves. */
+.about .ab-grid{margin-bottom:clamp(104px,36vw,166px)}
 /* phone bar: background, text and button change colour together, with one quick, soft curve */
 body>.nav,body>.nav.snap{transition:background-color .45s cubic-bezier(.4,0,.2,1),color .45s cubic-bezier(.4,0,.2,1),filter .45s var(--ease)!important}
 .nav.snap:before,.nav.snap:after,.nav.snap *{transition-duration:.45s!important;transition-timing-function:cubic-bezier(.4,0,.2,1)!important}
@@ -1435,26 +1437,31 @@ html:has(.project.case) .lb.social-art ~ .lb-floor {
   .home-page .cover.dkh .crow.bottom {margin-top:auto}
 }
 
-/* About covers the paper. Keep both section boundaries in normal scroll
-   coordinates and recede just the archive inside its stationary surface. */
+/* Keep both boundaries in normal scroll coordinates. Only the outgoing
+   content and its overlay animate, each driven by the following section. */
 @media (prefers-reduced-motion:no-preference) {
   @supports (animation-timeline:view()) and (timeline-scope:--about-entry) {
-    .home-page main {timeline-scope:--about-entry}
-    .home-page main>.about.home-pin {view-timeline-name:--about-entry}
-    .home-page .work.home-pin>.wrap {
+    .home-page main {timeline-scope:--about-entry,--services-entry}
+    .home-page main>.work.home-pin {--incoming:--about-entry}
+    .home-page main>.about.home-pin {
+      view-timeline-name:--about-entry;
+      --incoming:--services-entry
+    }
+    .home-page main>.services {view-timeline-name:--services-entry}
+    .home-page .home-pin>.wrap {
       transform-origin:50% calc(100% - 50svh + 64px);
-      animation:archive-depth 1ms linear both;
-      animation-timeline:--about-entry;
+      animation:section-depth 1ms linear both;
+      animation-timeline:var(--incoming);
       animation-range:entry 0% entry 100%
     }
-    .home-page .work.home-pin::after {
+    .home-page .home-pin::after {
       content:"";position:absolute;inset:auto 0 0;height:min(100%,110lvh);
       z-index:5;pointer-events:none;background:#0c0c0c;opacity:0;
-      animation:archive-shade 1ms linear both;
-      animation-timeline:--about-entry;
+      animation:section-shade 1ms linear both;
+      animation-timeline:var(--incoming);
       animation-range:entry 0% entry 100%
     }
   }
 }
-@keyframes archive-depth {from{transform:none}to{transform:translateY(-3svh) scale(.946)}}
-@keyframes archive-shade {to{opacity:.42}}
+@keyframes section-depth {from{transform:none}to{transform:translateY(-3svh) scale(.946)}}
+@keyframes section-shade {to{opacity:.42}}
