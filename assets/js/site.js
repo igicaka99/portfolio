@@ -679,3 +679,6 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   window.addEventListener('pagehide',hide);
   fine.addEventListener('change',hide);
 })();
+
+/* Services window: one service open at a time; the picture follows the open or pointed-at service */
+(()=>{const S=document.querySelector(".svw");if(!S)return;const its=[...S.querySelectorAll(".service-index .it")],st=S.querySelector(".svw-st"),im=[...st.querySelectorAll("img")],nm=st.querySelector(".nm"),btn=i=>its[i].querySelector(".h");let cur=-1,t=0;const show=i=>{if(i<0||i===cur)return;im.forEach((m,k)=>{m.classList.toggle("prev",k===cur);m.classList.toggle("on",k===i)});cur=i;const w=its[i].querySelector(".service-work");st.href=w.href;nm.textContent=w.querySelector(".d").textContent.trim()};const open=()=>its.findIndex(x=>x.classList.contains("open"));its.forEach((it,i)=>{btn(i).addEventListener("click",()=>{if(it.classList.contains("open"))its.forEach((x,k)=>{if(k!==i&&x.classList.contains("open"))btn(k).click()});show(open())});if(matchMedia("(hover:hover)").matches){btn(i).addEventListener("mouseenter",()=>{clearTimeout(t);t=setTimeout(()=>show(i),90)});btn(i).addEventListener("mouseleave",()=>{clearTimeout(t);t=setTimeout(()=>show(open()),160)})}});btn(0).click();show(0)})();
