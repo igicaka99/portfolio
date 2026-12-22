@@ -1050,7 +1050,6 @@ html:has(.site-menu[open]) {overflow:hidden}
   .case .case-info {display:flex;gap:14px}
   .case .case-info .flip-open {order:-1;margin:0 0 10px;width:100%}
   .case .p-visual .cols:not(.has-stack):not(.g-s):has(.col:nth-child(2)) {display:grid;grid-template-columns:1fr}
-  .case[data-case="azzaro"] .p-visual .cols {display:flex!important}
   .case[data-case="dp-dreams"] .p-visual .col .fig {width:100%}
   .case .case-info .intro {line-height:1.65}
   .case .book .txt h2,.case .split .copy h2 {font-size:clamp(28px,8vw,40px)}
@@ -1463,7 +1462,7 @@ html:has(.project.case) .lb.social-art ~ .lb-floor {
 }
 
 /* Match the home statement window and keep the action with its spreads. */
-@media (max-width:809px) {
+@media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
   .case>.gallery-first {gap:12px}
   .case .gallery-first .case-head {margin:0 0 10px}
   .case .gallery-first .row:has(.flip-open) {gap:14px}
@@ -1608,3 +1607,45 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
 @media (prefers-reduced-motion:reduce) {
   .service-window .it * {transition:none!important}
 }
+
+/* A single reading column, with the same gutter as the archive. */
+@media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
+  .project.case .gallery-first :is(.p-intro,.p-visual,.row,.split,.imgs,.cols,.col,.logos,.panel.social) {
+    display:grid;grid-template-columns:minmax(0,1fr);gap:12px;
+    width:100%;margin-inline:0;min-width:0
+  }
+  .project.case .gallery-first :is(.fig,.book,.book>img,.case-info,.row>.panel) {
+    width:100%;margin-inline:0;min-width:0
+  }
+  .project.case .gallery-first :is(.fig,.book) {aspect-ratio:auto;height:auto}
+  .project.case .gallery-first :is(.fig img,.book>img) {
+    display:block;position:static;width:100%;height:auto;object-fit:contain
+  }
+  .project.case .gallery-first .book {padding:0;background:none}
+  .project.case .gallery-first .book .shade {display:none}
+  .project.case .gallery-first .flip-open {justify-self:center}
+  .project.case .gallery-first .row .panel {padding:0}
+  .project.case .gallery-first .panel.social {background:none;overflow:visible}
+  .project.case .gallery-first .social>.fig {box-shadow:none;filter:none;border-radius:var(--rad)}
+  .project.case .gallery-first [data-lb] {cursor:default;touch-action:auto}
+
+  /* Keep the browser's lower edge clear of painted sticky surfaces.
+     Travel one pixel per pixel of scroll, only during the overlap. */
+  .glassfix {display:none}
+  .home-page main>.grs>.grn, body:has(.case-nav) .grs>.grn {
+    background:url(../img/grain.png) 0 0/128px 128px;opacity:.045
+  }
+  .home-page main>.grs>.grn>i, body:has(.case-nav) .grs>.grn>i {display:none}
+  @supports (animation-timeline:view()) and (timeline-scope:--about-entry) {
+    @media (prefers-reduced-motion:no-preference) {
+      html.phone-hold body>main {--incoming:--phone-contact}
+      .home-page main>.home-pin, html.phone-hold body>main {
+        position:relative;top:auto;
+        animation:mobile-hold 1ms linear;
+        animation-timeline:var(--incoming);
+        animation-range:entry 0px entry 100lvh
+      }
+    }
+  }
+}
+@keyframes mobile-hold {from{translate:0 0}to{translate:0 100lvh}}

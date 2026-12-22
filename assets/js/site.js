@@ -69,7 +69,12 @@
   const notes = page.querySelector('.case-info');
   const credit = page.querySelector('.credit');
   if (!notes || !credit) return;
-  const phone = matchMedia('(max-width:809px)');
+  const phone = matchMedia('(max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px)');
+  // Inline images on phones, keyboard-accessible gallery on desktop.
+  const art = [...page.querySelectorAll('[data-lb]')].map(node => ({
+    node, controls: ['role','tabindex','aria-haspopup','aria-label']
+      .filter(name => node.hasAttribute(name)).map(name => [name,node.getAttribute(name)])
+  }));
   const action = notes.querySelector('.flip-open');
   const spreads = page.querySelector(':scope > .row');
   const details = [...page.querySelectorAll('.capt, .split > .copy, .book > .txt')];
@@ -80,11 +85,16 @@
   });
   const arrange = () => {
     if (phone.matches) {
+      document.querySelector('.lb.on .x')?.click();
+      for (const {node,controls} of art)
+        for (const [name] of controls) node.removeAttribute(name);
       if (action) (spreads || page.querySelector('.p-intro')).append(action);
       notes.append(...details);
       credit.before(notes);
       page.classList.add('gallery-first');
     } else if (page.classList.contains('gallery-first')) {
+      for (const {node,controls} of art)
+        for (const [name,value] of controls) node.setAttribute(name,value);
       for (const {marker, node} of slots) marker.after(node);
       page.classList.remove('gallery-first');
     }
@@ -292,7 +302,7 @@ const displayCase = (slide, src, id) => {
   };
   image.src = full;
 };
-const q=(u,y=0)=>{clearTimeout(swapTimer);const id=++revision;h=(u+f.length)%f.length;const c=f[h];t.classList.remove("ready"),w("img",T).forEach(A=>A.classList.remove("ready")),x();const k=!I.classList.contains("case-view")&&!d&&innerWidth*devicePixelRatio<=1700&&c.lbm?c.lbm:c.src,F=()=>{I.classList.toggle("social-art",!!c.el.closest(".panel.social")),I.classList.toggle("multi",!!c.set),c.set?(T.innerHTML=c.set.map(A=>`<img src="${A}" alt="">`).join(""),w("img",T).forEach(W),t.removeAttribute("src")):(T.innerHTML="",t.alt=c.alt||"",t.style.width=v?c.lw:"",I.classList.contains("case-view")?displayCase(c,k,id):(t.src=k,W(t)))};if(y?swapTimer=setTimeout(F,85):F(),s.textContent=`${String(h+1).padStart(2,"0")} / ${String(f.length).padStart(2,"0")}`,v&&i){const A=()=>{const[j,Z]=(c.alt||"").split(" \u2014 ");i.innerHTML="";const st=document.createElement("b");if(st.textContent=j,i.append(st),Z){const ut=document.createElement("i");ut.textContent="\xB7";const rt=document.createElement("span");rt.textContent=Z,i.append(ut,rt)}S(),i.classList.remove("swap")};i.classList.add("swap"),setTimeout(A,y?160:0)}},L=u=>{const y={el:u,src:u.dataset.lb,lbm:u.dataset.lbm,alt:u.dataset.alt,lw:u.dataset.lw,bb:+u.dataset.bb||0},c=u.dataset.lbset?u.dataset.lbset.split(","):null;return c?l.matches?c.map(k=>({el:u,src:k,lbm:k,alt:u.dataset.alt})):[{...y,set:c}]:[y]},C=u=>{I.classList.toggle("case-view",u.dataset.lbg==="case");v=u.dataset.lbg==="logo",d=!v&&l.matches,f=r.filter(y=>y.dataset.lbg===u.dataset.lbg).flatMap(L),I.classList.toggle("logo",v),I.classList.toggle("det",d),I.classList.toggle("social",u.dataset.lbg==="social"),I.classList.toggle("single",f.length<2),I.classList.add("vis"),q(f.findIndex(y=>y.el===u)),I.classList.add("on"),b=!0,O.classList.add("lb-open"),Y?.stop();try{history.pushState({lb:1},"")}catch{}},B=()=>{revision++;clearTimeout(swapTimer);I.classList.remove("on"),b=!1,O.classList.remove("lb-open"),Y?.start(),setTimeout(()=>{b||(t.removeAttribute("src"),T.innerHTML="",I.classList.remove("multi","vis"),x())},450)},R=()=>{history.state?.lb?history.back():B()};addEventListener("popstate",()=>{b&&B()}),r.forEach(u=>u.addEventListener("click",y=>{u.dataset.lbg==="det"&&!l.matches||(y.preventDefault(),C(u))})),p(".x",I).addEventListener("click",u=>{u.stopPropagation(),R()}),p(".pv",I).addEventListener("click",u=>{u.stopPropagation(),q(h-1,-1)}),p(".nx",I).addEventListener("click",u=>{u.stopPropagation(),q(h+1,1)}),I.addEventListener("click",u=>{(d||I.classList.contains("case-view"))&&u.target.tagName==="IMG"||R()}),addEventListener("keydown",u=>{b&&(u.key==="Escape"&&R(),u.key==="ArrowRight"&&f.length>1&&q(h+1,1),u.key==="ArrowLeft"&&f.length>1&&q(h-1,-1))});
+const q=(u,y=0)=>{clearTimeout(swapTimer);const id=++revision;h=(u+f.length)%f.length;const c=f[h];t.classList.remove("ready"),w("img",T).forEach(A=>A.classList.remove("ready")),x();const k=!I.classList.contains("case-view")&&!d&&innerWidth*devicePixelRatio<=1700&&c.lbm?c.lbm:c.src,F=()=>{I.classList.toggle("social-art",!!c.el.closest(".panel.social")),I.classList.toggle("multi",!!c.set),c.set?(T.innerHTML=c.set.map(A=>`<img src="${A}" alt="">`).join(""),w("img",T).forEach(W),t.removeAttribute("src")):(T.innerHTML="",t.alt=c.alt||"",t.style.width=v?c.lw:"",I.classList.contains("case-view")?displayCase(c,k,id):(t.src=k,W(t)))};if(y?swapTimer=setTimeout(F,85):F(),s.textContent=`${String(h+1).padStart(2,"0")} / ${String(f.length).padStart(2,"0")}`,v&&i){const A=()=>{const[j,Z]=(c.alt||"").split(" \u2014 ");i.innerHTML="";const st=document.createElement("b");if(st.textContent=j,i.append(st),Z){const ut=document.createElement("i");ut.textContent="\xB7";const rt=document.createElement("span");rt.textContent=Z,i.append(ut,rt)}S(),i.classList.remove("swap")};i.classList.add("swap"),setTimeout(A,y?160:0)}},L=u=>{const y={el:u,src:u.dataset.lb,lbm:u.dataset.lbm,alt:u.dataset.alt,lw:u.dataset.lw,bb:+u.dataset.bb||0},c=u.dataset.lbset?u.dataset.lbset.split(","):null;return c?l.matches?c.map(k=>({el:u,src:k,lbm:k,alt:u.dataset.alt})):[{...y,set:c}]:[y]},C=u=>{I.classList.toggle("case-view",u.dataset.lbg==="case");v=u.dataset.lbg==="logo",d=!v&&l.matches,f=r.filter(y=>y.dataset.lbg===u.dataset.lbg).flatMap(L),I.classList.toggle("logo",v),I.classList.toggle("det",d),I.classList.toggle("social",u.dataset.lbg==="social"),I.classList.toggle("single",f.length<2),I.classList.add("vis"),q(f.findIndex(y=>y.el===u)),I.classList.add("on"),b=!0,O.classList.add("lb-open"),Y?.stop();try{history.pushState({lb:1},"")}catch{}},B=()=>{revision++;clearTimeout(swapTimer);I.classList.remove("on"),b=!1,O.classList.remove("lb-open"),Y?.start(),setTimeout(()=>{b||(t.removeAttribute("src"),T.innerHTML="",I.classList.remove("multi","vis"),x())},450)},R=()=>{history.state?.lb?history.back():B()};addEventListener("popstate",()=>{b&&B()}),r.forEach(u=>u.addEventListener("click",y=>{if(u.closest(".gallery-first"))return;u.dataset.lbg==="det"&&!l.matches||(y.preventDefault(),C(u))})),p(".x",I).addEventListener("click",u=>{u.stopPropagation(),R()}),p(".pv",I).addEventListener("click",u=>{u.stopPropagation(),q(h-1,-1)}),p(".nx",I).addEventListener("click",u=>{u.stopPropagation(),q(h+1,1)}),I.addEventListener("click",u=>{(d||I.classList.contains("case-view"))&&u.target.tagName==="IMG"||R()}),addEventListener("keydown",u=>{b&&(u.key==="Escape"&&R(),u.key==="ArrowRight"&&f.length>1&&q(h+1,1),u.key==="ArrowLeft"&&f.length>1&&q(h-1,-1))});
 /* Project viewer. The stage fills the viewport, so the existing touch zoom
    and mouse zoom share an origin and the same bounds. */
 if (document.querySelector('.project.case')) {
@@ -573,11 +583,12 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   const buttons = [...project.querySelectorAll('[data-lb]')];
   for (const button of buttons) {
     button.addEventListener('keydown', event => {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
+      if (button.closest('.gallery-first') || (event.key !== 'Enter' && event.key !== ' ')) return;
       event.preventDefault();
       button.click();
     });
     button.addEventListener('click', () => {
+      if (button.closest('.gallery-first')) return;
       trigger = button;
       close.focus({preventScroll:true});
     });
@@ -613,12 +624,13 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
     // Follow section boundaries, never the individual photos in the grid.
     const edge = nav.offsetHeight / 2;
     const contactTop = contact ? contact.getBoundingClientRect().top : Infinity;
+    const aboutTop = about ? about.getBoundingClientRect().top : Infinity;
     const next = root.classList.contains('is-dark') ||
       !!(intro && intro.getBoundingClientRect().top > edge) ||
-      !!(about && about.getBoundingClientRect().top <= edge) ||
+      aboutTop <= edge ||
       contactTop <= edge;
-    // The address bar can be over Contact while the site header is on paper.
-    const atBottom = phone.matches && contactTop < innerHeight;
+    // The address bar reaches the dark sections before the header does.
+    const atBottom = phone.matches && Math.min(aboutTop,contactTop) < innerHeight;
     if (next === dark && atBottom === bottom) return;
     bottom = atBottom;
     root.classList.toggle('contact-edge',bottom);
