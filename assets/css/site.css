@@ -311,7 +311,7 @@ html.cvr .nav:before{background-image:linear-gradient(rgb(0 0 0/var(--cvd,0)),rg
 .ab-card .pill:hover{color:#f0ece4}
 /* the bar over a light surface while the page is in its dark mode (e.g. the white About card): light glass, dark text */
 html.is-dark .nav.lt{--bg:#efebe4;--ink:#101010;--muted:#7c776e;--line:#d9d3c8;color:#101010}
-html.cvm .cvr-h{position:relative!important;top:auto!important;transform:none!important}
+html.cvm:not(.phone-hold) .cvr-h{position:relative!important;top:auto!important;transform:none!important}
 /* phone: the project glow without the large mask over the whole work list (it forced a costly re-composite at every project) */
 @media (max-width:809px){}
 
@@ -739,10 +739,10 @@ body>.nav.np1.snap:has(.home.hm) .links>a.cta{transition:opacity 1s var(--ease) 
    in normal flow, with only the dimmer tied to scroll progress. */
 html.phone-hold body {timeline-scope:--phone-contact}
 html.phone-hold body>main {
-  position:sticky;top:var(--project-stop);z-index:0;transform:none;animation:none
+  position:sticky;top:min(0px,calc(var(--hold-height,100svh) - var(--project-block,100svh)));z-index:0;transform:none;animation:none
 }
 html.phone-hold body>footer.contact {
-  position:relative;z-index:3;view-timeline-name:--phone-contact
+  position:relative;z-index:3;view-timeline-name:--phone-contact;view-timeline-inset:0 calc(100% - var(--hold-height,100svh))
 }
 html.phone-hold .cvr-dim {display:none}
 @supports (animation-timeline:view()) {
@@ -758,6 +758,10 @@ html.phone-hold .cvr-dim {display:none}
 html.contact-edge,html.contact-edge body {background-color:#0c0c0c;transition:none}
 @media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
   body:has(>footer.contact)>main {background-color:var(--bg);transition:background-color .9s var(--ease)}
+  /* Paint the paper in normal flow. Only the content sticks, so the browser
+     has no light sticky background to extend under the bottom toolbar. */
+  html.phone-hold body:has(>.case-nav) {background-color:var(--bg);transition:none}
+  html.phone-hold body:has(>.case-nav)>main {background:transparent;transition:none}
   footer.contact {box-shadow:none;padding-bottom:env(safe-area-inset-bottom,0px)}
   footer.contact>.grn>i>b,.case-nav>.grn>i>b {animation:none!important;will-change:auto}
   html:has(.case-nav) main .grn>i>b {animation:none!important;will-change:auto}
@@ -1466,7 +1470,6 @@ html:has(.project.case) .lb.social-art ~ .lb-floor {
   .case>.gallery-first {gap:12px}
   .case .gallery-first .case-head {margin:0 0 10px}
   .case .gallery-first .row:has(.flip-open) {gap:14px}
-  .case .gallery-first .flip-open {margin:0 0 6px;align-self:center;width:min(100%,420px)}
   .case .gallery-first .swatches {margin-block:10px 0}
   .case[data-case="short-stories"] .gallery-first .p-visual {gap:8px}
   .case .gallery-first>.case-info {
@@ -1625,7 +1628,6 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
   .project.case .gallery-first .book .shade {display:none}
   .project.case .gallery-first .flip-open {justify-self:center}
   .project.case .gallery-first .row .panel {padding:0}
-  .project.case .gallery-first .panel.social {background:none;overflow:visible}
   .project.case .gallery-first .social>.fig {box-shadow:none;filter:none;border-radius:var(--rad)}
   .project.case .gallery-first [data-lb] {cursor:default;touch-action:auto}
 
@@ -1638,8 +1640,7 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
   .home-page main>.grs>.grn>i, body:has(.case-nav) .grs>.grn>i {display:none}
   @supports (animation-timeline:view()) and (timeline-scope:--about-entry) {
     @media (prefers-reduced-motion:no-preference) {
-      html.phone-hold body>main {--incoming:--phone-contact}
-      .home-page main>.home-pin, html.phone-hold body>main {
+      .home-page main>.home-pin {
         position:relative;top:auto;
         animation:mobile-hold 1ms linear;
         animation-timeline:var(--incoming);
@@ -1649,3 +1650,82 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
   }
 }
 @keyframes mobile-hold {from{translate:0 0}to{translate:0 100lvh}}
+
+.facade-note,.va-print .invitation {display:none}
+
+/* The unfolded carton needs space around its flaps, including on short laptops. */
+.project.case[data-case="azzaro"] .row.narrow>.cols {
+  width:min(73%,104svh,1040px);margin-inline:auto
+}
+@media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
+  .project.case[data-case="azzaro"] .gallery-first .row.narrow>.cols {
+    width:min(87%,660px);margin:clamp(10px,4vw,25px) auto
+  }
+
+  /* Keep the artwork on one uninterrupted sage sheet. */
+  .project.case .gallery-first .row .panel.social {
+    background:#869491;justify-items:center;gap:clamp(22px,6.6vw,36px);
+    padding:clamp(28px,8vw,48px) 7%;overflow:hidden
+  }
+  .project.case .gallery-first .social>.fig {
+    width:min(87%,410px);border-radius:0;filter:drop-shadow(0 5px 8px #18352b24)
+  }
+  .project.case .gallery-first .social>.fig:first-child {width:min(100%,560px)}
+
+  /* A folded paper corner echoes the pages inside the reader. */
+  .project.case .gallery-first .flip-open {
+    --fold:12px;display:inline-flex;position:relative;justify-self:center;align-self:center;
+    width:auto;max-width:100%;margin:2px 0 12px;padding:14px 24px 14px 18px;
+    gap:11px;min-height:50px;border:0;border-radius:3px;
+    background:var(--ink);color:var(--bg);font:400 13px/1.35 var(--mono);
+    clip-path:polygon(0 0,calc(100% - var(--fold)) 0,100% var(--fold),100% 100%,0 100%);
+    transition:transform .16s ease
+  }
+  .project.case .gallery-first .flip-open:before {
+    inset:0 0 auto auto;width:var(--fold);height:var(--fold);opacity:1;
+    border-radius:0 0 0 2px;background:color-mix(in srgb,var(--ink) 35%,var(--bg))
+  }
+  .project.case .gallery-first .flip-open svg {width:20px;height:20px}
+  .project.case .gallery-first .flip-open:focus-visible {outline:2px solid var(--bg);outline-offset:-5px}
+  .project.case .gallery-first .flip-open:active {transform:scale(.976)}
+
+  /* Pair the four shades with their product names in the same order as the tins. */
+  .project.case .gallery-first .swatches {
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:6px 0 0
+  }
+  .gallery-first .swatches .sw {display:grid;min-width:0;gap:8px;align-content:start}
+  .gallery-first .swatches i {width:100%;height:clamp(34px,10vw,62px);border-radius:0;transform:none}
+  .gallery-first .sw:first-child i {border-radius:var(--rad) 0 0 var(--rad)}
+  .gallery-first .sw:last-child i {border-radius:0 var(--rad) var(--rad) 0}
+  .gallery-first .sw .cap {font:400 clamp(10px,2.95vw,13px)/1.3 var(--mono);letter-spacing:0;text-transform:none;text-align:center;text-wrap:balance;color:var(--ink)}
+  .gallery-first .sw .hex {display:none}
+  @media (max-width:440px) {
+    .gallery-first .sw .cap {max-width:7ch;justify-self:center}
+  }
+
+  /* Both views use the original menu photograph, with no background cutout. */
+  .project.case .gallery-first .va-print {display:grid;gap:12px;overflow:visible;background:none}
+  .project.case .gallery-first .va-print img {
+    width:100%;aspect-ratio: .937;object-fit:cover;object-position:1.6% 50%;
+    border-radius:var(--rad)
+  }
+  .project.case .gallery-first .va-print .invitation {
+    display:block;overflow:hidden;position:relative;aspect-ratio: .805;border-radius:var(--rad)
+  }
+  .project.case .gallery-first .va-print .invitation img {
+    position:absolute;max-width:none;width:271%;height:auto;aspect-ratio:2400/1338;left:-150%;top:-6.1%
+  }
+
+  .case[data-case="butcher-shop-pleven"] .gallery-first .case-info>:is(.intro,.copy,.capt) {display:none}
+  .case .gallery-first .facade-note {display:block}
+  .case .gallery-first .facade-note h2 {margin:0 0 12px}
+  .facade-note details {margin-top:16px;border-top:1px solid var(--line)}
+  .facade-note summary {
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:14px 0 2px;list-style:none;cursor:pointer;font:400 13px/1.4 var(--mono)
+  }
+  .facade-note summary::-webkit-details-marker {display:none}
+  .facade-note summary::after {content:"+";font:400 23px/1 var(--display)}
+  .facade-note details[open] summary::after {content:"−"}
+  .facade-note details .intro {margin-top:12px}
+}

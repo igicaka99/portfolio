@@ -77,6 +77,7 @@
   }));
   const action = notes.querySelector('.flip-open');
   const spreads = page.querySelector(':scope > .row');
+  const invitation = page.querySelector('.va-print .invitation');
   const details = [...page.querySelectorAll('.capt, .split > .copy, .book > .txt')];
   const slots = [notes, action, ...details].filter(Boolean).map(node => {
     const marker = document.createComment('desktop');
@@ -89,6 +90,12 @@
       for (const {node,controls} of art)
         for (const [name] of controls) node.removeAttribute(name);
       if (action) (spreads || page.querySelector('.p-intro')).append(action);
+      // A second view of the same original, only on the single-column layout.
+      if (invitation && !invitation.firstChild) {
+        const image = invitation.previousElementSibling.cloneNode(false);
+        image.alt = invitation.dataset.alt;
+        invitation.append(image);
+      }
       notes.append(...details);
       credit.before(notes);
       page.classList.add('gallery-first');
@@ -96,6 +103,7 @@
       for (const {node,controls} of art)
         for (const [name,value] of controls) node.setAttribute(name,value);
       for (const {marker, node} of slots) marker.after(node);
+      invitation?.replaceChildren();
       page.classList.remove('gallery-first');
     }
   };
@@ -431,23 +439,25 @@ new MutationObserver(()=>{const on=H.classList.contains("lb-open");if(on&&!was){
   const phone = matchMedia('(max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px)');
   const apple = CSS.supports('-webkit-touch-callout','none');
   if (project && bar && footer) {
-    // Capture the small viewport once per width. Toolbar expansion must not
-    // change the held text position midway through a gesture.
-    let width, smallHeight;
+    // Native sticky handles both directions. The inset depends only on
+    // content size. Freeze the small viewport across toolbar resizes and
+    // remeasure it on width changes such as rotation or split screen.
+    let width;
+    const probe = document.querySelector('.viewport-probe');
     const measure = () => {
       if (!phone.matches) return;
       if (width !== innerWidth) {
         width = innerWidth;
-        smallHeight = document.querySelector('.viewport-probe')?.offsetHeight || innerHeight;
+        document.body.style.setProperty('--hold-height',(probe?.offsetHeight || innerHeight)+'px');
       }
-      const stop = Math.min(0, smallHeight - project.offsetHeight - bar.offsetHeight) + 'px';
-      if (project.style.getPropertyValue('--project-stop') !== stop)
-        project.style.setProperty('--project-stop', stop);
+      const block = project.offsetHeight + bar.offsetHeight + 'px';
+      if (project.style.getPropertyValue('--project-block') !== block)
+        project.style.setProperty('--project-block',block);
     };
     const mode = () => {
-      width = null;
-      measure();
       root.classList.toggle('phone-hold',phone.matches);
+      if (!phone.matches) width = undefined;
+      if (phone.matches) measure();
       if (apple) {
         const tablet = !phone.matches && CSS.supports('animation-timeline:view()');
         root.classList.toggle('pcv',tablet);
@@ -462,10 +472,10 @@ new MutationObserver(()=>{const on=H.classList.contains("lb-open");if(on&&!was){
       observer.observe(bar);
     }
     addEventListener('resize',() => {
-      if (phone.matches) { if (width !== innerWidth) measure(); }
-      else if (apple) mode();
+      if (phone.matches && (width !== innerWidth || !window.ResizeObserver)) measure();
+      else if (apple && !phone.matches) mode();
     },{passive:true});
-    addEventListener('load',() => phone.matches ? measure() : apple && mode());
+    addEventListener('load',mode);
   }
   // The home sections move with native scrolling. Measure their resting
   // edges only when the layout changes, not while the toolbar collapses.
