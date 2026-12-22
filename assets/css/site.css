@@ -1554,17 +1554,21 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
   .ft-nav a[href^="tel:"] {display:flex;align-items:center;min-height:44px;width:fit-content;margin-block:-9px}
 }
 
-/* The dark counterpart of the statement window. Only the paper moves. */
+/* Services: the paper opens with scroll, independently of the accordion height. */
 #services {padding-top:clamp(94px,8.5vw,150px)}
 .service-window {
   --frame:clamp(32px,3.4vw,56px);
+  --bg:#efebe4;--ink:#101010;--muted:#625e57;--line:#c8c3b9;
+  color:var(--ink);color-scheme:light;
   display:grid;gap:clamp(50px,5vw,80px);
   padding:clamp(56px,5vw,88px) var(--frame) var(--frame);
   position:relative;isolation:isolate
 }
 .service-window::before {
   content:"";position:absolute;inset:0;z-index:-1;
-  background:rgb(240 236 228 / 6%);border-radius:var(--rad);pointer-events:none
+  --paper:rgb(239 235 228 / .96);
+  background:linear-gradient(var(--paper),var(--paper)),url(../img/grain.png) 0 0/144px 144px var(--bg);
+  border-radius:var(--rad);pointer-events:none
 }
 @supports (animation-timeline:view()) {
   @media (prefers-reduced-motion:no-preference) {
@@ -1572,14 +1576,13 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
     .service-window::before {
       animation:service-width 1ms linear both;
       animation-timeline:--service-window;
-      animation-range:entry 0% entry 55%
+      animation-range:entry 0px entry min(32svh,260px)
     }
   }
 }
-@keyframes service-width {from{transform:scaleX(.925)}to{transform:none}}
-.service-window .cap,.service-window .h .p {color:#bdb9b2}
-.service-window .acc,.service-window .it {border-color:#ffffff29}
-.service-window .h {position:relative;overflow:hidden}
+@keyframes service-width {from{transform:scaleX(.965)}to{transform:none}}
+.service-window .h:hover .t {transform:none}
+.service-window .h:is(:hover,:focus-visible,[aria-expanded=true]) .p {color:var(--ink)}
 .service-window .h .t {text-wrap:balance}
 .service-window .h:focus-visible {outline:2px solid currentColor;outline-offset:3px}
 .service-window .b {
@@ -1593,30 +1596,15 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
 .service-body {min-height:0;overflow:hidden}
 .service-window .bi {padding-left:60px;justify-content:space-between;gap:clamp(30px,5vw,96px)}
 .service-window .bi .cap {width:clamp(230px,26vw,360px)}
-.service-proof {display:none}
-@media (min-width:960px) and (hover:hover) and (pointer:fine) {
-  .service-proof {
-    display:block;position:absolute;bottom:-6px;right:13%;width:162px;
-    pointer-events:none;transform:translateY(112%) rotate(5deg);opacity:0;
-    transition:transform .32s var(--ease),opacity .24s
-  }
-  .service-window .h:is(:hover,:focus-visible) .service-proof {
-    transform:translateY(0) rotate(-4deg);opacity:1;
-    transition:transform .5s var(--ease-out),opacity .2s
-  }
-  .service-window .h:is(:hover,:focus-visible) .p {color:var(--ink)}
-}
 @media (max-width:809px) {
   .service-window {
     margin-inline:-10px;--frame:16px;padding-block:38px 26px;gap:38px
   }
   .service-window .h {gap:12px;min-height:78px}
   .service-window .h .t {font-size:clamp(18px,5.3vw,23px)}
-  .service-window .h:hover .t {transform:none}
   .service-window .bi {padding:0 0 26px;gap:16px}
   .service-window .bi .cap {width:auto}
 }
 @media (prefers-reduced-motion:reduce) {
   .service-window .it * {transition:none!important}
-  .service-window .h:hover .t {transform:none}
 }
