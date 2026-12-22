@@ -980,7 +980,13 @@ html:has(.site-menu[open]) {overflow:hidden}
 
 /* A project uses one document order at every viewport. */
 .project.case {padding-top:clamp(106px,8vw,136px);padding-bottom:clamp(24px,2.4vw,40px)}
-.case>.wrap {gap:clamp(42px,5.3vw,80px)}
+/* Let a caption follow its image closely and separate different bodies of work. */
+.case>.wrap {
+  --frame-gap:clamp(14px,1.3vw,22px);
+  --section-gap:clamp(54px,6.1vw,96px);
+  --caption-gap:clamp(18px,1.55vw,24px);
+  gap:var(--section-gap)
+}
 .case-bar,.case-turn,.case-head {display:flex;align-items:center;justify-content:space-between}
 .case .case-info>.cap,.case .case-head .cap,.case .capt .cap,.case .credit .cap {color:inherit;opacity:.76;line-height:1.55}
 .case-bar .back {display:none;margin:0;align-self:center}
@@ -989,7 +995,7 @@ html:has(.site-menu[open]) {overflow:hidden}
 .case-turn a {border:1px solid var(--line);border-radius:50%;width:44px;height:44px;display:grid;place-items:center;transition:background .2s,color .2s}
 .case-turn svg {width:20px;height:20px}
 .case-turn a:hover,.case-turn a:focus-visible {background:var(--ink);color:var(--bg)}
-.case .case-head {gap:32px;margin:0 0 calc(32px - clamp(42px,5.3vw,80px));align-items:flex-end}
+.case .case-head {gap:32px;margin:0 0 calc(clamp(38px,3.2vw,52px) - var(--section-gap));align-items:flex-end}
 .case .case-head h1 {font-size:clamp(48px,5.65vw,84px);line-height:.98;letter-spacing:-.055em;overflow-wrap:anywhere;text-wrap:balance}
 .case .case-head .cap {max-width:35%;text-align:right;padding-bottom:4px;text-wrap:balance}
 .case .p-intro {display:grid;grid-template-columns:minmax(0,2.28fr) minmax(290px,1fr);gap:clamp(32px,3.8vw,60px);align-items:start}
@@ -1002,8 +1008,8 @@ html:has(.site-menu[open]) {overflow:hidden}
 .case .fig img,.case .book img,.case .tile img,.case .fig:hover img,.case .fig.in img {transform:none!important;clip-path:none!important;transition:opacity .24s ease!important;will-change:auto}
 .case .fig.det::after {content:none}
 .case :focus-visible {outline:2px solid currentColor;outline-offset:3px}
-.case .row {gap:16px}
-.case .credit {border:0;padding:0;margin-top:calc(24px - clamp(42px,5.3vw,80px));text-wrap:pretty}
+.case .row {gap:var(--caption-gap)}
+.case .credit {border:0;padding:0;margin-top:calc(clamp(32px,3vw,48px) - var(--section-gap));text-wrap:pretty}
 .case .capt .cap:last-child:not(:first-child) {text-align:right}
 .case .row>.panel {width:100%;margin-inline:0;box-sizing:border-box}
 .case .case-info+.p-visual .cols.eq .col>.fig {overflow:hidden;border-radius:var(--rad)}
@@ -1343,11 +1349,16 @@ body > nav.nav .prog b {background:currentColor}
 .case .posters>.cols:nth-child(2)>.col {flex:1 1 0!important}
 .case .posters>.capt {grid-column:1/-1}
 .case .row.posters {row-gap:14px}
-.case[data-case="short-stories"] .p-visual {gap:clamp(24px,3vw,48px)}
+.case[data-case="short-stories"] .p-visual {gap:clamp(40px,4vw,64px)}
 @media (min-width:810px) {
-  /* Compensate for the vertical gutter in a two-image stack. */
-  .case[data-case="leader-consulting"] .has-stack>.col:first-child {flex-basis:10.34px!important}
-  .case[data-case="va-bene"] .has-stack>.col:last-child {flex-basis:6.44px!important}
+  .case .cols,.case .col,.case .split .imgs,.case .logos {gap:var(--frame-gap)}
+  .case[data-case="short-stories"] .row.posters {gap:var(--caption-gap) var(--frame-gap)}
+  .case:is([data-case="marks-logotypes"],[data-case="short-stories"]) .p-intro {gap:clamp(36px,3vw,48px)}
+  .case[data-case="bloocare"] .swatches {margin-top:calc(clamp(36px,3.6vw,58px) - var(--section-gap))}
+  /* The single image spans two stacked images plus their vertical gap.
+     Convert that gap to width using the single image's aspect ratio. */
+  .case[data-case="leader-consulting"] .has-stack>.col:first-child {flex-basis:calc(1.292 * var(--frame-gap))!important}
+  .case[data-case="va-bene"] .has-stack>.col:last-child {flex-basis:calc(.8056 * var(--frame-gap))!important}
 }
 @media (max-width:809px) {
   .case .book {overflow:visible}
@@ -1467,14 +1478,25 @@ html:has(.project.case) .lb.social-art ~ .lb-floor {
 
 /* Match the home statement window and keep the action with its spreads. */
 @media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
-  .case>.gallery-first {gap:12px}
-  .case .gallery-first .case-head {margin:0 0 10px}
-  .case .gallery-first .row:has(.flip-open) {gap:14px}
-  .case .gallery-first .swatches {margin-block:10px 0}
-  .case[data-case="short-stories"] .gallery-first .p-visual {gap:8px}
+  .project.case {padding-top:94px;padding-bottom:clamp(30px,8vw,46px)}
+  .case>.gallery-first {
+    --frame-gap:clamp(18px,5.5vw,30px);
+    --section-gap:clamp(32px,9vw,54px);
+    --notes-gap:clamp(36px,10.2vw,60px);
+    gap:var(--frame-gap)
+  }
+  .case .gallery-first .case-head {margin:0 0 10px;gap:15px}
+  /* Change of subject: exterior to elevations, identity to printed materials,
+     catalogue to social media, salon panels or book. */
+  .case:is([data-case="butcher-shop-pleven"],[data-case="va-bene"]) .gallery-first>.p-intro+.row {
+    margin-top:calc(var(--section-gap) - var(--frame-gap))
+  }
+  .case .gallery-first>.row:has(.flip-open)+:is(.row,.book) {
+    margin-top:calc(var(--notes-gap) - var(--frame-gap))
+  }
   .case .gallery-first>.case-info {
     display:flex;flex-direction:column;align-items:stretch;gap:0;
-    margin:10px -8px 0;padding:clamp(21px,5.8vw,32px) clamp(18px,5.2vw,32px);
+    margin:calc(var(--notes-gap) - var(--frame-gap)) 0 0;padding:clamp(25px,6.9vw,38px) clamp(18px,5.2vw,32px);
     border-radius:var(--rad);background:color-mix(in srgb,var(--ink) 5%,transparent)
   }
   .case .gallery-first>.case-info>.cap {margin:0 0 14px;display:flex;align-items:center;gap:14px;font-size:11px}
@@ -1482,7 +1504,7 @@ html:has(.project.case) .lb.social-art ~ .lb-floor {
   .case .gallery-first .case-info .intro {font:400 clamp(13.5px,3.54vw,15px)/1.7 var(--mono);max-width:65ch;text-wrap:pretty}
   .case .gallery-first .case-info>:is(.txt,.copy,.capt) {
     display:flex;flex-direction:column;gap:6px;align-items:start;
-    margin-top:18px;padding-top:16px;border-top:1px solid var(--line);min-width:0
+    margin-top:24px;padding-top:22px;border-top:1px solid var(--line);min-width:0
   }
   .case .gallery-first .case-info h2 {font-size:clamp(25px,7vw,34px);line-height:1.04;letter-spacing:-.04em;text-wrap:balance}
   .case .gallery-first .case-info h2~.intro {margin-top:8px}
@@ -1614,7 +1636,7 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
 /* A single reading column, with the same gutter as the archive. */
 @media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
   .project.case .gallery-first :is(.p-intro,.p-visual,.row,.split,.imgs,.cols,.col,.logos,.panel.social) {
-    display:grid;grid-template-columns:minmax(0,1fr);gap:12px;
+    display:grid;grid-template-columns:minmax(0,1fr);gap:var(--frame-gap);
     width:100%;margin-inline:0;min-width:0
   }
   .project.case .gallery-first :is(.fig,.book,.book>img,.case-info,.row>.panel) {
@@ -1626,8 +1648,14 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
   }
   .project.case .gallery-first .book {padding:0;background:none}
   .project.case .gallery-first .book .shade {display:none}
-  .project.case .gallery-first .flip-open {justify-self:center}
+  /* Keep the two wine labels paired within the larger print collection. */
+  .project.case[data-case="short-stories"] .gallery-first :is(.p-visual,.posters,.prints .cols,.posters>.cols:first-child) {
+    gap:var(--section-gap)
+  }
+  .project.case[data-case="marks-logotypes"] .gallery-first .logos {gap:clamp(18px,5vw,28px)}
+  .project.case .gallery-first>.row:has(.flip-open) {gap:clamp(20px,5.8vw,30px)}
   .project.case .gallery-first .row .panel {padding:0}
+  .case[data-case="azzaro"] .gallery-first .narrow+.case-info {margin-top:4px}
   .project.case .gallery-first .social>.fig {box-shadow:none;filter:none;border-radius:var(--rad)}
   .project.case .gallery-first [data-lb] {cursor:default;touch-action:auto}
 
@@ -1664,8 +1692,8 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
 
   /* Keep the artwork on one uninterrupted sage sheet. */
   .project.case .gallery-first .row .panel.social {
-    background:#869491;justify-items:center;gap:clamp(22px,6.6vw,36px);
-    padding:clamp(28px,8vw,48px) 7%;overflow:hidden
+    background:#869491;justify-items:center;gap:clamp(28px,8vw,48px);
+    padding:clamp(34px,9.5vw,56px) 7%;overflow:hidden
   }
   .project.case .gallery-first .social>.fig {
     width:min(87%,410px);border-radius:0;filter:drop-shadow(0 5px 8px #18352b24)
@@ -1675,7 +1703,7 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
   /* A folded paper corner echoes the pages inside the reader. */
   .project.case .gallery-first .flip-open {
     --fold:12px;display:inline-flex;position:relative;justify-self:center;align-self:center;
-    width:auto;max-width:100%;margin:2px 0 12px;padding:14px 24px 14px 18px;
+    width:auto;max-width:100%;margin:0;padding:14px 24px 14px 18px;
     gap:11px;min-height:50px;border:0;border-radius:3px;
     background:var(--ink);color:var(--bg);font:400 13px/1.35 var(--mono);
     clip-path:polygon(0 0,calc(100% - var(--fold)) 0,100% var(--fold),100% 100%,0 100%);
@@ -1691,7 +1719,7 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
 
   /* Pair the four shades with their product names in the same order as the tins. */
   .project.case .gallery-first .swatches {
-    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:6px 0 0
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:4px 0 0
   }
   .gallery-first .swatches .sw {display:grid;min-width:0;gap:8px;align-content:start}
   .gallery-first .swatches i {width:100%;height:clamp(34px,10vw,62px);border-radius:0;transform:none}
@@ -1704,7 +1732,7 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
   }
 
   /* Both views use the original menu photograph, with no background cutout. */
-  .project.case .gallery-first .va-print {display:grid;gap:12px;overflow:visible;background:none}
+  .project.case .gallery-first .va-print {display:grid;gap:var(--frame-gap);overflow:visible;background:none}
   .project.case .gallery-first .va-print img {
     width:100%;aspect-ratio: .937;object-fit:cover;object-position:1.6% 50%;
     border-radius:var(--rad)
