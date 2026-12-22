@@ -1554,113 +1554,69 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
   .ft-nav a[href^="tel:"] {display:flex;align-items:center;min-height:44px;width:fit-content;margin-block:-9px}
 }
 
-/* Studio photograph stays framed as services expand below the heading. */
-#services {padding-top:clamp(124px,11vw,200px);isolation:isolate}
-#services .wrap {gap:clamp(72px,7vw,128px)}
-#services .head {align-items:flex-start;gap:clamp(20px,2vw,32px)}
-#services .head h2 {font-size:clamp(88px,11vw,196px);margin-left:-.043em}
-#services .head .cap {color:#d8d3ca}
-.studio-scene {
-  position:absolute;z-index:-1;inset:0 0 auto;overflow:hidden;
-  height:clamp(536px,53vw,1010px);pointer-events:none
+/* The dark counterpart of the statement window. Only the paper moves. */
+#services {padding-top:clamp(94px,8.5vw,150px)}
+.service-window {
+  --frame:clamp(32px,3.4vw,56px);
+  display:grid;gap:clamp(50px,5vw,80px);
+  padding:clamp(56px,5vw,88px) var(--frame) var(--frame);
+  position:relative;isolation:isolate
 }
-.studio-scene img {display:block;width:100%;height:100%;object-fit:cover;object-position:66% 56%}
-.studio-scene::after {
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(to bottom,transparent 15%,rgba(12,12,12,.06) 34%,rgba(12,12,12,.38) 54%,rgba(12,12,12,.68) 68%,#0c0c0c 96%),
-    linear-gradient(90deg,rgba(12,12,12,.62),rgba(12,12,12,.44) 40%,transparent 76%)
+.service-window::before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:rgb(240 236 228 / 6%);border-radius:var(--rad);pointer-events:none
 }
-.service-index {
-  --num:38px;--space:clamp(22px,2.4vw,48px);
-  --inset:clamp(18px,2.2vw,40px);--rule:#f0ece452;
-  border-color:var(--rule)
+@supports (animation-timeline:view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .service-window {view-timeline:--service-window block}
+    .service-window::before {
+      animation:service-width 1ms linear both;
+      animation-timeline:--service-window;
+      animation-range:entry 0% entry 55%
+    }
+  }
 }
-.service-index .it {
-  border-color:var(--rule);transition:background-color .28s ease,color .28s ease
+@keyframes service-width {from{transform:scaleX(.925)}to{transform:none}}
+.service-window .cap,.service-window .h .p {color:#bdb9b2}
+.service-window .acc,.service-window .it {border-color:#ffffff29}
+.service-window .h {position:relative;overflow:hidden}
+.service-window .h .t {text-wrap:balance}
+.service-window .h:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+.service-window .b {
+  height:auto;display:grid;grid-template-rows:0fr;visibility:hidden;
+  transition:grid-template-rows .46s var(--ease),opacity .26s,visibility 0s .46s
 }
-.service-index .it.open {
-  --ink:#101010;color:var(--ink);background:#efebe4;border-radius:4px
-}
-.service-index .h {
-  display:grid;grid-template-columns:var(--num) minmax(0,1fr) auto;
-  grid-template-areas:"number title plus";
-  gap:var(--space);padding:clamp(26px,2.35vw,44px) var(--inset)
-}
-.service-index .h:focus-visible {outline:none}
-.service-index .h:focus-visible .p,.service-index .service-work:focus-visible {
-  outline:2px solid var(--ink);outline-offset:4px
-}
-.service-index .cap {color:inherit;opacity:.72}
-.service-index .h .cap {grid-area:number;align-self:center}
-.service-index .h:hover .t {transform:none}
-.service-index .h .t {
-  grid-area:title;align-self:center;font-size:clamp(32px,3.1vw,56px);
-  line-height:1.04;letter-spacing:-.043em;transform:none;text-wrap:balance
-}
-.service-index .h .p {
-  grid-area:plus;position:relative;display:grid;place-items:center;
-  width:clamp(46px,4vw,62px);aspect-ratio:1;border:1px solid #ffffff65;
-  border-radius:50%;color:inherit;transition:transform .4s var(--ease),background-color .25s,color .25s
-}
-.service-index .h .p::before,.service-index .h .p::after {
-  content:"";grid-area:1/1;width:40%;height:2px;background:currentColor
-}
-.service-index .h .p::after {transform:rotate(90deg)}
-.service-index .open .h .p {background:#101010;color:#efebe4}
-@media (hover:hover) and (pointer:fine) {
-  .service-index .it:not(.open) .h:hover .p {background:#efebe4;color:#101010}
-  .service-work:hover svg {transform:translate(2px,-2px)}
-}
-.service-index .b {
-  display:grid;grid-template-rows:0fr;height:auto;opacity:0;visibility:hidden;
-  transition:grid-template-rows .48s var(--ease),opacity .26s,visibility 0s .48s
-}
-.service-index .open .b {
+.service-window .open .b {
   grid-template-rows:1fr;opacity:1;visibility:visible;
-  transition:grid-template-rows .48s var(--ease),opacity .3s .12s
+  transition:grid-template-rows .46s var(--ease),opacity .3s .1s
 }
 .service-body {min-height:0;overflow:hidden}
-.service-index .bi {
-  display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);
-  column-gap:clamp(32px,6vw,100px);align-items:start;
-  padding:0 var(--inset) clamp(32px,3vw,56px) calc(var(--inset) + var(--num) + var(--space))
-}
-.service-copy p {max-width:64ch;text-wrap:pretty;font-size:clamp(15px,1.23vw,20px);line-height:1.62}
-.service-index .service-copy .cap {display:block;width:auto;max-width:100%;border-top:1px solid #10101030;margin-top:24px;padding-top:18px}
-.service-work {display:grid;gap:4px;max-width:450px;width:100%;justify-self:end}
-.service-work img {width:100%;height:auto;border-radius:4px;margin-bottom:12px}
-.service-index .service-work .cap {width:auto}
-.service-work .d {display:flex;align-items:center;justify-content:space-between;font-size:clamp(20px,1.8vw,30px);letter-spacing:-.035em;line-height:1.1}
-.service-work svg {width:1em;transition:transform .35s var(--ease-out)}
-@media (max-width:369px) {
-  #services .service-index .h {grid-template-areas:"number plus" "title plus";grid-template-columns:1fr auto;row-gap:6px;padding-block:18px}
-  #services .service-index .h .t {font-size:clamp(18px,5.75vw,21px)}
+.service-window .bi {padding-left:60px;justify-content:space-between;gap:clamp(30px,5vw,96px)}
+.service-window .bi .cap {width:clamp(230px,26vw,360px)}
+.service-proof {display:none}
+@media (min-width:960px) and (hover:hover) and (pointer:fine) {
+  .service-proof {
+    display:block;position:absolute;bottom:-6px;right:13%;width:162px;
+    pointer-events:none;transform:translateY(112%) rotate(5deg);opacity:0;
+    transition:transform .32s var(--ease),opacity .24s
+  }
+  .service-window .h:is(:hover,:focus-visible) .service-proof {
+    transform:translateY(0) rotate(-4deg);opacity:1;
+    transition:transform .5s var(--ease-out),opacity .2s
+  }
+  .service-window .h:is(:hover,:focus-visible) .p {color:var(--ink)}
 }
 @media (max-width:809px) {
-  #services {padding-top:clamp(156px,42vw,230px)}
-  #services .wrap {gap:clamp(46px,10vw,76px)}
-  #services .head h2 {font-size:clamp(62px,17vw,108px)}
-  .studio-scene {height:clamp(500px,125vw,750px)}
-  .studio-scene img {object-position:69% top}
-  html:lang(en) .studio-scene img {object-position:58% top}
-  .studio-scene::after {
-    background:linear-gradient(to bottom,transparent 8%,rgba(12,12,12,.5) 40%,rgba(12,12,12,.8) 65%,#0c0c0c 100%),
-      linear-gradient(90deg,rgba(12,12,12,.53),transparent 90%)
+  .service-window {
+    margin-inline:-10px;--frame:16px;padding-block:38px 26px;gap:38px
   }
-  .service-index {--inset:12px;--space:clamp(10px,3vw,20px);--num:30px}
-  .service-index .h {padding:24px var(--inset);min-height:94px}
-  .service-copy p {font-size:clamp(13px,3.55vw,16px);line-height:1.65}
-  .service-index .h .t {font-size:clamp(20px,5.65vw,34px);line-height:1.08}
-  .service-index .h .cap {font-size:11px}
-  .service-index .h .p {width:34px}
-  .service-index .h .p::before,.service-index .h .p::after {height:1.5px}
-  .service-index .bi {grid-template-columns:minmax(0,1fr);gap:22px;padding:0 20px 24px}
-  .service-index .service-copy .cap {margin-top:16px;padding-top:14px}
-  .service-work {justify-self:start;grid-template-columns:30% 1fr;gap:2px 14px;align-items:end}
-  .service-work img {grid-row:1/3;align-self:center;margin:0}
-  .service-work .d {align-self:start;font-size:clamp(17px,4.6vw,22px)}
-  .service-work .cap {font-size:10px}
+  .service-window .h {gap:12px;min-height:78px}
+  .service-window .h .t {font-size:clamp(18px,5.3vw,23px)}
+  .service-window .h:hover .t {transform:none}
+  .service-window .bi {padding:0 0 26px;gap:16px}
+  .service-window .bi .cap {width:auto}
 }
 @media (prefers-reduced-motion:reduce) {
-  .service-index .it,.service-index .it * {transition:none!important}
+  .service-window .it * {transition:none!important}
+  .service-window .h:hover .t {transform:none}
 }
