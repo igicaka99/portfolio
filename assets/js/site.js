@@ -111,6 +111,39 @@
   phone.addEventListener('change', arrange);
 })();
 
+// Give each incoming image one small lift. Artwork is visible by default,
+// including on history restoration, rapid reverse scroll and reduced motion.
+(() => {
+  const page = document.querySelector('.project.case');
+  if (!page || !window.IntersectionObserver || !Element.prototype.animate) return;
+  const motion = matchMedia('(prefers-reduced-motion:no-preference)');
+  const active = new Set();
+  const observer = new IntersectionObserver(entries => {
+    for (const {target,isIntersecting,boundingClientRect:box} of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      if (!motion.matches || !target.closest('.gallery-first') ||
+          box.top < innerHeight * .67 || window.visualViewport?.scale > 1) continue;
+      const anim = target.animate([
+        {opacity:.52,translate:'0 12px'},
+        {opacity:1,translate:'0 0'}
+      ],{duration:420,easing:'cubic-bezier(.2,.72,.24,1)'});
+      active.add(anim);
+      anim.onfinish = anim.oncancel = () => active.delete(anim);
+    }
+  });
+  const watch = () => {
+    observer.disconnect();
+    for (const anim of active) anim.cancel();
+    if (!motion.matches || !page.querySelector('.gallery-first')) return;
+    for (const el of page.querySelectorAll('.fig:not(.va-print), .va-print>img, .invitation, .tile, .book'))
+      observer.observe(el);
+  };
+  watch();
+  motion.addEventListener('change',watch);
+  new MutationObserver(watch).observe(page.querySelector(':scope > .wrap'),{attributes:true,attributeFilter:['class']});
+})();
+
 // Set the archive layout before reading anchor positions or restoring scroll.
 (() => {
   const section = document.querySelector('.catalogue');
@@ -439,6 +472,14 @@ new MutationObserver(()=>{const on=H.classList.contains("lb-open");if(on&&!was){
   const phone = matchMedia('(max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px)');
   const apple = CSS.supports('-webkit-touch-callout','none');
   if (project && bar && footer) {
+    // Keep sticky surfaces out of the viewport while browsing the gallery.
+    // Switch before Contact arrives, where both positions are identical.
+    if (window.IntersectionObserver) {
+      const nearby = new IntersectionObserver(([entry]) => {
+        root.classList.toggle('near-contact',entry.isIntersecting);
+      },{rootMargin:'0px 0px 260px'});
+      nearby.observe(footer);
+    } else root.classList.add('near-contact');
     // Native sticky handles both directions. The inset depends only on
     // content size. Freeze the small viewport across toolbar resizes and
     // remeasure it on width changes such as rotation or split screen.
@@ -451,8 +492,8 @@ new MutationObserver(()=>{const on=H.classList.contains("lb-open");if(on&&!was){
         document.body.style.setProperty('--hold-height',(probe?.offsetHeight || innerHeight)+'px');
       }
       const block = project.offsetHeight + bar.offsetHeight + 'px';
-      if (project.style.getPropertyValue('--project-block') !== block)
-        project.style.setProperty('--project-block',block);
+      if (document.body.style.getPropertyValue('--project-block') !== block)
+        document.body.style.setProperty('--project-block',block);
     };
     const mode = () => {
       root.classList.toggle('phone-hold',phone.matches);

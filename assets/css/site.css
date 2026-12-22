@@ -3,7 +3,7 @@
 body>:is(main,footer){transition:none}body>.nav{transition:color .5s var(--ease)}
 @media (max-width:809px){.js .rv:not(.in),.js .rv.lg:not(.in){transform:translateY(22px)}.js .rv{transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.16,1,.3,1)}}
 @media (max-width:809px){.item .media .z{animation:none!important;transform:none!important}}
-:root{--rad:4px}@media (max-width:809px){:root{--rad:4px}}.item .media,main .tile{border-radius:var(--rad)}.item .media,main .tile{overflow:hidden}
+:root{--stone:#bcbab4;--rad:4px}@media (max-width:809px){:root{--rad:4px}}.item .media,main .tile{border-radius:var(--rad)}.item .media,main .tile{overflow:hidden}
 .panel,.fig:not(.free),.m-row>.fig.free,.item .media,main .tile,.book,.ab-photo,.track a,.p-visual{border-radius:var(--rad);overflow:hidden;isolation:isolate}.edge{display:none!important}.nav:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent);opacity:0;transition:opacity .45s var(--ease),background-color .5s var(--ease),border-color .5s var(--ease),transform .45s var(--ease-out)}.nav.bar:before{opacity:1}.nav.inv:before{background:color-mix(in srgb,#0c0c0c 78%,transparent);border-color:#ffffff14}.nav.hid:before{transform:translateY(-100%);opacity:0}.nav .home{font-size:14px}@media (max-width:809px){.nav .home{font-size:13px}}
 html.fb-open{overflow:hidden}
 
@@ -758,11 +758,32 @@ html.phone-hold .cvr-dim {display:none}
 html.contact-edge,html.contact-edge body {background-color:#0c0c0c;transition:none}
 @media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
   body:has(>footer.contact)>main {background-color:var(--bg);transition:background-color .9s var(--ease)}
-  /* Paint the paper in normal flow. Only the content sticks, so the browser
-     has no light sticky background to extend under the bottom toolbar. */
-  html.phone-hold body:has(>.case-nav) {background-color:var(--bg);transition:none}
-  html.phone-hold body:has(>.case-nav)>main {background:transparent;transition:none}
+  /* Safari extends viewport-sized sticky surfaces under its controls.
+     Keep the canvas black, paint paper in document coordinates and pin
+     only the inset column when the footer approaches. */
+  html:has(body>.case-nav),html body:has(>.case-nav) {
+    background-color:#0c0c0c;transition:none
+  }
+  html.phone-hold body:has(>.case-nav) {
+    background-image:linear-gradient(var(--bg),var(--bg));
+    background-size:100% var(--project-block,100%);background-repeat:no-repeat
+  }
+  html.phone-hold body:has(>.case-nav)>main {
+    background:transparent;transition:none;margin-inline:var(--pad)
+  }
+  html.phone-hold main>.project.case {padding-inline:0}
+  html.phone-hold:not(.near-contact) body>main {position:relative;top:auto}
+  html.phone-hold body>main>.grn,html.phone-hold main>.project>.grn {display:none}
+  html.phone-hold body::before {
+    content:"";position:absolute;inset:0 0 auto;height:var(--project-block,0px);
+    background:url(../img/grain.png) 0 0/128px 128px;opacity:.045;pointer-events:none
+  }
+  html.phone-hold body>main::after {inset-inline:calc(-1 * var(--pad))}
   footer.contact {box-shadow:none;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .case-nav+footer.contact {
+    padding-bottom:max(16px,env(safe-area-inset-bottom,0px));
+    box-shadow:0 40lvh 0 #0c0c0c
+  }
   footer.contact>.grn>i>b,.case-nav>.grn>i>b {animation:none!important;will-change:auto}
   html:has(.case-nav) main .grn>i>b {animation:none!important;will-change:auto}
 }
@@ -1321,13 +1342,13 @@ body > nav.nav .prog b {background:currentColor}
   .case[data-case="short-stories"] .posters,.case[data-case="short-stories"] .cols.g-s {gap:6px}
 }
 
-/* Keep project navigation on the paper, outside the receding artwork.
-   Contact starts on its own solid surface. */
+/* A consistent transition between either project theme and Contact. */
 .case-nav {
+  --bg:var(--stone);--ink:#101010;--line:rgb(16 16 16 / .32);color-scheme:light;
   position:relative;z-index:2;padding-inline:var(--pad);background:var(--bg);color:var(--ink)
 }
-.case-bar {max-width:1600px;border-top:1px solid var(--line);padding-block:clamp(18px,1.7vw,28px);gap:12px}
-.case-bar .cap {color:inherit;line-height:1.55;opacity:.8}
+.case-bar {max-width:1600px;border-top:1px solid transparent;padding-block:clamp(18px,1.7vw,28px);gap:12px}
+.case-bar .cap {color:inherit;line-height:1.55;opacity:.92}
 .case-bar .back {position:relative;white-space:nowrap}
 .case-bar .back:hover {opacity:1}
 .case-turn {flex:none;white-space:nowrap}
@@ -1354,7 +1375,6 @@ body > nav.nav .prog b {background:currentColor}
   .case .cols,.case .col,.case .split .imgs,.case .logos {gap:var(--frame-gap)}
   .case[data-case="short-stories"] .row.posters {gap:var(--caption-gap) var(--frame-gap)}
   .case:is([data-case="marks-logotypes"],[data-case="short-stories"]) .p-intro {gap:clamp(36px,3vw,48px)}
-  .case[data-case="bloocare"] .swatches {margin-top:calc(clamp(36px,3.6vw,58px) - var(--section-gap))}
   /* The single image spans two stacked images plus their vertical gap.
      Convert that gap to width using the single image's aspect ratio. */
   .case[data-case="leader-consulting"] .has-stack>.col:first-child {flex-basis:calc(1.292 * var(--frame-gap))!important}
@@ -1578,19 +1598,19 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
   .ft-nav a[href^="tel:"] {display:flex;align-items:center;min-height:44px;width:fit-content;margin-block:-9px}
 }
 
-/* Services: the paper opens with scroll, independently of the accordion height. */
+/* Services and project navigation share a warm grey surface. */
 #services {padding-top:clamp(94px,8.5vw,150px)}
 .service-window {
   --frame:clamp(32px,3.4vw,56px);
-  --bg:#efebe4;--ink:#101010;--muted:#625e57;--line:#c8c3b9;
+  --bg:var(--stone);--ink:#101010;--muted:#403f3c;--line:rgb(16 16 16 / .23);
   color:var(--ink);color-scheme:light;
   display:grid;gap:clamp(50px,5vw,80px);
-  padding:clamp(56px,5vw,88px) var(--frame) var(--frame);
+  padding:clamp(56px,5vw,88px) var(--frame) clamp(58px,5.5vw,92px);
   position:relative;isolation:isolate
 }
 .service-window::before {
   content:"";position:absolute;inset:0;z-index:-1;
-  --paper:rgb(239 235 228 / .96);
+  --paper:color-mix(in srgb,var(--stone) 96%,transparent);
   background:linear-gradient(var(--paper),var(--paper)),url(../img/grain.png) 0 0/144px 144px var(--bg);
   border-radius:var(--rad);pointer-events:none
 }
@@ -1622,7 +1642,7 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
 .service-window .bi .cap {width:clamp(230px,26vw,360px)}
 @media (max-width:809px) {
   .service-window {
-    margin-inline:-10px;--frame:16px;padding-block:38px 26px;gap:38px
+    margin-inline:-10px;--frame:16px;padding-block:38px clamp(44px,11vw,62px);gap:38px
   }
   .service-window .h {gap:12px;min-height:78px}
   .service-window .h .t {font-size:clamp(18px,5.3vw,23px)}
@@ -1647,6 +1667,22 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
     display:block;position:static;width:100%;height:auto;object-fit:contain
   }
   .project.case .gallery-first .book {padding:0;background:none}
+  /* The left side of the book photo is reserved for desktop copy. */
+  .project.case[data-case="leader-consulting"] .gallery-first .book>img {
+    aspect-ratio:1.32;object-fit:cover;object-position:right center
+  }
+  /* Group each deliverable with its short description. */
+  .case .gallery-first .case-info>.capt:has(.cap+.cap) {
+    padding:16px 17px;border:0;border-radius:var(--rad);
+    background:color-mix(in srgb,var(--stone) 58%,transparent)
+  }
+  .case .gallery-first .case-info>.capt+.capt {margin-top:10px}
+  .case .gallery-first .case-info>.capt:has(.cap+.cap) .cap:last-child {opacity:.88}
+  .case[data-case="butcher-shop-pleven"] .facade-note details {
+    border:0;border-radius:var(--rad);background:color-mix(in srgb,var(--stone) 58%,transparent)
+  }
+  .case .facade-note details summary {padding:13px 15px}
+  .case .facade-note details .intro {margin:0;padding:0 15px 16px}
   .project.case .gallery-first .book .shade {display:none}
   /* Keep the two wine labels paired within the larger print collection. */
   .project.case[data-case="short-stories"] .gallery-first :is(.p-visual,.posters,.prints .cols,.posters>.cols:first-child) {
@@ -1655,6 +1691,8 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
   .project.case[data-case="marks-logotypes"] .gallery-first .logos {gap:clamp(18px,5vw,28px)}
   .project.case .gallery-first>.row:has(.flip-open) {gap:clamp(20px,5.8vw,30px)}
   .project.case .gallery-first .row .panel {padding:0}
+  .project.case[data-case="bloocare"] .gallery-first .swatches {margin:4px 0 0}
+  .project.case .gallery-first .swatches i {height:clamp(34px,10vw,62px)}
   .case[data-case="azzaro"] .gallery-first .narrow+.case-info {margin-top:4px}
   .project.case .gallery-first .social>.fig {box-shadow:none;filter:none;border-radius:var(--rad)}
   .project.case .gallery-first [data-lb] {cursor:default;touch-action:auto}
@@ -1681,6 +1719,51 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
 
 .facade-note,.va-print .invitation {display:none}
 
+/* A folded paper corner echoes the pages inside the reader. */
+.project.case .flip-open {
+  --fold:12px;display:inline-flex;position:relative;justify-self:center;align-self:center;
+  width:fit-content;max-width:100%;margin:0;padding:14px 24px 14px 18px;
+  gap:11px;min-height:50px;border:0;border-radius:3px;
+  background:var(--ink);color:var(--bg);font:400 13px/1.35 var(--mono);
+  clip-path:polygon(0 0,calc(100% - var(--fold)) 0,100% var(--fold),100% 100%,0 100%);
+  transition:transform .16s ease,background-color .2s ease
+}
+.project.case .flip-open:before {
+  inset:0 0 auto auto;width:var(--fold);height:var(--fold);opacity:1;
+  border-radius:0 0 0 2px;background:color-mix(in srgb,var(--ink) 35%,var(--bg))
+}
+.project.case .flip-open svg {width:20px;height:20px}
+.project.case .flip-open:focus-visible {outline:2px solid var(--bg);outline-offset:-5px}
+.project.case .flip-open:active {transform:scale(.976)}
+
+/* Pair the four shades with their product names in the same order as the tins. */
+.project.case .swatches {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:4px 0 0
+}
+.project.case .swatches .sw {display:grid;min-width:0;gap:8px;align-content:start}
+.project.case .swatches i {width:100%;height:clamp(34px,10vw,62px);border-radius:0;transform:none}
+.project.case .sw:first-child i {border-radius:var(--rad) 0 0 var(--rad)}
+.project.case .sw:last-child i {border-radius:0 var(--rad) var(--rad) 0}
+.project.case .sw .cap {font:400 clamp(10px,2.95vw,13px)/1.3 var(--mono);letter-spacing:0;text-transform:none;text-align:center;text-wrap:balance;color:var(--ink)}
+.project.case .sw .hex {display:none}
+@media (min-width:810px) {
+  .project.case .case-info .flip-open {
+    margin-top:8px;align-self:start;justify-self:start;--fold:14px;
+    padding:15px 26px 15px 20px;font-size:clamp(13px,1vw,15px)
+  }
+  .project.case[data-case="bloocare"] .swatches {
+    margin:calc(clamp(36px,3.6vw,58px) - var(--section-gap)) 0 0
+  }
+  .project.case .swatches .sw {gap:14px}
+  .project.case .swatches i {height:clamp(70px,7vw,114px)}
+  .project.case .sw .cap {font-size:clamp(13px,1vw,15px)}
+}
+@media (hover:hover) and (pointer:fine) {
+  .project.case .flip-open:hover {background:#32312f}
+  .project.case .flip-open:hover:before {background:var(--stone)}
+  .project.case .flip-open:before {transition:background .2s ease}
+}
+
 /* The unfolded carton needs space around its flaps, including on short laptops. */
 .project.case[data-case="azzaro"] .row.narrow>.cols {
   width:min(73%,104svh,1040px);margin-inline:auto
@@ -1700,35 +1783,8 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
   }
   .project.case .gallery-first .social>.fig:first-child {width:min(100%,560px)}
 
-  /* A folded paper corner echoes the pages inside the reader. */
-  .project.case .gallery-first .flip-open {
-    --fold:12px;display:inline-flex;position:relative;justify-self:center;align-self:center;
-    width:auto;max-width:100%;margin:0;padding:14px 24px 14px 18px;
-    gap:11px;min-height:50px;border:0;border-radius:3px;
-    background:var(--ink);color:var(--bg);font:400 13px/1.35 var(--mono);
-    clip-path:polygon(0 0,calc(100% - var(--fold)) 0,100% var(--fold),100% 100%,0 100%);
-    transition:transform .16s ease
-  }
-  .project.case .gallery-first .flip-open:before {
-    inset:0 0 auto auto;width:var(--fold);height:var(--fold);opacity:1;
-    border-radius:0 0 0 2px;background:color-mix(in srgb,var(--ink) 35%,var(--bg))
-  }
-  .project.case .gallery-first .flip-open svg {width:20px;height:20px}
-  .project.case .gallery-first .flip-open:focus-visible {outline:2px solid var(--bg);outline-offset:-5px}
-  .project.case .gallery-first .flip-open:active {transform:scale(.976)}
-
-  /* Pair the four shades with their product names in the same order as the tins. */
-  .project.case .gallery-first .swatches {
-    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:4px 0 0
-  }
-  .gallery-first .swatches .sw {display:grid;min-width:0;gap:8px;align-content:start}
-  .gallery-first .swatches i {width:100%;height:clamp(34px,10vw,62px);border-radius:0;transform:none}
-  .gallery-first .sw:first-child i {border-radius:var(--rad) 0 0 var(--rad)}
-  .gallery-first .sw:last-child i {border-radius:0 var(--rad) var(--rad) 0}
-  .gallery-first .sw .cap {font:400 clamp(10px,2.95vw,13px)/1.3 var(--mono);letter-spacing:0;text-transform:none;text-align:center;text-wrap:balance;color:var(--ink)}
-  .gallery-first .sw .hex {display:none}
   @media (max-width:440px) {
-    .gallery-first .sw .cap {max-width:7ch;justify-self:center}
+    .project.case .sw .cap {max-width:7ch;justify-self:center}
   }
 
   /* Both views use the original menu photograph, with no background cutout. */
