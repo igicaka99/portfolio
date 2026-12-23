@@ -78,7 +78,12 @@
   const action = notes.querySelector('.flip-open');
   const spreads = page.querySelector(':scope > .row');
   const invitation = page.querySelector('.va-print .invitation');
-  const details = [...page.querySelectorAll('.capt, .split > .copy, .book > .txt')];
+  const details = [...page.querySelectorAll('.capt, .split > .copy, .book > .txt, .panel-note')];
+  // Two deliverables in one case: each text sits under its own artwork.
+  const pair = page.parentNode.matches('[data-case="leader-consulting"],[data-case="dp-dreams"]');
+  const below = pair || page.parentNode.matches('[data-case="april-uprising-1876"]');
+  const second = document.createElement('div');
+  second.className = 'case-info unit';
   const slots = [notes, action, ...details].filter(Boolean).map(node => {
     const marker = document.createComment('desktop');
     node.before(marker);
@@ -89,22 +94,33 @@
       document.querySelector('.lb.on .x')?.click();
       for (const {node,controls} of art)
         for (const [name] of controls) node.removeAttribute(name);
-      if (action) (spreads || page.querySelector('.p-intro')).append(action);
+      if (action && !below) (spreads || page.querySelector('.p-intro')).append(action);
       // A second view of the same original, only on the single-column layout.
       if (invitation && !invitation.firstChild) {
         const image = invitation.previousElementSibling.cloneNode(false);
         image.alt = invitation.dataset.alt;
         invitation.append(image);
       }
-      notes.append(...details);
-      credit.before(notes);
-      page.classList.add('gallery-first');
+      if (pair) {
+        notes.classList.add('unit');
+        notes.querySelector('.intro').before(details[0]);
+        spreads.after(notes);
+        second.append(...details.slice(1));
+        credit.before(second);
+      } else {
+        notes.append(...details);
+        credit.before(notes);
+      }
+      if (action && below) notes.after(action);
+      page.classList.add('gallery-first','arranged');
     } else if (page.classList.contains('gallery-first')) {
       for (const {node,controls} of art)
         for (const [name,value] of controls) node.setAttribute(name,value);
       for (const {marker, node} of slots) marker.after(node);
       invitation?.replaceChildren();
-      page.classList.remove('gallery-first');
+      second.remove();
+      notes.classList.remove('unit');
+      page.classList.remove('gallery-first','arranged');
     }
   };
   arrange();
@@ -236,39 +252,6 @@
       try { sessionStorage.setItem('ip-layout', mode); } catch {}
     });
   }
-
-  const nav = document.querySelector('.nav');
-  if (!nav || !window.HTMLDialogElement || !nav.querySelector('.links > a')) return;
-  const bg = document.documentElement.lang === 'bg';
-  const trigger = document.createElement('button');
-  trigger.className = 'nav-toggle';
-  trigger.setAttribute('aria-label', bg ? 'Меню' : 'Menu');
-  trigger.setAttribute('aria-haspopup','dialog');
-  trigger.innerHTML = '<svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M0 3h22M0 11h22" stroke="currentColor" stroke-width="1.5"/></svg>';
-  nav.append(trigger);
-  const dialog = document.createElement('dialog');
-  dialog.className = 'site-menu';
-  dialog.setAttribute('aria-label', trigger.getAttribute('aria-label'));
-  const close = document.createElement('button');
-  close.setAttribute('aria-label', bg ? 'Затвори' : 'Close');
-  close.textContent = '×';
-  const heading = document.createElement('div');
-  heading.className = 'cap';
-  heading.append(nav.querySelector('.home').getAttribute('aria-label') || 'Igor Petkov',close);
-  dialog.append(heading);
-  for (const source of nav.querySelectorAll('.links > a:not(.cta)')) {
-    const link = source.cloneNode(true);
-    link.className = 'd';
-    link.addEventListener('click', () => dialog.close());
-    dialog.append(link);
-  }
-  document.body.append(dialog);
-  trigger.onclick = () => dialog.showModal();
-  close.onclick = () => dialog.close();
-  dialog.addEventListener('click', e => {
-    if (e.target === dialog && e.clientY > dialog.getBoundingClientRect().bottom) dialog.close();
-  });
-  matchMedia('(min-width:810px)').addEventListener('change', e => { if (e.matches) dialog.close(); });
 })();
 
 // Keyboard navigation stays inside the contact panel while it is open.

@@ -926,23 +926,12 @@ body>.nav.np1.snap:has(.home.hm) .links>a.cta{transition:opacity 1s var(--ease) 
   .catalogue .views [role=group] {gap:10px}
 }
 /* Compact navigation */
-.nav-toggle {display:none}
-.nav-toggle,.site-menu button {border:0;background:none;color:inherit;cursor:pointer;pointer-events:auto}
 .nav .lang a {display:grid;place-items:center;min-height:44px;min-width:36px;margin:-16px -10px;opacity:.75}
 .nav .lang {align-items:center}
 .nav.proj .links {opacity:1}
-.nav :focus-visible,.catalogue :focus-visible,.site-menu :focus-visible {outline:2px solid currentColor;outline-offset:4px}
-.site-menu {position:fixed;inset:0 0 auto;margin:0;width:100%;max-width:none;background:var(--bg);color:var(--ink);border:0;padding:8px 20px 24px}
-.site-menu::backdrop {background:rgb(0 0 0/.45)}
-.site-menu .cap,.site-menu a {display:flex;justify-content:space-between;align-items:center}
-.site-menu button {font:30px/1 var(--display);width:44px;height:44px;margin-right:-10px}
-.site-menu a {padding:16px 0;border-top:1px solid var(--line);font-size:32px;letter-spacing:-.04em}
-.site-menu a:after {content:'↘';font:22px var(--mono)}
-html:has(.site-menu[open]) {overflow:hidden}
+.nav :focus-visible,.catalogue :focus-visible {outline:2px solid currentColor;outline-offset:4px}
 @media (max-width:809px) {
   .nav .links {gap:18px}
-  .nav-toggle {display:grid;place-items:center;flex:none;width:44px;height:44px;margin:-10px -11px -10px 10px}
-  .nav.hid .nav-toggle {visibility:hidden}
   .nav .links>a.cta {min-height:34px;margin:-5px 0}
   .nav:has(.home.hm):not(.np1) .links>a.cta {visibility:hidden}
   .nav:not(.np1) .home.hm {visibility:hidden}
@@ -954,7 +943,6 @@ html:has(.site-menu[open]) {overflow:hidden}
   .nav .links {gap:13px}
   .nav .links>a.cta {font-size:10px;padding:7px 8px;letter-spacing:.03em}
   .nav .home .rl {font-size:12px}
-  .nav-toggle {margin-left:4px}
 }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after {scroll-behavior:auto!important;transition-duration:.01ms!important;transition-delay:0s!important;animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important}
@@ -1103,12 +1091,12 @@ html:has(.site-menu[open]) {overflow:hidden}
 .lb.case-view.on {transition:opacity .2s ease}
 .lb.case-view button:focus-visible {outline:2px solid white;outline-offset:3px}
 
-/* Use the site's paper and ink tones on both the bar and its mobile menu. */
-body > nav.nav, body > .site-menu {
+/* Use the site's paper and ink tones on the bar. */
+body > nav.nav {
   --glass:rgb(239 235 228 / 92%); --bg:#efebe4; --ink:#101010; --muted:#625e57; --line:#d9d3c8;
   color-scheme:light;
 }
-body.nav-dark > nav.nav, body.nav-dark > .site-menu {
+body.nav-dark > nav.nav {
   --glass:rgb(12 12 12 / 92%); --bg:#0c0c0c; --ink:#f0ece4; --muted:#bbb8b1; --line:#393939;
   color-scheme:dark;
 }
@@ -1253,7 +1241,6 @@ body > nav.nav .prog b {background:currentColor}
 }
 @media print {.ip-pointer {display:none}}
 
-.site-menu a.d {font:400 clamp(22px,6.6vw,30px)/1.2 var(--mono);letter-spacing:-.02em}
 .ft-nav a {font:700 clamp(20px,1.65vw,28px)/1.2 var(--display);letter-spacing:-.035em}
 @media (min-width:810px) {
   /* Reserve the fixed navigation height when the page reaches its end. */
@@ -1823,40 +1810,66 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
   .facade-note details .intro {margin-top:12px}
 }
 
-/* Va Bene — preserve the entire folded corner and the second print.
-   The original photograph stays intact at every srcset resolution. */
+/* Va Bene — the print is a transparent cut-out with its shadows in the file. */
 .case .fig.va-print {background:none;overflow:visible}
-.case .va-print>img,.lb.case-view img[src*="/vabene-menu"] {
-  --prints:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2400 1338' preserveAspectRatio='none'%3E%3Cpath d='M196 236L807 65 846 183 993 174 1090 833 1062 837 1099 960 472 1151 442 1055 366 1079 183 491 264 465Z'/%3E%3Crect x='1328' y='66' width='888' height='1102' rx='8'/%3E%3C/svg%3E");
-  -webkit-mask:var(--prints) center/100% 100% no-repeat;
-  mask:var(--prints) center/100% 100% no-repeat
-}
+
+/* DP Dreams — the panels have their own text, below their own picture. */
 @media (min-width:810px) {
-  .case .fig.va-print {filter:drop-shadow(0 5px 8px #22190d25)}
+  .case .panel-note {margin-top:clamp(10px,1vw,18px)}
 }
 @media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
-  .project.case .gallery-first .va-print>img {
-    -webkit-mask-size:191.44% 100%;mask-size:191.44% 100%;
-    -webkit-mask-position:1.6% 50%;mask-position:1.6% 50%
+  /* Text block: label, title, format, then the story. */
+  .case .gallery-first .case-info.unit>.capt:has(.cap+.cap) {
+    margin:0 0 14px;padding:0;background:none;border:0;border-radius:0;gap:9px
+  }
+  .case .gallery-first .case-info.unit>.capt .cap:first-child:not(:only-child) {
+    font-size:clamp(25px,7vw,34px);line-height:1.06;letter-spacing:-.04em;text-wrap:balance
+  }
+  .case .gallery-first .case-info.unit>:is(.txt,.copy):first-child,
+  .case .gallery-first .case-info.unit>.capt+.copy {margin-top:0;padding-top:0;border-top:0}
+  .case .gallery-first .case-info.unit>.txt+.capt:has(.cap+.cap) {
+    margin:24px 0 0;padding-top:20px;border-top:1px solid var(--line)
+  }
+  .case .gallery-first .case-info.unit>.txt+.capt .cap:first-child:not(:only-child) {
+    font:400 11px/1.6 var(--mono);letter-spacing:.02em;opacity:.88;text-transform:uppercase
+  }
+  .case .gallery-first>.flip-open {justify-self:center;align-self:center;margin:0}
+  .case .gallery-first>.flip-open+:is(.row,.book) {
+    margin-top:calc(var(--notes-gap) - var(--frame-gap))
   }
   .project.case .gallery-first .row .panel.social:has(.kaylaka-strip) {
-    display:block;padding:clamp(20px,5vw,36px) 0 4px
+    display:block;padding:clamp(40px,11.5vw,72px) 0 clamp(16px,4.5vw,30px)
   }
   .project.case .gallery-first .social:has(.kaylaka-strip)>.fig:first-child {
-    width:90%;margin:0 auto clamp(18px,5vw,32px)
+    width:76%;margin:0 auto clamp(34px,9.5vw,60px)
   }
   .kaylaka-strip {
-    position:relative;display:flex;gap:4%;padding:0 5%;
+    position:relative;display:flex;gap:8%;padding:0 22%;
     overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
     scrollbar-width:none
   }
   .kaylaka-strip::-webkit-scrollbar {display:none}
   .project.case .gallery-first .kaylaka-strip>.fig {
-    flex:0 0 68%;scroll-snap-align:center;filter:none;box-shadow:none;border-radius:0
+    flex:0 0 100%;scroll-snap-align:center;filter:none;box-shadow:none;border-radius:0
   }
-  .kaylaka-controls {display:flex;justify-content:center}
+  .kaylaka-controls {display:flex;justify-content:center;margin-top:clamp(10px,3vw,20px)}
   .kaylaka-controls button {width:44px;height:44px;display:grid;place-items:center;padding:0}
   .kaylaka-controls button::before {content:"";width:32px;height:2px;background:#153b3160}
   .kaylaka-controls button[aria-current]::before {background:#0b3027}
   .kaylaka-controls button:focus-visible {outline:2px solid #0b3027;outline-offset:-3px}
 }
+
+/* Phones: comfortable tap areas and no label under 11px. Looks stay the same. */
+@media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
+  .nav .home,.ft-nav a,.ft-mail,.legal-lnk {position:relative}
+  .nav .home::after,.ft-nav a::after,.ft-mail::after,.legal-lnk::after {
+    content:"";position:absolute;inset:-14px -8px
+  }
+  .ft-nav a::after {inset:-5px -8px}
+  body.home-page .cover .wordmark .cap.ink,body.home-page .statement.v2 .stat .cap {font-size:11px}
+}
+
+/* First paint on a slow phone: the page is already in its phone layout; the
+   texts join once the script has put them below the artwork. Nothing jumps. */
+.case>.gallery-first:not(.arranged) :is(.case-info,.capt,.book>.txt,.split>.copy,.panel-note) {display:none}
+.case[data-case="kaylaka-gardens"]>.gallery-first:not(.arranged) .row:has(.social) {visibility:hidden}
