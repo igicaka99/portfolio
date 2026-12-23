@@ -54,9 +54,59 @@
     for (const image of panel.querySelectorAll('img')) image.loading = 'eager';
   }, {rootMargin:'100% 0px'});
   const sizes = new ResizeObserver(measure);
+  // On touch screens the cover stays in the vertical reading flow.
+  // Native sideways scrolling keeps page scrolling and pinch zoom intact.
+  const phone = matchMedia('(max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px)');
+  const strip = document.createElement('div');
+  strip.className = 'kaylaka-strip';
+  const controls = document.createElement('div');
+  controls.className = 'kaylaka-controls';
+  const buttons = posts.map((post,i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-label',post.dataset.alt || post.querySelector('img').alt);
+    button.addEventListener('click',() => {
+      const left = post.offsetLeft - (strip.clientWidth - post.offsetWidth) / 2;
+      strip.scrollTo({left,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth'});
+    });
+    controls.append(button);
+    return button;
+  });
+  let current = -1;
+  function mark(index) {
+    if (current === index) return;
+    buttons[current]?.removeAttribute('aria-current');
+    buttons[index].setAttribute('aria-current','true');
+    current = index;
+  }
+  strip.addEventListener('scroll',() => {
+    const center = strip.scrollLeft + strip.clientWidth/2;
+    const index = posts.findIndex(post => center < post.offsetLeft + post.offsetWidth);
+    mark(index < 0 ? posts.length - 1 : index);
+  },{passive:true});
+
   function arrange() {
-    if (desktop.matches === track.isConnected) return;
-    if (desktop.matches) {
+    if (strip.isConnected && !phone.matches) {
+      nearby.disconnect();
+      strip.replaceWith(...posts);
+      controls.remove();
+    }
+    if (track.isConnected && !desktop.matches) {
+      nearby.disconnect();
+      sizes.disconnect();
+      window.removeEventListener('scroll',render);
+      window.removeEventListener('resize',measure);
+      window.removeEventListener('pageshow',measure);
+      panel.removeEventListener('focusin',reveal);
+      feed.replaceWith(...posts);
+      track.replaceWith(panel);
+    }
+    if (phone.matches && !strip.isConnected) {
+      panel.append(strip,controls);
+      strip.append(...posts);
+      nearby.observe(panel);
+      mark(0);
+    } else if (desktop.matches && !track.isConnected) {
       panel.before(track);
       track.append(panel);
       panel.append(feed);
@@ -70,17 +120,9 @@
       window.addEventListener('resize',measure);
       window.addEventListener('pageshow',measure);
       panel.addEventListener('focusin',reveal);
-    } else {
-      nearby.disconnect();
-      sizes.disconnect();
-      window.removeEventListener('scroll',render);
-      window.removeEventListener('resize',measure);
-      window.removeEventListener('pageshow',measure);
-      panel.removeEventListener('focusin',reveal);
-      feed.replaceWith(...posts);
-      track.replaceWith(panel);
     }
   }
+  phone.addEventListener('change',arrange);
   desktop.addEventListener('change',arrange);
   arrange();
 })();

@@ -759,15 +759,13 @@ html.contact-edge,html.contact-edge body {background-color:#0c0c0c;transition:no
 html.contact-floor {background-color:#0c0c0c;transition:none}
 @media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
   body:has(>footer.contact)>main {background-color:var(--bg);transition:background-color .9s var(--ease)}
-  /* Safari extends viewport-sized sticky surfaces under its controls.
-     Keep the canvas black, paint paper in document coordinates and pin
-     only the inset column when the footer approaches. */
-  html:has(body>.case-nav),html body:has(>.case-nav) {
-    background-color:#0c0c0c;transition:none
-  }
-  html.phone-hold body:has(>.case-nav) {
-    background-image:linear-gradient(var(--bg),var(--bg));
-    background-size:100% var(--project-block,100%);background-repeat:no-repeat
+  /* Match the browser canvas to the visible sheet, including while
+     the compositor is catching up with a fling. Keep the end black. */
+  html:not(.contact-edge):has(body>.case-nav),
+  html:not(.contact-edge) body:has(>.case-nav),
+  html:not(.contact-edge):has(body.home-page:not(.nav-dark)),
+  html:not(.contact-edge) body.home-page:not(.nav-dark) {
+    background-color:var(--bg);transition:none
   }
   html.phone-hold body:has(>.case-nav)>main {
     background:transparent;transition:none;margin-inline:var(--pad)
@@ -777,7 +775,11 @@ html.contact-floor {background-color:#0c0c0c;transition:none}
   html.phone-hold body>main>.grn,html.phone-hold main>.project>.grn {display:none}
   html.phone-hold body::before {
     content:"";position:absolute;inset:0 0 auto;height:var(--project-block,0px);
-    background:url(../img/grain.png) 0 0/128px 128px;opacity:.045;pointer-events:none
+    /* Opaque repeating paper tiles instead of a page-height gradient. */
+    --paper:color-mix(in srgb,var(--bg) 95.5%,transparent);
+    background-color:var(--bg);
+    background-image:linear-gradient(var(--paper),var(--paper)),url(../img/grain.png);
+    background-size:128px 128px;pointer-events:none
   }
   html.phone-hold body>main::after {inset-inline:calc(-1 * var(--pad))}
   footer.contact {box-shadow:none;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -785,7 +787,8 @@ html.contact-floor {background-color:#0c0c0c;transition:none}
     padding-bottom:max(16px,env(safe-area-inset-bottom,0px));
     box-shadow:0 40lvh 0 #0c0c0c
   }
-  footer.contact>.grn>i>b,.case-nav>.grn>i>b {animation:none!important;will-change:auto}
+  footer.contact>.grn,.case-nav>.grn {background:url(../img/grain.png) 0 0/128px 128px;opacity:.045}
+  footer.contact>.grn>i,.case-nav>.grn>i {display:none}
   html:has(.case-nav) main .grn>i>b {animation:none!important;will-change:auto}
 }
 /* iPhone project pages: the footer slides over the end of the project like on desktop; the project is held in place by a scroll-driven move tied to the footer coming in */
@@ -1348,6 +1351,10 @@ body > nav.nav .prog b {background:currentColor}
   --bg:var(--stone);--ink:#101010;--line:rgb(16 16 16 / .32);color-scheme:light;
   position:relative;z-index:2;padding-inline:var(--pad);background:var(--bg);color:var(--ink)
 }
+.is-dark .case-nav {
+  --bg:#181818;--ink:var(--dk-ink);--line:rgb(240 236 228 / .29);color-scheme:dark
+}
+.is-dark .case-bar {border-top-color:rgb(240 236 228 / .1)}
 .case-bar {max-width:1600px;border-top:1px solid transparent;padding-block:clamp(18px,1.7vw,28px);gap:12px}
 .case-bar .cap {color:inherit;line-height:1.55;opacity:.92}
 .case-bar .back {position:relative;white-space:nowrap}
@@ -1420,7 +1427,7 @@ html:has(.project.case) .lb-floor {background:rgb(10 10 10/.96)}
   .lb.case-view .view-zoom {top:20px;right:76px}
 }
 
-/* Kaylaka: let the row of posts extend past the centered cover on desktop. */
+/* Kaylaka: cover above three posts when the scrolling track is off. */
 .case .row .social {
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
@@ -1437,7 +1444,7 @@ html:has(.project.case) .lb-floor {background:rgb(10 10 10/.96)}
     column-gap:clamp(22px,2.4vw,40px);
     row-gap:clamp(32px,3.4vw,56px)
   }
-  .case .social>.fig:first-child {justify-self:center;width:clamp(min(480px,95%),78%,940px)}
+  .case .social>.fig:first-child {justify-self:center;width:min(100%,1080px)}
   .case .social .fig {
     box-shadow:none;
     filter:drop-shadow(0 10px 12px rgb(22 51 41/.18)) drop-shadow(0 2px 3px rgb(22 51 41/.10))
@@ -1463,10 +1470,10 @@ html:has(.project.case) .lb-floor {background:rgb(10 10 10/.96)}
   top:calc(50svh + 37px - 22 * var(--unit));
   height:calc(44 * var(--unit));
   display:grid;
-  grid-template-columns:calc(55 * var(--unit)) calc(26 * var(--unit));
+  grid-template-columns:calc(61 * var(--unit)) calc(24 * var(--unit));
   grid-template-rows:minmax(0,1fr);
   justify-content:center;
-  gap:calc(6 * var(--unit));
+  gap:calc(5 * var(--unit));
   padding:0;
   overflow:clip
 }
@@ -1701,6 +1708,7 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
   /* Keep the browser's lower edge clear of painted sticky surfaces.
      Travel one pixel per pixel of scroll, only during the overlap. */
   .glassfix {display:none}
+  .home-page .home-pin>.wrap,.home-page .home-pin::after {animation-fill-mode:none}
   .home-page main>.grs>.grn, body:has(.case-nav) .grs>.grn {
     background:url(../img/grain.png) 0 0/128px 128px;opacity:.045
   }
@@ -1755,8 +1763,8 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
   .project.case[data-case="bloocare"] .swatches {
     margin:calc(clamp(36px,3.6vw,58px) - var(--section-gap)) 0 0
   }
-  .project.case .swatches .sw {gap:14px}
-  .project.case .swatches i {height:clamp(70px,7vw,114px)}
+  .project.case .swatches .sw {gap:10px}
+  .project.case .swatches i {height:clamp(30px,3vw,48px)}
   .project.case .sw .cap {font-size:clamp(13px,1vw,15px)}
 }
 @media (hover:hover) and (pointer:fine) {
@@ -1780,7 +1788,7 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
     padding:clamp(34px,9.5vw,56px) 7%;overflow:hidden
   }
   .project.case .gallery-first .social>.fig {
-    width:min(87%,410px);border-radius:0;filter:drop-shadow(0 5px 8px #18352b24)
+    width:min(87%,410px);border-radius:0;filter:none
   }
   .project.case .gallery-first .social>.fig:first-child {width:min(100%,560px)}
 
@@ -1788,7 +1796,7 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
     .project.case .sw .cap {max-width:7ch;justify-self:center}
   }
 
-  /* Both views use the original menu photograph, with no background cutout. */
+  /* Align the print silhouette with the mobile crop. */
   .project.case .gallery-first .va-print {display:grid;gap:var(--frame-gap);overflow:visible;background:none}
   .project.case .gallery-first .va-print img {
     width:100%;aspect-ratio: .937;object-fit:cover;object-position:1.6% 50%;
@@ -1813,4 +1821,42 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
   .facade-note summary::after {content:"+";font:400 23px/1 var(--display)}
   .facade-note details[open] summary::after {content:"−"}
   .facade-note details .intro {margin-top:12px}
+}
+
+/* Va Bene — preserve the entire folded corner and the second print.
+   The original photograph stays intact at every srcset resolution. */
+.case .fig.va-print {background:none;overflow:visible}
+.case .va-print>img,.lb.case-view img[src*="/vabene-menu"] {
+  --prints:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2400 1338' preserveAspectRatio='none'%3E%3Cpath d='M196 236L807 65 846 183 993 174 1090 833 1062 837 1099 960 472 1151 442 1055 366 1079 183 491 264 465Z'/%3E%3Crect x='1328' y='66' width='888' height='1102' rx='8'/%3E%3C/svg%3E");
+  -webkit-mask:var(--prints) center/100% 100% no-repeat;
+  mask:var(--prints) center/100% 100% no-repeat
+}
+@media (min-width:810px) {
+  .case .fig.va-print {filter:drop-shadow(0 5px 8px #22190d25)}
+}
+@media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
+  .project.case .gallery-first .va-print>img {
+    -webkit-mask-size:191.44% 100%;mask-size:191.44% 100%;
+    -webkit-mask-position:1.6% 50%;mask-position:1.6% 50%
+  }
+  .project.case .gallery-first .row .panel.social:has(.kaylaka-strip) {
+    display:block;padding:clamp(20px,5vw,36px) 0 4px
+  }
+  .project.case .gallery-first .social:has(.kaylaka-strip)>.fig:first-child {
+    width:90%;margin:0 auto clamp(18px,5vw,32px)
+  }
+  .kaylaka-strip {
+    position:relative;display:flex;gap:4%;padding:0 5%;
+    overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
+    scrollbar-width:none
+  }
+  .kaylaka-strip::-webkit-scrollbar {display:none}
+  .project.case .gallery-first .kaylaka-strip>.fig {
+    flex:0 0 68%;scroll-snap-align:center;filter:none;box-shadow:none;border-radius:0
+  }
+  .kaylaka-controls {display:flex;justify-content:center}
+  .kaylaka-controls button {width:44px;height:44px;display:grid;place-items:center;padding:0}
+  .kaylaka-controls button::before {content:"";width:32px;height:2px;background:#153b3160}
+  .kaylaka-controls button[aria-current]::before {background:#0b3027}
+  .kaylaka-controls button:focus-visible {outline:2px solid #0b3027;outline-offset:-3px}
 }

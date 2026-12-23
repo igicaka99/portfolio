@@ -118,26 +118,42 @@
   if (!page || !window.IntersectionObserver || !Element.prototype.animate) return;
   const motion = matchMedia('(prefers-reduced-motion:no-preference)');
   const active = new Set();
+  // During flings leave images in their final state. No layout reads or
+  // extra animation frames are needed to sample the native scroll.
+  let lastY = scrollY, lastTime = performance.now(), skipUntil = 0;
+  function sample() {
+    const now = performance.now();
+    const y = scrollY;
+    if (Math.abs(y - lastY) > 1.65 * Math.min(60, Math.max(8, now - lastTime))) {
+      skipUntil = now + 110;
+      for (const anim of active) anim.finish();
+    }
+    lastTime = now;
+    lastY = y;
+  }
   const observer = new IntersectionObserver(entries => {
     for (const {target,isIntersecting,boundingClientRect:box} of entries) {
       if (!isIntersecting) continue;
       observer.unobserve(target);
-      if (!motion.matches || !target.closest('.gallery-first') ||
+      if (!motion.matches || performance.now() < skipUntil || !target.closest('.gallery-first') ||
           box.top < innerHeight * .67 || window.visualViewport?.scale > 1) continue;
       const anim = target.animate([
-        {opacity:.52,translate:'0 12px'},
+        {opacity:.72,translate:'0 7px'},
         {opacity:1,translate:'0 0'}
-      ],{duration:420,easing:'cubic-bezier(.2,.72,.24,1)'});
+      ],{duration:320,easing:'cubic-bezier(.2,.72,.24,1)'});
       active.add(anim);
       anim.onfinish = anim.oncancel = () => active.delete(anim);
     }
   });
   const watch = () => {
     observer.disconnect();
+    removeEventListener('scroll',sample);
     for (const anim of active) anim.cancel();
     if (!motion.matches || !page.querySelector('.gallery-first')) return;
+    lastY = scrollY;
+    addEventListener('scroll',sample,{passive:true});
     for (const el of page.querySelectorAll('.fig:not(.va-print), .va-print>img, .invitation, .tile, .book'))
-      observer.observe(el);
+      if (!el.closest('.panel.social')) observer.observe(el);
   };
   watch();
   motion.addEventListener('change',watch);
