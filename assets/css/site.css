@@ -756,6 +756,7 @@ html.phone-hold .cvr-dim {display:none}
 /* Safari can expose the document canvas below the last line during a swipe.
    Keep the paper on main and match the canvas to the footer at that edge. */
 html.contact-edge,html.contact-edge body {background-color:#0c0c0c;transition:none}
+html.contact-floor {background-color:#0c0c0c;transition:none}
 @media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
   body:has(>footer.contact)>main {background-color:var(--bg);transition:background-color .9s var(--ease)}
   /* Safari extends viewport-sized sticky surfaces under its controls.

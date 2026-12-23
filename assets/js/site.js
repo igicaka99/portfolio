@@ -668,7 +668,7 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   const contact = document.querySelector('footer.contact');
   const tint = document.querySelector('meta[name="theme-color"]');
   const phone = matchMedia('(max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px)');
-  let frame = 0, dark, bottom;
+  let frame = 0, dark, bottom, floor;
   function refresh() {
     frame = 0;
     // The opening cover stays pinned beneath the lighter introduction.
@@ -682,6 +682,9 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
       contactTop <= edge;
     // The address bar reaches the dark sections before the header does.
     const atBottom = phone.matches && Math.min(aboutTop,contactTop) < innerHeight;
+    // On desktop only the canvas behind the page turns dark, for the bounce past the footer.
+    const atFloor = !phone.matches && contactTop < innerHeight;
+    if (atFloor !== floor) root.classList.toggle('contact-floor', floor = atFloor);
     if (next === dark && atBottom === bottom) return;
     bottom = atBottom;
     root.classList.toggle('contact-edge',bottom);
