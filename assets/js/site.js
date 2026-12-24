@@ -471,12 +471,13 @@ new MutationObserver(()=>{const on=H.classList.contains("lb-open")||H.classList.
   const phone = matchMedia('(max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px)');
   const apple = CSS.supports('-webkit-touch-callout','none');
   if (project && bar && footer) {
-    // Keep sticky surfaces out of the viewport while browsing the gallery.
-    // Switch before Contact arrives, where both positions are identical.
+    // The project keeps one positioning mode from the start: switching it
+    // mid-scroll redrew the page just as the navigation band came in.
+    // Only the shade over it waits until Contact is near.
     if (window.IntersectionObserver) {
       const nearby = new IntersectionObserver(([entry]) => {
         root.classList.toggle('near-contact',entry.isIntersecting);
-      },{rootMargin:'0px 0px 260px'});
+      },{rootMargin:'0px 0px 600px'});
       nearby.observe(footer);
     } else root.classList.add('near-contact');
     // Native sticky handles both directions. The inset depends only on
@@ -667,6 +668,7 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   const contact = document.querySelector('footer.contact');
   const tint = document.querySelector('meta[name="theme-color"]');
   const phone = matchMedia('(max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px)');
+  const band = document.querySelector('body > .case-nav');
   let frame = 0, dark, bottom, floor;
   function refresh() {
     frame = 0;
@@ -686,7 +688,9 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
     if (atFloor !== floor) root.classList.toggle('contact-floor', floor = atFloor);
     if (next === dark && atBottom === bottom) return;
     bottom = atBottom;
-    root.classList.toggle('contact-edge',bottom);
+    // Project pages end in a footer that paints its own black below the edge,
+    // so their canvas never has to change colour during a scroll.
+    if (!band) root.classList.toggle('contact-edge',bottom);
     dark = next;
     document.body.classList.toggle('nav-dark', dark);
     if (tint) tint.content = dark || bottom ? '#0c0c0c' : '#efebe4';
@@ -862,4 +866,94 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
       before = null;
     }
   }).observe(root,{attributes:true,attributeFilter:['class']});
+})();
+
+/* Phones: pictures and text blocks glide in as they arrive and ease away as
+   they leave, in both directions. A fast flick gets a shorter move. */
+;(() => {
+  const phone = matchMedia('(max-width:809px)');
+  if (!phone.matches || !window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const units = [];
+  const page = document.querySelector('.case > .gallery-first');
+  if (page) {
+    for (const el of page.querySelectorAll('.panel.social,.catalogue-spreads,.book,.fig,.tile,.case-info,.flip-open'))
+      if (!units.some(unit => unit.contains(el))) units.push(el);
+    for (const box of page.querySelectorAll('.case-info')) {
+      const note = box.querySelector(':scope > .facade-note');
+      [...(note ? note.children : box.children)].forEach((el,i) => {
+        el.classList.add('sv-line');
+        el.style.setProperty('--i',i);
+      });
+    }
+  } else units.push(...document.querySelectorAll('.work.catalogue .list .item'));
+  if (!units.length) return;
+  let y = scrollY, time = performance.now(), speed = 0;
+  addEventListener('scroll',() => {
+    const now = performance.now();
+    if (now - time < 12) return;
+    speed = Math.abs(scrollY - y) / (now - time);
+    y = scrollY;time = now;
+  },{passive:true});
+  const place = (el,seen,height,top) => {
+    const on = el.classList.contains('on');
+    const next = on ? seen > Math.min(70,height * .2) : seen > Math.min(96,height * .28);
+    if (next === on) return;
+    el.classList.toggle('quick',speed > 2.6 && performance.now() - time < 120);
+    if (!next) el.classList.toggle('up',top < innerHeight / 3);
+    el.classList.toggle('on',next);
+  };
+  const steps = Array.from({length:21},(_,i) => i / 20);
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) place(e.target,e.isIntersecting ? e.intersectionRect.height : 0,e.boundingClientRect.height,e.boundingClientRect.top);
+  },{rootMargin:'-62px 0px -4% 0px',threshold:steps});
+  // Whatever is on screen at the start is simply there.
+  const boxes = units.map(el => el.getBoundingClientRect());
+  units.forEach((el,i) => {
+    const r = boxes[i];
+    if (r.top < innerHeight && r.bottom > 0) el.classList.add('on');
+    else if (r.bottom <= 0) el.classList.add('up');
+    el.classList.add('sv');
+    io.observe(el);
+  });
+  phone.addEventListener('change',() => {
+    if (phone.matches) return;
+    io.disconnect();
+    units.forEach(el => el.classList.remove('sv','on','up','quick'));
+  });
+})();
+
+/* The extra text on a project page unfolds and folds back smoothly. */
+;(() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const details of document.querySelectorAll('.facade-note details')) {
+    const summary = details.querySelector('summary');
+    const body = document.createElement('div');
+    body.className = 'fold';
+    while (summary.nextSibling) body.append(summary.nextSibling);
+    details.append(body);
+    let move;
+    summary.addEventListener('click',event => {
+      if (still.matches || !body.animate) return;
+      event.preventDefault();
+      const open = !details.classList.contains('unfolded');
+      const from = details.open ? body.offsetHeight : 0;
+      const fade = details.open ? getComputedStyle(body.firstElementChild || body).opacity : 0;
+      move?.forEach(a => a.cancel());
+      details.open = true;
+      details.classList.toggle('unfolded',open);
+      summary.setAttribute('aria-expanded',open);
+      const full = body.scrollHeight;
+      const time = {duration:open ? 720 : 560,easing:'cubic-bezier(.32,.72,0,1)',fill:'both'};
+      move = [body.animate([{height:from + 'px'},{height:(open ? full : 0) + 'px'}],time)];
+      for (const line of body.children)
+        move.push(line.animate([{opacity:fade,translate:open && !+fade ? '0 16px' : '0 0'},{opacity:open ? 1 : 0,translate:open ? '0 0' : '0 8px'}],
+          {duration:open ? 640 : 260,delay:open && !+fade ? 130 : 0,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'}));
+      const own = move;
+      own[0].finished.then(() => {
+        if (own !== move) return;
+        if (!open) details.open = false;
+        own.forEach(a => a.cancel());
+      }).catch(() => {});
+    });
+  }
 })();
