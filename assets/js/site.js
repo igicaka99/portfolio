@@ -736,7 +736,7 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
     const box = name.parentNode, face = document.createElement('div');
     const type = ['fontFamily','fontSize','fontWeight','fontStretch','fontOpticalSizing','fontVariationSettings','fontFeatureSettings',
       'fontKerning','letterSpacing','wordSpacing','textTransform','textRendering','lineHeight'];
-    let copies, edge, left, top, zoom = 1, size = 0, open = false, radius = 0, speed = 0;
+    let copies, edge, left, top, zoom = 1, size = 0, open = false, radius = 0, speed = 0, waiting = false;
     face.className = 'name-lens';
     face.setAttribute('aria-hidden','true');
     const prints = () => {
@@ -761,6 +761,10 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
         copy.style.top = (from.top - outer.top) / zoom + edge + 'px';
       }
     };
+    const settled = () => {
+      const {opacity,filter} = getComputedStyle(name);
+      return +opacity > .88 && (filter === 'none' || parseFloat(filter.slice(5)) < 1.2);
+    };
     const locate = () => {
       const outer = box.getBoundingClientRect();
       zoom = outer.width / box.offsetWidth || 1;
@@ -769,36 +773,43 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
     };
     const circle = (cx,cy,r) => `M${(cx-r).toFixed(2)} ${cy.toFixed(2)}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
     const shut = () => {
-      open = false;radius = speed = 0;
+      open = waiting = false;radius = speed = 0;
       face.style.visibility = 'hidden';
       mark.classList.remove('on-name','wide');
     };
     return {
       shut,
       look(under,link) {
-        const over = !link && name.contains(under) && name.classList.contains('done');
-        if (over && !open) { if (!copies) prints();if (!radius) place(); }
+        // Go by where the name is, not by which event arrived. While it is still
+        // fading in, keep looking, so a resting pointer needs no nudge or click.
+        const at = name.getBoundingClientRect(), done = name.classList.contains('done');
+        const inside = !link && x >= at.left && x <= at.right && y >= at.top && y <= at.bottom && box.closest('.cover').contains(under);
+        const over = inside && (done || settled());
+        waiting = inside && !done;
+        if (over && !copies) prints();
+        if (over && (!done || (!open && !radius))) place();
         open = over;
         mark.classList.toggle('on-name',over);
         if (over || radius) locate();
       },
       // A critically damped spring: starts softly, never overshoots.
       step(time) {
-        if (!open && !radius) return false;
+        if (waiting) dirty = true;
+        if (!open && !radius) return waiting;
         const goal = open ? size / 2 * (mark.classList.contains('down') ? .9 : 1) : 0, pull = open ? 15 : 19;
         for (let rest = Math.min(48,time); rest > 0; rest -= 8) {
           const t = Math.min(8,rest) / 1000;
           speed += ((goal - radius) * pull * pull - 2 * pull * speed) * t;
           radius = Math.max(0,radius + speed * t);
         }
-        if (!open && radius < .6) { shut();return false; }
+        if (!open && radius < .6) { const more = waiting;shut();waiting = more;return more; }
         const still = Math.abs(goal - radius) < .05 && Math.abs(speed) < 1;
         if (still) { radius = goal;speed = 0; }
         mark.classList.toggle('wide',radius * zoom > 18);
         const at = v => v / zoom;
         face.style.clipPath = `path(evenodd,"${circle(at(rx-left),at(ry-top),+radius.toFixed(2))}${open ? circle(at(x-left),at(y-top),3) : ''}")`;
         face.style.visibility = 'visible';
-        return !still;
+        return !still || waiting;
       }
     };
   })();
@@ -856,7 +867,7 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
       root.classList.add('ip-point');
     }
     move(dot,x,y);
-    if (e.type==='pointerover' || !frame) dirty=true;
+    dirty=true;
     queue();
   }
   document.addEventListener('pointermove',track,{passive:true,capture:true});
