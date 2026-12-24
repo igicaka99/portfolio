@@ -610,7 +610,7 @@ new MutationObserver(()=>{if(on){const a=roll.querySelector("a.on");a&&show(a)}}
 document.querySelectorAll(".ft-up").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"})}))})();
 (()=>{const st=document.querySelector(".cover.dkh .crow.bottom .status"),mid=document.querySelector(".cover.dkh .mid"),cb=st&&st.parentElement;if(st&&mid){const mq=matchMedia("(max-width:809px)");const place=()=>{if(mq.matches){st.parentElement!==mid&&mid.appendChild(st)}else if(st.parentElement!==cb){cb.insertBefore(st,cb.firstChild)}};place();mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place)}})();
 (()=>{const r=document.querySelector(".cover .status .roll");if(!r)return;const set=()=>{const a=r.querySelector("a.on")||r.querySelector("a");if(!a)return;const w=Math.ceil(a.getBoundingClientRect().width);if(w)r.style.width=w+"px"};new MutationObserver(set).observe(r,{subtree:!0,attributes:!0,attributeFilter:["class"]});document.fonts&&document.fonts.ready.then(set);addEventListener("resize",set);set()})();
-(()=>{const m=document.querySelector("main");if(!m)return;let L=[];if(m.classList.contains("cvr-h"))L.push(m);else for(const e of m.children){if(e.classList.contains("stack"))L.push(...e.children);else if(e.offsetHeight>0&&!/^(I|SCRIPT)$/.test(e.tagName))L.push(e)}const bar=document.querySelector("body>.case-nav");if(bar)L.push(bar);const f=document.querySelector("footer.contact");f&&L.push(f);
+(()=>{const m=document.querySelector("main");if(!m)return;let L=[];if(m.classList.contains("cvr-h"))L.push(m);else for(const e of m.children){if(e.classList.contains("stack"))L.push(...e.children);else if(e.offsetHeight>0&&!/^(I|SCRIPT)$/.test(e.tagName))L.push(e)}const bar=document.querySelector("body>.case-nav");if(bar)L.push(bar);const f=document.querySelector("footer.contact");f&&L.push(f);const sw=document.querySelector(".service-window");sw&&L.push(sw);
 L=L.filter(e=>e.offsetHeight>0&&!/^(I|SCRIPT)$/.test(e.tagName));
 for(const e of L){if(getComputedStyle(e).position==="static")e.style.position="relative";e.classList.add("grs");const g=document.createElement("span");g.className="grn";g.setAttribute("aria-hidden","true");g.innerHTML="<i><b></b></i>";e.appendChild(g)}
 requestAnimationFrame(()=>document.documentElement.classList.add("grn-on"))})();
@@ -1023,4 +1023,105 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
       }).catch(() => {});
     });
   }
+})();
+
+/* Phones: a little weight in the scroll. The page follows the finger with a
+   soft lag, a flick has a top speed and settles sooner, so pictures and texts
+   always have time to arrive. Sideways swipes, pinch, pull to refresh, forms
+   and open viewers stay with the browser, and so does everything if the phone
+   cannot keep a steady frame rate (low power mode). */
+;(() => {
+  const phone = matchMedia('(max-width:809px) and (hover:none) and (pointer:coarse), (hover:none) and (pointer:coarse) and (max-height:520px)');
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const root = document.documentElement, view = window.visualViewport;
+  const LAG = 54, SHARE = .97, TOP = 2.2, FALL = 560, DRAG = .0004, STEP = 2.8;
+  let mode = '', x0 = 0, y0 = 0, base = 0, goal = 0, pos = 0, wrote = 0, speed = 0;
+  let held = false, frame = 0, last = 0, caught = false, off = false, trail = [], slow = 0, seen = 0;
+  const limit = () => Math.max(0,root.scrollHeight - innerHeight);
+  const clamp = v => Math.max(0,Math.min(limit(),v));
+  const mine = target => !off && phone.matches && !calm.matches && !(view && view.scale > 1.01) &&
+    !root.classList.contains('lb-open') && !root.classList.contains('mp-open') &&
+    !(target instanceof Element && target.closest('.lb,.fb,.mp,input,textarea,select,[contenteditable]'));
+  function halt() {
+    cancelAnimationFrame(frame);
+    frame = 0;speed = 0;
+  }
+  function tick(now) {
+    frame = 0;
+    const gap = now - last, time = Math.min(40,Math.max(1,gap));
+    last = now;
+    // Someone else moved the page (a link, the back button): step aside.
+    if (Math.abs(scrollY - wrote) > 3) { halt();mode = held ? 'native' : '';return; }
+    if (gap < 120) {
+      seen++;
+      if (gap > 25) slow++;
+      if (seen >= 45) { if (slow > 27) off = true;seen = slow = 0; }
+    }
+    if (!held && speed) {
+      const before = speed;
+      speed = speed * Math.exp(-time / FALL) - Math.sign(speed) * DRAG * time;
+      if (before * speed <= 0) speed = 0;
+      goal = clamp(goal + (before + speed) / 2 * time);
+      if (goal === 0 || goal === limit()) speed = 0;
+    }
+    const most = STEP * time, want = (goal - pos) * (1 - Math.exp(-time / LAG));
+    pos += Math.max(-most,Math.min(most,want));
+    const rest = !held && !speed && Math.abs(goal - pos) < .6;
+    if (rest) pos = goal;
+    scrollTo({top:pos,behavior:'instant'});
+    wrote = scrollY;
+    if (rest) return;
+    frame = requestAnimationFrame(tick);
+  }
+  function run() {
+    if (frame) return;
+    last = performance.now() - 8;
+    frame = requestAnimationFrame(tick);
+  }
+  document.addEventListener('touchstart',e => {
+    caught = !!frame && Math.abs(speed) > .12;
+    halt();
+    held = false;
+    mode = e.touches.length === 1 && mine(e.target) ? 'ask' : 'native';
+    if (mode !== 'ask') return;
+    x0 = e.touches[0].clientX;y0 = e.touches[0].clientY;
+    trail = [];
+  },{passive:true,capture:true});
+  document.addEventListener('touchmove',e => {
+    if (mode === 'native' || !mode) return;
+    const touch = e.touches[0], x = touch.clientX, y = touch.clientY;
+    if (e.touches.length > 1 || !e.cancelable) { mode = 'native';held = false;return; }
+    if (mode === 'ask') {
+      const dx = x - x0, dy = y - y0;
+      if (!dx && !dy) return;
+      if (Math.abs(dx) > Math.abs(dy) || (dy > 0 && scrollY <= 0)) { mode = 'native';return; }
+      mode = 'own';held = true;
+      y0 = y;base = goal = pos = wrote = scrollY;
+    }
+    e.preventDefault();
+    goal = clamp(base + (y0 - y) * SHARE);
+    trail.push([e.timeStamp,y]);
+    while (trail.length > 2 && e.timeStamp - trail[0][0] > 90) trail.shift();
+    run();
+  },{passive:false,capture:true});
+  function release(e) {
+    if (mode === 'ask' && caught && e.type === 'touchend' && e.cancelable) e.preventDefault();
+    if (mode === 'own' && !e.touches.length) {
+      held = false;
+      const a = trail[0], b = trail[trail.length - 1];
+      const span = a && b ? b[0] - a[0] : 0;
+      // A finger that stopped before lifting leaves no momentum.
+      speed = span > 0 && e.timeStamp - b[0] < 75 ? (a[1] - b[1]) / span : 0;
+      if (Math.abs(speed) < .08) speed = 0;
+      // Soft ceiling: a normal flick is untouched, a hard one is held back.
+      speed = TOP * Math.tanh(speed / TOP);
+      run();
+    }
+    if (!e.touches.length) mode = '';
+  }
+  document.addEventListener('touchend',release,{passive:false,capture:true});
+  document.addEventListener('touchcancel',release,{passive:true,capture:true});
+  addEventListener('pagehide',halt);
+  addEventListener('wheel',halt,{passive:true});
+  addEventListener('popstate',halt);
 })();

@@ -1606,10 +1606,18 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
   background:linear-gradient(var(--paper),var(--paper)),url(../img/grain.png) 0 0/144px 144px var(--bg);
   border-radius:var(--rad);pointer-events:none
 }
+/* The sheet carries the same living grain as the page around it. */
+.service-window>.grn {border-radius:var(--rad)}
+@media (min-width:810px) and (hover:hover), (min-width:810px) and (min-height:521px) {
+  .service-window::before {background:var(--bg)}
+}
+@media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
+  .service-window>.grn {display:none}
+}
 @supports (animation-timeline:view()) {
   @media (prefers-reduced-motion:no-preference) {
     .service-window {view-timeline:--service-window block}
-    .service-window::before {
+    .service-window::before,.service-window>.grn {
       animation:service-width 1ms linear both;
       animation-timeline:--service-window;
       animation-range:entry 0px entry min(32svh,260px)
