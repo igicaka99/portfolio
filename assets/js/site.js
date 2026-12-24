@@ -832,18 +832,67 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   }).observe(root,{attributes:true,attributeFilter:['class']});
 })();
 
-/* Phones: mark the pictures and texts that move with the scroll. The motion
-   itself is in the stylesheet, tied to the scroll position: nothing is ever
-   switched on or off, so nothing can blink, at any speed. */
+/* Phones: every picture and text block glides into place when it arrives,
+   from below or from above, at any scroll speed. Positions come from the
+   layout, not from the moving boxes. A block is only put back once it has left
+   the screen completely, so nothing on screen can ever blink. */
 ;(() => {
+  const phone = matchMedia('(max-width:809px)');
+  if (!phone.matches) return;
   const page = document.querySelector('.case > .gallery-first, .case > .wrap');
   const units = [];
+  const lines = (box,list) => [...list].forEach((el,i) => {
+    el.classList.add('gl-line');
+    el.style.setProperty('--i',Math.min(i,6));
+  });
   if (page) {
     for (const el of page.querySelectorAll('.panel.social,.catalogue-spreads,.book,.fig,.tile'))
       if (!units.some(unit => unit.contains(el))) units.push(el);
-    for (const el of page.querySelectorAll('.case-info,.case-info>*,.facade-note>*,.flip-open,.credit,.swatches')) el.classList.add('sc-text');
-  } else units.push(...document.querySelectorAll('.work.catalogue .list .item'));
-  units.forEach(el => el.classList.add('sc'));
+    units.forEach(el => el.classList.add('gl-pic'));
+    for (const el of page.querySelectorAll('.case-info')) {
+      lines(el,(el.querySelector(':scope > .facade-note') || el).children);
+      el.classList.add('gl-text');
+      units.push(el);
+    }
+    for (const el of page.querySelectorAll('.flip-open,.swatches')) { el.classList.add('gl-small');units.push(el); }
+  } else {
+    for (const el of document.querySelectorAll('.work.catalogue .list .item')) { el.classList.add('gl-card');units.push(el); }
+    const side = document.querySelector('.work.catalogue .side');
+    if (side) { lines(side,side.children);side.classList.add('gl-text','gl-bare');units.push(side); }
+  }
+  if (!units.length) return;
+  let boxes = [], frame = 0;
+  const measure = () => {
+    boxes = units.map(el => {
+      let top = 0, node = el;
+      while (node) { top += node.offsetTop;node = node.offsetParent; }
+      return {top,height:el.offsetHeight};
+    });
+  };
+  const update = first => {
+    frame = 0;
+    const y = scrollY, h = innerHeight;
+    units.forEach((el,i) => {
+      const {top,height} = boxes[i], bottom = top + height, c = el.classList;
+      if (!height) return;
+      if (top >= y + h + 8) { if (!c.contains('gl-below')) { c.remove('gl-on','gl-above');c.add('gl-below'); } }
+      else if (bottom <= y + 40) { if (!c.contains('gl-above')) { c.remove('gl-on','gl-below');c.add('gl-above'); } }
+      else if (!c.contains('gl-on') && (first || (top < y + h - Math.min(56,height * .3) && bottom > y + 62 + Math.min(56,height * .3)))) {
+        if (first) { c.remove('gl-below','gl-above');return void c.add('gl-on','gl-still'); }
+        c.remove('gl-still');
+        c.add('gl-on');
+        c.remove('gl-below','gl-above');
+      }
+    });
+  };
+  const queue = () => { if (!frame) frame = requestAnimationFrame(() => update(false)); };
+  measure();
+  document.documentElement.classList.add('glide');
+  update(true);
+  addEventListener('scroll',queue,{passive:true});
+  addEventListener('pageshow',() => { measure();queue(); });
+  new ResizeObserver(() => { measure();queue(); }).observe(document.querySelector('main'));
+  phone.addEventListener('change',() => document.documentElement.classList.toggle('glide',phone.matches));
 })();
 
 /* The extra text on a project page unfolds and folds back smoothly. */

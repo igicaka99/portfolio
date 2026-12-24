@@ -1932,34 +1932,40 @@ body>.nav .home .rl {font-size:19px;letter-spacing:-.03em}
 }
 .facade-note .fold {overflow:hidden}
 
-/* Phones: pictures and texts glide in and out with the finger. */
-@media (max-width:809px) and (prefers-reduced-motion:no-preference) {
-  @supports (animation-timeline:view()) {
-    .case .sc,.work.catalogue:not(.compact) .list .item.sc {
-      animation:sc-in 1ms linear backwards,sc-out 1ms linear forwards!important;
-      animation-timeline:view(),view()!important;
-      animation-range:entry 0px entry 260px,exit calc(100% - 240px) exit 100%!important
-    }
-    .case .sc-text {
-      animation:sc-text 1ms linear backwards!important;
-      animation-timeline:view()!important;
-      animation-range:entry 0px entry 140px!important
-    }
+/* Phones: pictures, cards and text blocks glide into place. */
+@media (max-width:809px) {
+  /* waiting below or above the screen */
+  .glide :is(.gl-pic,.gl-text,.gl-small):is(.gl-below,.gl-above),
+  .glide .gl-card:is(.gl-below,.gl-above)>*,
+  .glide .gl-text:is(.gl-below,.gl-above) .gl-line {opacity:0!important;transition:none!important}
+  .glide .gl-pic.gl-below,.glide .gl-card.gl-below>.media {translate:0 110px;scale:.88}
+  .glide .gl-pic.gl-above,.glide .gl-card.gl-above>.media {translate:0 -80px;scale:.92}
+  .glide .gl-pic:is(.gl-below,.gl-above)>img,.glide .gl-card:is(.gl-below,.gl-above) .z {scale:1.22;transition:none!important}
+  .glide .gl-card.gl-below>.meta {translate:0 60px}
+  .glide .gl-card.gl-above>.meta {translate:0 -40px}
+  .glide .gl-text.gl-below {translate:0 90px;scale:.95}
+  .glide .gl-text.gl-above {translate:0 -60px;scale:.97}
+  .glide .gl-text .gl-line {--from:34px}
+  .glide .gl-text.gl-below .gl-line {translate:0 var(--from)}
+  .glide .gl-text.gl-above .gl-line {translate:0 calc(-.6*var(--from))}
+  .glide .gl-small.gl-below {translate:0 60px;scale:.86}
+  .glide .gl-small.gl-above {translate:0 -40px;scale:.92}
+
+  /* arriving */
+  .glide .gl-pic.gl-on,.glide .gl-card.gl-on>.media,.glide .gl-text.gl-on,.glide .gl-small.gl-on,.glide .gl-card.gl-on>.meta,.glide .gl-on .gl-line {
+    opacity:1!important;translate:0 0;scale:1;
+    transition:opacity .5s ease-out,translate 1.2s cubic-bezier(.2,.75,.2,1),scale 1.2s cubic-bezier(.2,.75,.2,1),transform .35s var(--ease-out)!important
   }
+  .glide .gl-card.gl-on>.meta {transition-delay:.14s!important}
+  .glide .gl-on .gl-line {transition-delay:calc(.12s + var(--i,0)*.09s)!important}
+  .glide .gl-pic.gl-on>img,.glide .gl-card.gl-on .z {scale:1;transition:scale 1.7s cubic-bezier(.16,1,.3,1),opacity .4s ease!important}
+  .glide .gl-still,.glide .gl-still>*,.glide .gl-still .z,.glide .gl-still .gl-line {transition:none!important}
+  .glide .gl-text.gl-bare:is(.gl-below,.gl-above) {opacity:1!important;translate:none;scale:none}
+
+  /* the compact list stays plain */
+  .glide .catalogue.compact .gl-card>*,.glide .catalogue.compact .gl-card .z {opacity:1!important;translate:none!important;scale:none!important}
 }
-@keyframes sc-in {
-  0% {opacity:0;scale:.9}
-  30% {opacity:.55;scale:.942}
-  60% {opacity:.9;scale:.98}
-  100% {opacity:1;scale:1}
-}
-@keyframes sc-out {
-  0% {opacity:1;scale:1}
-  50% {opacity:.85;scale:.985}
-  100% {opacity:.2;scale:.94}
-}
-@keyframes sc-text {
-  0% {opacity:0;translate:0 14px}
-  50% {opacity:.72;translate:0 5px}
-  100% {opacity:1;translate:0 0}
+@media (max-width:809px) and (prefers-reduced-motion:reduce) {
+  .glide :is(.gl-pic,.gl-text,.gl-small,.gl-line,.gl-card>*,.gl-card .z,.gl-pic>img) {translate:none!important;scale:none!important}
+  .glide .gl-on,.glide .gl-on>* {transition:opacity .5s ease!important}
 }
