@@ -471,9 +471,7 @@ new MutationObserver(()=>{const on=H.classList.contains("lb-open")||H.classList.
   const phone = matchMedia('(max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px)');
   const apple = CSS.supports('-webkit-touch-callout','none');
   if (project && bar && footer) {
-    // The project keeps one positioning mode from the start: switching it
-    // mid-scroll redrew the page just as the navigation band came in.
-    // Only the shade over it waits until Contact is near.
+    // The hold and the shade are scroll-driven and exist only near Contact.
     if (window.IntersectionObserver) {
       const nearby = new IntersectionObserver(([entry]) => {
         root.classList.toggle('near-contact',entry.isIntersecting);
@@ -682,15 +680,13 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
       aboutTop <= edge ||
       contactTop <= edge;
     // The address bar reaches the dark sections before the header does.
-    const atBottom = phone.matches && Math.min(aboutTop,contactTop) < innerHeight;
+    const atBottom = phone.matches && Math.min(aboutTop,contactTop) < innerHeight * .85;
     // On desktop only the canvas behind the page turns dark, for the bounce past the footer.
     const atFloor = !phone.matches && contactTop < innerHeight;
     if (atFloor !== floor) root.classList.toggle('contact-floor', floor = atFloor);
     if (next === dark && atBottom === bottom) return;
     bottom = atBottom;
-    // Project pages end in a footer that paints its own black below the edge,
-    // so their canvas never has to change colour during a scroll.
-    if (!band) root.classList.toggle('contact-edge',bottom);
+    root.classList.toggle('contact-edge',bottom);
     dark = next;
     document.body.classList.toggle('nav-dark', dark);
     if (tint) tint.content = dark || bottom ? '#0c0c0c' : '#efebe4';
@@ -797,38 +793,6 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   fine.addEventListener('change',hide);
 })();
 
-/* Phones: switch the section overlap on only near the meeting point, and
-   start it afresh whenever the page comes back from the browser's cache. */
-;(() => {
-  const next = [['.work.catalogue','.about'],['.about','.services']]
-    .map(pair => pair.map(name => document.querySelector('.home-page main > ' + name)))
-    .filter(pair => pair[0] && pair[1]);
-  if (!next.length || !window.IntersectionObserver) return;
-  const marks = next.map(([held,incoming]) => {
-    const mark = document.createElement('i');
-    mark.setAttribute('aria-hidden','true');
-    mark.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none';
-    incoming.append(mark);
-    return {mark,held};
-  });
-  const near = new IntersectionObserver(entries => {
-    for (const entry of entries)
-      marks.find(m => m.mark === entry.target).held.classList.toggle('meet',entry.isIntersecting);
-  },{rootMargin:'120% 0px 120% 0px'});
-  const start = () => marks.forEach(m => {
-    const top = m.mark.getBoundingClientRect().top;
-    m.held.classList.toggle('meet',top > -1.2 * innerHeight && top < 2.2 * innerHeight);
-    near.observe(m.mark);
-  });
-  start();
-  addEventListener('pageshow',event => {
-    if (!event.persisted) return;
-    near.disconnect();
-    marks.forEach(m => m.held.classList.remove('meet'));
-    requestAnimationFrame(() => requestAnimationFrame(start));
-  });
-})();
-
 /* Phones: once the page is ready, fetch and decode the pictures below in order,
    so a fast flick never runs into empty frames. */
 ;(() => {
@@ -868,75 +832,18 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   }).observe(root,{attributes:true,attributeFilter:['class']});
 })();
 
-/* Phones: pictures and text blocks glide in as they arrive and ease away as
-   they leave, in both directions. During a fast flick nothing animates: the
-   blocks are simply there, and the effect returns when the page slows down. */
+/* Phones: mark the pictures and texts that move with the scroll. The motion
+   itself is in the stylesheet, tied to the scroll position: nothing is ever
+   switched on or off, so nothing can blink, at any speed. */
 ;(() => {
-  const phone = matchMedia('(max-width:809px)');
-  if (!phone.matches || !window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const page = document.querySelector('.case > .gallery-first, .case > .wrap');
   const units = [];
-  const page = document.querySelector('.case > .gallery-first');
   if (page) {
-    for (const el of page.querySelectorAll('.panel.social,.catalogue-spreads,.book,.fig,.tile,.case-info,.flip-open'))
+    for (const el of page.querySelectorAll('.panel.social,.catalogue-spreads,.book,.fig,.tile'))
       if (!units.some(unit => unit.contains(el))) units.push(el);
-    for (const box of page.querySelectorAll('.case-info')) {
-      const note = box.querySelector(':scope > .facade-note');
-      [...(note ? note.children : box.children)].forEach((el,i) => {
-        el.classList.add('sv-line');
-        el.style.setProperty('--i',i);
-      });
-    }
+    for (const el of page.querySelectorAll('.case-info,.case-info>*,.facade-note>*,.flip-open,.credit,.swatches')) el.classList.add('sc-text');
   } else units.push(...document.querySelectorAll('.work.catalogue .list .item'));
-  if (!units.length) return;
-  let y = scrollY, time = performance.now(), speed = 0;
-  addEventListener('scroll',() => {
-    const now = performance.now();
-    if (now - time < 12) return;
-    speed = Math.abs(scrollY - y) / (now - time);
-    y = scrollY;time = now;
-    if (speed > 1.9 && !fast) fast = true;
-    if (fast) { clearTimeout(rest);rest = setTimeout(settle,140); }
-  },{passive:true});
-  let fast = false, rest = 0;
-  // Ready the blocks that are now off screen for their next arrival.
-  const settle = () => {
-    fast = false;
-    const now = units.map(el => el.getBoundingClientRect());
-    units.forEach((el,i) => {
-      el.classList.remove('quick');
-      const above = now[i].bottom < 0, below = now[i].top > innerHeight;
-      if (above || below) { el.classList.remove('on');el.classList.toggle('up',above); }
-    });
-  };
-  const place = (el,seen,height,top) => {
-    const on = el.classList.contains('on');
-    const next = on ? seen > Math.min(70,height * .2) : seen > Math.min(96,height * .28);
-    if (fast) {
-      if (seen > 0 && !on) el.classList.add('quick','on');
-      return;
-    }
-    if (next === on) return;
-    if (!next) el.classList.toggle('up',top < innerHeight / 3);
-    el.classList.toggle('on',next);
-  };
-  const steps = [0,.05,.12,.2,.28,.4];
-  const io = new IntersectionObserver(entries => {
-    for (const e of entries) place(e.target,e.isIntersecting ? e.intersectionRect.height : 0,e.boundingClientRect.height,e.boundingClientRect.top);
-  },{rootMargin:'-62px 0px -4% 0px',threshold:steps});
-  // Whatever is on screen at the start is simply there.
-  const boxes = units.map(el => el.getBoundingClientRect());
-  units.forEach((el,i) => {
-    const r = boxes[i];
-    if (r.top < innerHeight && r.bottom > 0) el.classList.add('on');
-    else if (r.bottom <= 0) el.classList.add('up');
-    el.classList.add('sv');
-    io.observe(el);
-  });
-  phone.addEventListener('change',() => {
-    if (phone.matches) return;
-    io.disconnect();
-    units.forEach(el => el.classList.remove('sv','on','up','quick'));
-  });
+  units.forEach(el => el.classList.add('sc'));
 })();
 
 /* The extra text on a project page unfolds and folds back smoothly. */
