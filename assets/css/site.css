@@ -1236,8 +1236,15 @@ body > nav.nav .prog b {background:currentColor}
     transition:transform .26s cubic-bezier(.22,1,.36,1),opacity .14s ease;
   }
   .ip-pointer.down .orbit::before,.ip-pointer.down .orbit svg {transform:scale(.81)}
+  .ip-pointer.on-name .point,.ip-pointer.wide .orbit {visibility:hidden}
 }
-@media print {.ip-pointer {display:none}}
+@media print {.ip-pointer,.name-lens {display:none}}
+
+/* The cover name seen through the cursor: same type, the two colours swapped. */
+.name-lens {position:absolute;z-index:1;visibility:hidden;pointer-events:none;background:#f0ece4;color:#0c0c0c}
+.name-lens span {white-space:nowrap}
+.name-lens>span {position:absolute;display:block}
+@media not all and (hover:hover) and (pointer:fine) {.name-lens {display:none}}
 
 .ft-nav a {font:700 clamp(20px,1.65vw,28px)/1.2 var(--display);letter-spacing:-.035em}
 @media (min-width:810px) {

@@ -728,10 +728,85 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   const native = '.lb.case-view .zm>img,input,textarea,select,[contenteditable="true"],iframe,video,dialog[open],[aria-disabled="true"],button:disabled';
   const move = (item,x,y) => { item.style.transform='translate3d('+x+'px,'+y+'px,0)' };
   let x=0,y=0,rx=0,ry=0,frame=0,last=0,visible=false,dirty=false;
+  // Over the big name on the home page the ring opens into a lens. Inside it is
+  // a second print of the name with the two colours swapped, seen only through
+  // a round clip, so it looks the same in every browser. The point is a hole.
+  const name = document.querySelector('.cover.dkh .wordmark h1');
+  const lens = name && CSS.supports('clip-path','path(evenodd,"M0 0Z")') && (() => {
+    const box = name.parentNode, face = document.createElement('div');
+    const type = ['fontFamily','fontSize','fontWeight','fontStretch','fontOpticalSizing','fontVariationSettings','fontFeatureSettings',
+      'fontKerning','letterSpacing','wordSpacing','textTransform','textRendering','lineHeight'];
+    let copies, edge, left, top, zoom = 1, size = 0, open = false, radius = 0, speed = 0;
+    face.className = 'name-lens';
+    face.setAttribute('aria-hidden','true');
+    const prints = () => {
+      copies = [name.querySelector('.wm-t'),box.querySelector('.cap')].filter(Boolean).map(source => {
+        const copy = document.createElement('span');
+        copy.innerHTML = source.innerHTML;
+        face.append(copy);
+        return {source,copy};
+      });
+      box.append(face);
+    };
+    const place = () => {
+      const outer = box.getBoundingClientRect();
+      zoom = outer.width / box.offsetWidth || 1;
+      size = Math.max(100,parseFloat(getComputedStyle(name).fontSize) * .88);
+      edge = Math.ceil(size * 1.6);
+      face.style.inset = -edge + 'px';
+      for (const {source,copy} of copies) {
+        const from = source.getBoundingClientRect(), look = getComputedStyle(source);
+        for (const key of type) copy.style[key] = look[key];
+        copy.style.left = (from.left - outer.left) / zoom + edge + 'px';
+        copy.style.top = (from.top - outer.top) / zoom + edge + 'px';
+      }
+    };
+    const locate = () => {
+      const outer = box.getBoundingClientRect();
+      zoom = outer.width / box.offsetWidth || 1;
+      left = outer.left - edge * zoom;
+      top = outer.top - edge * zoom;
+    };
+    const circle = (cx,cy,r) => `M${(cx-r).toFixed(2)} ${cy.toFixed(2)}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+    const shut = () => {
+      open = false;radius = speed = 0;
+      face.style.visibility = 'hidden';
+      mark.classList.remove('on-name','wide');
+    };
+    return {
+      shut,
+      look(under,link) {
+        const over = !link && name.contains(under) && name.classList.contains('done');
+        if (over && !open) { if (!copies) prints();if (!radius) place(); }
+        open = over;
+        mark.classList.toggle('on-name',over);
+        if (over || radius) locate();
+      },
+      // A critically damped spring: starts softly, never overshoots.
+      step(time) {
+        if (!open && !radius) return false;
+        const goal = open ? size / 2 * (mark.classList.contains('down') ? .9 : 1) : 0, pull = open ? 15 : 19;
+        for (let rest = Math.min(48,time); rest > 0; rest -= 8) {
+          const t = Math.min(8,rest) / 1000;
+          speed += ((goal - radius) * pull * pull - 2 * pull * speed) * t;
+          radius = Math.max(0,radius + speed * t);
+        }
+        if (!open && radius < .6) { shut();return false; }
+        const still = Math.abs(goal - radius) < .05 && Math.abs(speed) < 1;
+        if (still) { radius = goal;speed = 0; }
+        mark.classList.toggle('wide',radius * zoom > 18);
+        const at = v => v / zoom;
+        face.style.clipPath = `path(evenodd,"${circle(at(rx-left),at(ry-top),+radius.toFixed(2))}${open ? circle(at(x-left),at(y-top),3) : ''}")`;
+        face.style.visibility = 'visible';
+        return !still;
+      }
+    };
+  })();
   function hide() {
     visible=false;
     root.classList.remove('ip-point');
     mark.classList.remove('active','down','on-project');
+    lens?.shut();
     cancelAnimationFrame(frame);
     frame=0;
   }
@@ -745,17 +820,23 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
       const link=under.closest(links);
       mark.classList.toggle('active',!!link);
       mark.classList.toggle('on-project',!!link && link.matches(projects));
+      lens?.look(under,link);
     }
     const lag=mark.classList.contains('on-project') ? 32 : 76;
-    const a=1-Math.exp(-Math.max(0,time-last)/lag);
+    const passed=Math.max(0,time-last), a=1-Math.exp(-passed/lag);
     last=time;
     rx+=(x-rx)*a; ry+=(y-ry)*a;
-    if (Math.hypot(x-rx,y-ry)<.12) { rx=x; ry=y }
-    else frame=requestAnimationFrame(paint);
+    let moving=true;
+    if (Math.hypot(x-rx,y-ry)<.12) { rx=x; ry=y; moving=false }
     move(ring,rx,ry);
+    if (lens?.step(passed)) moving=true;
+    if (moving && !frame) frame=requestAnimationFrame(paint);
   }
   function queue() {
-    if (!frame) frame=requestAnimationFrame(paint);
+    if (frame) return;
+    // After a pause the first step counts as one frame, not as the whole pause.
+    last=performance.now()-8;
+    frame=requestAnimationFrame(paint);
   }
   function refresh() {
     if (!visible) return;
@@ -782,7 +863,7 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   document.addEventListener('pointerover',track,{passive:true,capture:true});
   document.addEventListener('pointerdown',e=>{
     if (e.pointerType!=='mouse') return hide();
-    if (visible && e.button===0) mark.classList.add('down');
+    if (visible && e.button===0) { mark.classList.add('down');refresh(); }
   },true);
   window.addEventListener('pointerup',()=>{mark.classList.remove('down');refresh()},true);
   document.addEventListener('pointerout',e=>{if(!e.relatedTarget)hide()},true);
