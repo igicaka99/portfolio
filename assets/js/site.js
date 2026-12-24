@@ -456,7 +456,7 @@ let was=!1,tm=0;
 const fitVeil=()=>{if(was)place()};
 addEventListener("resize",fitVeil,{passive:true});
 window.visualViewport?.addEventListener("resize",fitVeil,{passive:true});
-new MutationObserver(()=>{const on=H.classList.contains("lb-open");if(on&&!was){clearTimeout(tm);place()}if(!on&&was){clearTimeout(tm);tm=setTimeout(()=>{H.classList.contains("lb-open")||(fl.style.height="0px")},520)}was=on}).observe(H,{attributes:!0,attributeFilter:["class"]})})();
+new MutationObserver(()=>{const on=H.classList.contains("lb-open")||H.classList.contains("mp-open");if(on&&!was){clearTimeout(tm);place()}if(!on&&was){clearTimeout(tm);tm=setTimeout(()=>{H.classList.contains("lb-open")||H.classList.contains("mp-open")||(fl.style.height="0px")},520)}was=on}).observe(H,{attributes:!0,attributeFilter:["class"]})})();
 
 /* "cover" transition: a block slides up over the screen before it, which holds in place (sticky), dims and steps back — the same idea as
    the hero on the home page. Project pages: the contact block covers the end of the project. Home: About covers the work + logo band,
@@ -791,4 +791,75 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   window.addEventListener('blur',hide);
   window.addEventListener('pagehide',hide);
   fine.addEventListener('change',hide);
+})();
+
+/* Phones: switch the section overlap on only near the meeting point, and
+   start it afresh whenever the page comes back from the browser's cache. */
+;(() => {
+  const next = [['.work.catalogue','.about'],['.about','.services']]
+    .map(pair => pair.map(name => document.querySelector('.home-page main > ' + name)))
+    .filter(pair => pair[0] && pair[1]);
+  if (!next.length || !window.IntersectionObserver) return;
+  const marks = next.map(([held,incoming]) => {
+    const mark = document.createElement('i');
+    mark.setAttribute('aria-hidden','true');
+    mark.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none';
+    incoming.append(mark);
+    return {mark,held};
+  });
+  const near = new IntersectionObserver(entries => {
+    for (const entry of entries)
+      marks.find(m => m.mark === entry.target).held.classList.toggle('meet',entry.isIntersecting);
+  },{rootMargin:'120% 0px 120% 0px'});
+  const start = () => marks.forEach(m => {
+    const top = m.mark.getBoundingClientRect().top;
+    m.held.classList.toggle('meet',top > -1.2 * innerHeight && top < 2.2 * innerHeight);
+    near.observe(m.mark);
+  });
+  start();
+  addEventListener('pageshow',event => {
+    if (!event.persisted) return;
+    near.disconnect();
+    marks.forEach(m => m.held.classList.remove('meet'));
+    requestAnimationFrame(() => requestAnimationFrame(start));
+  });
+})();
+
+/* Phones: once the page is ready, fetch and decode the pictures below in order,
+   so a fast flick never runs into empty frames. */
+;(() => {
+  if (!matchMedia('(max-width:809px)').matches || navigator.connection?.saveData) return;
+  const idle = window.requestIdleCallback ? f => requestIdleCallback(f,{timeout:1500}) : f => setTimeout(f,200);
+  const run = () => {
+    const queue = [...document.querySelectorAll('main img[loading="lazy"]')];
+    const step = () => {
+      const img = queue.shift();
+      if (!img) return;
+      const go = () => idle(step);
+      if (img.complete && img.naturalWidth) return step();
+      img.addEventListener('load',go,{once:true});
+      img.addEventListener('error',go,{once:true});
+      img.loading = 'eager';
+    };
+    idle(step);
+  };
+  if (document.readyState === 'complete') run(); else addEventListener('load',run,{once:true});
+})();
+
+/* The browser's own bars take the viewer's tone while it is open. */
+;(() => {
+  const root = document.documentElement;
+  const tint = document.querySelector('meta[name="theme-color"]');
+  if (!tint) return;
+  let before = null;
+  new MutationObserver(() => {
+    const open = root.classList.contains('lb-open') || root.classList.contains('mp-open');
+    if (open && before === null) {
+      before = tint.content;
+      tint.content = getComputedStyle(root).getPropertyValue('--veil-tone').trim();
+    } else if (!open && before !== null) {
+      tint.content = before;
+      before = null;
+    }
+  }).observe(root,{attributes:true,attributeFilter:['class']});
 })();
