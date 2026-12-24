@@ -869,7 +869,8 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
 })();
 
 /* Phones: pictures and text blocks glide in as they arrive and ease away as
-   they leave, in both directions. A fast flick gets a shorter move. */
+   they leave, in both directions. During a fast flick nothing animates: the
+   blocks are simply there, and the effect returns when the page slows down. */
 ;(() => {
   const phone = matchMedia('(max-width:809px)');
   if (!phone.matches || !window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -893,16 +894,32 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
     if (now - time < 12) return;
     speed = Math.abs(scrollY - y) / (now - time);
     y = scrollY;time = now;
+    if (speed > 1.9 && !fast) fast = true;
+    if (fast) { clearTimeout(rest);rest = setTimeout(settle,140); }
   },{passive:true});
+  let fast = false, rest = 0;
+  // Ready the blocks that are now off screen for their next arrival.
+  const settle = () => {
+    fast = false;
+    const now = units.map(el => el.getBoundingClientRect());
+    units.forEach((el,i) => {
+      el.classList.remove('quick');
+      const above = now[i].bottom < 0, below = now[i].top > innerHeight;
+      if (above || below) { el.classList.remove('on');el.classList.toggle('up',above); }
+    });
+  };
   const place = (el,seen,height,top) => {
     const on = el.classList.contains('on');
     const next = on ? seen > Math.min(70,height * .2) : seen > Math.min(96,height * .28);
+    if (fast) {
+      if (seen > 0 && !on) el.classList.add('quick','on');
+      return;
+    }
     if (next === on) return;
-    el.classList.toggle('quick',speed > 2.6 && performance.now() - time < 120);
     if (!next) el.classList.toggle('up',top < innerHeight / 3);
     el.classList.toggle('on',next);
   };
-  const steps = Array.from({length:21},(_,i) => i / 20);
+  const steps = [0,.05,.12,.2,.28,.4];
   const io = new IntersectionObserver(entries => {
     for (const e of entries) place(e.target,e.isIntersecting ? e.intersectionRect.height : 0,e.boundingClientRect.height,e.boundingClientRect.top);
   },{rootMargin:'-62px 0px -4% 0px',threshold:steps});
