@@ -955,7 +955,7 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
     if (side) { lines(side,side.children);side.classList.add('gl-text','gl-bare');units.push(side); }
   }
   if (!units.length) return;
-  let boxes = [], frame = 0;
+  let boxes = [], frame = 0, was = scrollY, when = 0, pace = 0;
   const measure = () => {
     boxes = units.map(el => {
       let top = 0, node = el;
@@ -965,15 +965,22 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   };
   const update = first => {
     frame = 0;
-    const y = scrollY, h = innerHeight;
+    const y = scrollY, h = innerHeight, now = performance.now(), gap = now - when;
+    pace = gap > 0 && gap < 90 ? pace * .5 + (y - was) / gap * .5 : 0;
+    was = y;when = now;
+    // At speed a block sets off a little before its edge shows, so there is
+    // never an empty place to fill. Its layer is ready one screen ahead.
+    const lead = Math.min(170,Math.abs(pace) * 110), down = pace >= 0;
     units.forEach((el,i) => {
       const {top,height} = boxes[i], bottom = top + height, c = el.classList;
       if (!height) return;
-      if (top >= y + h + 8) { if (!c.contains('gl-below')) { c.remove('gl-on','gl-above');c.add('gl-below'); } }
-      else if (bottom <= y + 40) { if (!c.contains('gl-above')) { c.remove('gl-on','gl-below');c.add('gl-above'); } }
-      else if (!c.contains('gl-on') && (first || (top < y + h - Math.min(56,height * .3) && bottom > y + 62 + Math.min(56,height * .3)))) {
+      c.toggle('gl-near',top < y + h * 2 && bottom > y - h);
+      if (top >= y + h + 8 && (!down || top >= y + h + 190)) { if (!c.contains('gl-below')) { c.remove('gl-on','gl-above');c.add('gl-below'); } }
+      else if (bottom <= y + 40 && (down || bottom <= y - 190)) { if (!c.contains('gl-above')) { c.remove('gl-on','gl-below');c.add('gl-above'); } }
+      else if (!c.contains('gl-on') && (first || (top < y + h - Math.min(34,height * .3) + (down ? lead : 0) && bottom > y + 64 - (down ? 0 : lead)))) {
         if (first) { c.remove('gl-below','gl-above');return void c.add('gl-on','gl-still'); }
         c.remove('gl-still');
+        c.toggle('gl-back',c.contains('gl-above'));
         c.add('gl-on');
         c.remove('gl-below','gl-above');
       }
@@ -1036,19 +1043,21 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   const root = document.documentElement, view = window.visualViewport;
   const LAG = 54, SHARE = .97, TOP = 2.2, FALL = 560, DRAG = .0004, STEP = 2.8;
   let mode = '', x0 = 0, y0 = 0, base = 0, goal = 0, pos = 0, wrote = 0, speed = 0;
-  let held = false, frame = 0, last = 0, caught = false, off = false, trail = [], slow = 0, seen = 0;
-  const limit = () => Math.max(0,root.scrollHeight - innerHeight);
+  let held = false, frame = 0, last = 0, caught = false, off = false, trail = [], slow = 0, seen = 0, brake = false, end = 0;
+  const sideways = '.kaylaka-strip,.mk-row';
+  const measure = () => { end = Math.max(0,root.scrollHeight - innerHeight); };
+  const limit = () => end;
   const clamp = v => Math.max(0,Math.min(limit(),v));
   const mine = target => !off && phone.matches && !calm.matches && !(view && view.scale > 1.01) &&
     !root.classList.contains('lb-open') && !root.classList.contains('mp-open') &&
     !(target instanceof Element && target.closest('.lb,.fb,.mp,input,textarea,select,[contenteditable]'));
   function halt() {
     cancelAnimationFrame(frame);
-    frame = 0;speed = 0;
+    frame = 0;speed = 0;brake = false;
   }
   function tick(now) {
     frame = 0;
-    const gap = now - last, time = Math.min(40,Math.max(1,gap));
+    const gap = now - last, time = Math.min(24,Math.max(1,gap));
     last = now;
     // Someone else moved the page (a link, the back button): step aside.
     if (Math.abs(scrollY - wrote) > 3) { halt();mode = held ? 'native' : '';return; }
@@ -1059,14 +1068,14 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
     }
     if (!held && speed) {
       const before = speed;
-      speed = speed * Math.exp(-time / FALL) - Math.sign(speed) * DRAG * time;
+      speed = speed * Math.exp(-time / (brake ? 30 : FALL)) - Math.sign(speed) * DRAG * time;
       if (before * speed <= 0) speed = 0;
       goal = clamp(goal + (before + speed) / 2 * time);
       if (goal === 0 || goal === limit()) speed = 0;
     }
     const most = STEP * time, want = (goal - pos) * (1 - Math.exp(-time / LAG));
     pos += Math.max(-most,Math.min(most,want));
-    const rest = !held && !speed && Math.abs(goal - pos) < .6;
+    const rest = !held && !speed && Math.abs(goal - pos) < .8;
     if (rest) pos = goal;
     scrollTo({top:pos,behavior:'instant'});
     wrote = scrollY;
@@ -1080,10 +1089,14 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   }
   document.addEventListener('touchstart',e => {
     caught = !!frame && Math.abs(speed) > .12;
-    halt();
-    held = false;
     mode = e.touches.length === 1 && mine(e.target) ? 'ask' : 'native';
-    if (mode !== 'ask') return;
+    held = false;
+    if (mode !== 'ask') return halt();
+    // A finger on a moving page brakes it softly. The next flick takes over
+    // from that speed, so there is no dead stop between two swipes.
+    brake = true;
+    goal = pos + (goal - pos) * .35;
+    measure();
     x0 = e.touches[0].clientX;y0 = e.touches[0].clientY;
     trail = [];
   },{passive:true,capture:true});
@@ -1093,10 +1106,13 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
     if (e.touches.length > 1 || !e.cancelable) { mode = 'native';held = false;return; }
     if (mode === 'ask') {
       const dx = x - x0, dy = y - y0;
-      if (!dx && !dy) return;
-      if (Math.abs(dx) > Math.abs(dy) || (dy > 0 && scrollY <= 0)) { mode = 'native';return; }
-      mode = 'own';held = true;
-      y0 = y;base = goal = pos = wrote = scrollY;
+      const strip = e.target instanceof Element && e.target.closest(sideways);
+      if (!dy && !(dx && strip)) return void (strip || e.preventDefault());
+      if ((strip && Math.abs(dx) > Math.abs(dy)) || (dy > 0 && scrollY <= 0)) { halt();mode = 'native';return; }
+      const carry = frame && speed * dy < 0 ? speed * LAG : 0;
+      mode = 'own';held = true;brake = false;
+      if (!frame) pos = wrote = scrollY;
+      y0 = y;speed = 0;goal = base = clamp(pos + carry);
     }
     e.preventDefault();
     goal = clamp(base + (y0 - y) * SHARE);
@@ -1113,6 +1129,7 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
       // A finger that stopped before lifting leaves no momentum.
       speed = span > 0 && e.timeStamp - b[0] < 75 ? (a[1] - b[1]) / span : 0;
       if (Math.abs(speed) < .08) speed = 0;
+      brake = false;
       // Soft ceiling: a normal flick is untouched, a hard one is held back.
       speed = TOP * Math.tanh(speed / TOP);
       run();
