@@ -70,8 +70,8 @@
   const credit = page.querySelector('.credit');
   if (!notes || !credit) return;
   const phone = matchMedia('(max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px)');
-  // Inline images on phones, keyboard-accessible gallery on desktop.
-  const art = [...page.querySelectorAll('[data-lb]')].map(node => ({
+  // Project images stay inline on phones. Logo tiles open the viewer at every size.
+  const art = [...page.querySelectorAll('[data-lb]:not([data-lbg="logo"])')].map(node => ({
     node, controls: ['role','tabindex','aria-haspopup','aria-label']
       .filter(name => node.hasAttribute(name)).map(name => [name,node.getAttribute(name)])
   }));
@@ -96,7 +96,7 @@
   });
   const arrange = () => {
     if (phone.matches) {
-      document.querySelector('.lb.on .x')?.click();
+      document.querySelector('.lb.on:not(.logo) .x')?.click();
       for (const {node,controls} of art)
         for (const [name] of controls) node.removeAttribute(name);
       if (action && !below) (spreads || page.querySelector('.p-intro')).append(action);
@@ -349,7 +349,7 @@ const displayCase = (slide, src, id) => {
   };
   image.src = full;
 };
-const q=(u,y=0)=>{clearTimeout(swapTimer);const id=++revision;h=(u+f.length)%f.length;const c=f[h];t.classList.remove("ready"),w("img",T).forEach(A=>A.classList.remove("ready")),x();const k=!I.classList.contains("case-view")&&!d&&innerWidth*devicePixelRatio<=1700&&c.lbm?c.lbm:c.src,F=()=>{I.classList.toggle("social-art",!!c.el.closest(".panel.social")),I.classList.toggle("multi",!!c.set),c.set?(T.innerHTML=c.set.map(A=>`<img src="${A}" alt="">`).join(""),w("img",T).forEach(W),t.removeAttribute("src")):(T.innerHTML="",t.alt=c.alt||"",t.style.width=v?c.lw:"",I.classList.contains("case-view")?displayCase(c,k,id):(t.src=k,W(t)))};if(y?swapTimer=setTimeout(F,85):F(),s.textContent=`${String(h+1).padStart(2,"0")} / ${String(f.length).padStart(2,"0")}`,v&&i){const A=()=>{const[j,Z]=(c.alt||"").split(" \u2014 ");i.innerHTML="";const st=document.createElement("b");if(st.textContent=j,i.append(st),Z){const ut=document.createElement("i");ut.textContent="\xB7";const rt=document.createElement("span");rt.textContent=Z,i.append(ut,rt)}S(),i.classList.remove("swap")};i.classList.add("swap"),setTimeout(A,y?160:0)}},L=u=>{const y={el:u,src:u.dataset.lb,lbm:u.dataset.lbm,alt:u.dataset.alt,lw:u.dataset.lw,bb:+u.dataset.bb||0},c=u.dataset.lbset?u.dataset.lbset.split(","):null;return c?l.matches?c.map(k=>({el:u,src:k,lbm:k,alt:u.dataset.alt})):[{...y,set:c}]:[y]},C=u=>{I.classList.toggle("case-view",u.dataset.lbg==="case");v=u.dataset.lbg==="logo",d=!v&&l.matches,f=r.filter(y=>y.dataset.lbg===u.dataset.lbg).flatMap(L),I.classList.toggle("logo",v),I.classList.toggle("det",d),I.classList.toggle("social",u.dataset.lbg==="social"),I.classList.toggle("single",f.length<2),I.classList.add("vis"),q(f.findIndex(y=>y.el===u)),I.classList.add("on"),b=!0,O.classList.add("lb-open"),Y?.stop();try{history.pushState({lb:1},"")}catch{}},B=()=>{revision++;clearTimeout(swapTimer);I.classList.remove("on"),b=!1,O.classList.remove("lb-open"),Y?.start(),setTimeout(()=>{b||(t.removeAttribute("src"),T.innerHTML="",I.classList.remove("multi","vis"),x())},450)},R=()=>{history.state?.lb?history.back():B()};addEventListener("popstate",()=>{b&&B()}),r.forEach(u=>u.addEventListener("click",y=>{if(u.closest(".gallery-first"))return;u.dataset.lbg==="det"&&!l.matches||(y.preventDefault(),C(u))})),p(".x",I).addEventListener("click",u=>{u.stopPropagation(),R()}),p(".pv",I).addEventListener("click",u=>{u.stopPropagation(),q(h-1,-1)}),p(".nx",I).addEventListener("click",u=>{u.stopPropagation(),q(h+1,1)}),I.addEventListener("click",u=>{(d||I.classList.contains("case-view"))&&u.target.tagName==="IMG"||R()}),addEventListener("keydown",u=>{b&&(u.key==="Escape"&&R(),u.key==="ArrowRight"&&f.length>1&&q(h+1,1),u.key==="ArrowLeft"&&f.length>1&&q(h-1,-1))});
+const q=(u,y=0)=>{clearTimeout(swapTimer);const id=++revision;h=(u+f.length)%f.length;const c=f[h];t.classList.remove("ready"),w("img",T).forEach(A=>A.classList.remove("ready")),x();const k=!I.classList.contains("case-view")&&!d&&innerWidth*devicePixelRatio<=1700&&c.lbm?c.lbm:c.src,F=()=>{I.classList.toggle("social-art",!!c.el.closest(".panel.social")),I.classList.toggle("multi",!!c.set),c.set?(T.innerHTML=c.set.map(A=>`<img src="${A}" alt="">`).join(""),w("img",T).forEach(W),t.removeAttribute("src")):(T.innerHTML="",t.alt=c.alt||"",t.style.width=v?c.lw:"",I.classList.contains("case-view")?displayCase(c,k,id):(t.src=k,W(t)))};if(y?swapTimer=setTimeout(F,85):F(),s.textContent=`${String(h+1).padStart(2,"0")} / ${String(f.length).padStart(2,"0")}`,v&&i){const A=()=>{const[j,Z]=(c.alt||"").split(" \u2014 ");i.innerHTML="";const st=document.createElement("b");if(st.textContent=j,i.append(st),Z){const ut=document.createElement("i");ut.textContent="\xB7";const rt=document.createElement("span");rt.textContent=Z,i.append(ut,rt)}S(),i.classList.remove("swap")};i.classList.add("swap"),setTimeout(A,y?160:0)}},L=u=>{const y={el:u,src:u.dataset.lb,lbm:u.dataset.lbm,alt:u.dataset.alt,lw:u.dataset.lw,bb:+u.dataset.bb||0},c=u.dataset.lbset?u.dataset.lbset.split(","):null;return c?l.matches?c.map(k=>({el:u,src:k,lbm:k,alt:u.dataset.alt})):[{...y,set:c}]:[y]},C=u=>{I.classList.toggle("case-view",u.dataset.lbg==="case");v=u.dataset.lbg==="logo",d=!v&&l.matches,f=r.filter(y=>y.dataset.lbg===u.dataset.lbg).flatMap(L),I.classList.toggle("logo",v),I.classList.toggle("det",d),I.classList.toggle("social",u.dataset.lbg==="social"),I.classList.toggle("single",f.length<2),I.classList.add("vis"),q(f.findIndex(y=>y.el===u)),I.classList.add("on"),b=!0,O.classList.add("lb-open"),Y?.stop();try{history.pushState({lb:1},"")}catch{}},B=()=>{revision++;clearTimeout(swapTimer);I.classList.remove("on"),b=!1,O.classList.remove("lb-open"),Y?.start(),setTimeout(()=>{b||(t.removeAttribute("src"),T.innerHTML="",I.classList.remove("multi","vis"),x())},450)},R=()=>{history.state?.lb?history.back():B()};addEventListener("popstate",()=>{b&&B()}),r.forEach(u=>u.addEventListener("click",y=>{if(u.dataset.lbg!=="logo"&&u.closest(".gallery-first"))return;u.dataset.lbg==="det"&&!l.matches||(y.preventDefault(),C(u))})),p(".x",I).addEventListener("click",u=>{u.stopPropagation(),R()}),p(".pv",I).addEventListener("click",u=>{u.stopPropagation(),q(h-1,-1)}),p(".nx",I).addEventListener("click",u=>{u.stopPropagation(),q(h+1,1)}),I.addEventListener("click",u=>{(d||I.classList.contains("case-view"))&&u.target.tagName==="IMG"||R()}),addEventListener("keydown",u=>{b&&(u.key==="Escape"&&R(),u.key==="ArrowRight"&&f.length>1&&q(h+1,1),u.key==="ArrowLeft"&&f.length>1&&q(h-1,-1))});
 /* Project viewer. The stage fills the viewport, so the existing touch zoom
    and mouse zoom share an origin and the same bounds. */
 if (document.querySelector('.project.case')) {
@@ -639,12 +639,12 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   const buttons = [...project.querySelectorAll('[data-lb]')];
   for (const button of buttons) {
     button.addEventListener('keydown', event => {
-      if (button.closest('.gallery-first') || (event.key !== 'Enter' && event.key !== ' ')) return;
+      if (!button.hasAttribute('aria-haspopup') || (event.key !== 'Enter' && event.key !== ' ')) return;
       event.preventDefault();
       button.click();
     });
     button.addEventListener('click', () => {
-      if (button.closest('.gallery-first')) return;
+      if (!view.classList.contains('on')) return;
       trigger = button;
       close.focus({preventScroll:true});
     });
@@ -1068,6 +1068,74 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
     cancelAnimationFrame(frame);
     frame = 0;speed = 0;brake = false;
   }
+  // Recognise a deliberate right swipe on the page. Horizontal galleries
+  // keep their own controls. In the logo viewer only the left edge goes back.
+  const touchUI = matchMedia('(pointer:coarse)');
+  let back = null, cue;
+  function resetBack() {
+    if (back?.tracking) cue.classList.remove('tracking');
+    back = null;
+  }
+  function beginBack(event) {
+    resetBack();
+    if (!touchUI.matches || event.touches.length !== 1 || view?.scale > 1.01) return;
+    const target = event.target;
+    if (!(target instanceof Element) || target.closest(sideways + ',.fb,input,textarea,select,[contenteditable],video')) return;
+    const {clientX:x,clientY:y} = event.touches[0];
+    const dialog = target.closest('.lb.on,.mp.on');
+    const edge = x <= Math.min(72,innerWidth * .18);
+    if (dialog && (!edge || dialog.classList.contains('zoomed'))) return;
+    const close = dialog?.querySelector('.x,.mp-x');
+    const previous = window.navigation?.canGoBack ??
+      (history.length > 1 && document.referrer.startsWith(location.origin + '/'));
+    const fallback = document.querySelector('.nav .nback');
+    if (!close && !previous && !fallback) return;
+    back = {x,y,close,previous,fallback,tracking:false,
+      distance:edge ? 60 : Math.min(120,innerWidth * .26)};
+  }
+  function moveBack(event) {
+    if (!back) return;
+    if (event.touches.length !== 1 || !event.cancelable || view?.scale > 1.01) return resetBack();
+    const dx = event.touches[0].clientX - back.x;
+    const dy = Math.abs(event.touches[0].clientY - back.y);
+    if (!back.tracking) {
+      if (Math.max(Math.abs(dx),dy) < 8) return;
+      if (dx <= dy * 1.6) return resetBack();
+      halt();
+      mode = 'native';
+      back.tracking = true;
+      if (!cue) {
+        cue = document.createElement('span');
+        cue.className = 'back-cue';
+        cue.setAttribute('aria-hidden','true');
+        cue.textContent = '←';
+        document.body.append(cue);
+      }
+      cue.style.top = Math.max(70,Math.min(innerHeight - 70,back.y)) + 'px';
+      cue.classList.add('tracking');
+    }
+    // Claim only a confirmed horizontal drag. A native back gesture
+    // that takes over sends touchcancel and never commits this action.
+    event.preventDefault();
+    const progress = Math.max(0,Math.min(1,dx/back.distance));
+    cue.style.setProperty('--progress',progress);
+  }
+  function finishBack(event) {
+    const gesture = back;
+    resetBack();
+    if (!gesture?.tracking || event.type !== 'touchend' || !event.cancelable || event.touches.length) return;
+    const dx = event.changedTouches[0].clientX - gesture.x;
+    const dy = Math.abs(event.changedTouches[0].clientY - gesture.y);
+    event.preventDefault();
+    if (gesture.close) event.stopPropagation();
+    if (dx < gesture.distance || dx < dy * 1.6 || view?.scale > 1.01) return;
+    if (gesture.close) gesture.close.click();
+    else if (gesture.previous) history.back();
+    else location.replace(gesture.fallback.href);
+  }
+  addEventListener('pagehide',resetBack);
+  addEventListener('popstate',resetBack);
+  addEventListener('blur',resetBack);
   function tick(now) {
     frame = 0;
     const gap = now - last, time = Math.min(24,Math.max(1,gap));
@@ -1103,6 +1171,7 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
     frame = requestAnimationFrame(tick);
   }
   document.addEventListener('touchstart',e => {
+    beginBack(e);
     caught = !!frame && Math.abs(speed) > .12;
     mode = e.touches.length === 1 && mine(e.target) ? 'ask' : 'native';
     held = false;
@@ -1116,14 +1185,15 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
     trail = [];
   },{passive:true,capture:true});
   document.addEventListener('touchmove',e => {
+    moveBack(e);
     if (mode === 'native' || !mode) return;
     const touch = e.touches[0], x = touch.clientX, y = touch.clientY;
     if (e.touches.length > 1 || !e.cancelable) { mode = 'native';held = false;return; }
     if (mode === 'ask') {
       const dx = x - x0, dy = y - y0;
-      const strip = e.target instanceof Element && e.target.closest(sideways);
-      if (!dy && !(dx && strip)) return void (strip || e.preventDefault());
-      if ((strip && Math.abs(dx) > Math.abs(dy)) || (dy > 0 && scrollY <= 0)) { halt();mode = 'native';return; }
+      if (Math.abs(dx) > Math.abs(dy) || (dy > 0 && scrollY <= 0)) { halt();mode = 'native';return; }
+      if (!dy) return;
+      resetBack();
       const carry = frame && speed * dy < 0 ? speed * LAG : 0;
       mode = 'own';held = true;brake = false;
       if (!frame) pos = wrote = scrollY;
@@ -1136,6 +1206,7 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
     run();
   },{passive:false,capture:true});
   function release(e) {
+    finishBack(e);
     if (mode === 'ask' && caught && e.type === 'touchend' && e.cancelable) e.preventDefault();
     if (mode === 'own' && !e.touches.length) {
       held = false;
