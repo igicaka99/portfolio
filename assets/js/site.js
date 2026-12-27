@@ -78,6 +78,9 @@
   const action = notes.querySelector('.flip-open');
   const spreads = page.querySelector(':scope > .row');
   const invitation = page.querySelector('.va-print .invitation');
+  const stationery = invitation && page.querySelector('.p-visual .col.stack');
+  const logo = stationery?.querySelector('.va-logo');
+  const logoLabel = logo?.nextElementSibling;
   // Two deliverables in one case: each text sits under its own artwork.
   const pair = page.parentNode.matches('[data-case="leader-consulting"],[data-case="dp-dreams"]');
   // Elsewhere every caption stays right under its own picture.
@@ -99,7 +102,8 @@
       if (action && !below) (spreads || page.querySelector('.p-intro')).append(action);
       // A second view of the same original, only on the single-column layout.
       if (invitation && !invitation.firstChild) {
-        const image = invitation.previousElementSibling.cloneNode(false);
+        if (logo && logoLabel) stationery.prepend(logo,logoLabel);
+        const image = page.querySelector('.va-menu img').cloneNode(false);
         image.alt = invitation.dataset.alt;
         invitation.append(image);
       }
@@ -120,6 +124,7 @@
         for (const [name,value] of controls) node.setAttribute(name,value);
       for (const {marker, node} of slots) marker.after(node);
       invitation?.replaceChildren();
+      if (logo && logoLabel) stationery.append(logo,logoLabel);
       second.remove();
       notes.classList.remove('unit');
       page.classList.remove('gallery-first','arranged');
@@ -129,12 +134,12 @@
   phone.addEventListener('change', arrange);
 })();
 
-// Give each incoming image one small lift. Artwork is visible by default,
-// including on history restoration, rapid reverse scroll and reduced motion.
+// Wide landscape phones keep the small lift. At 809px and below the
+// glide controller owns the same properties, including the image zoom.
 (() => {
   const page = document.querySelector('.project.case');
   if (!page || !window.IntersectionObserver || !Element.prototype.animate) return;
-  const motion = matchMedia('(prefers-reduced-motion:no-preference)');
+  const motion = matchMedia('(min-width:810px) and (prefers-reduced-motion:no-preference)');
   const active = new Set();
   // During flings leave images in their final state. No layout reads or
   // extra animation frames are needed to sample the native scroll.
@@ -170,7 +175,7 @@
     if (!motion.matches || !page.querySelector('.gallery-first')) return;
     lastY = scrollY;
     addEventListener('scroll',sample,{passive:true});
-    for (const el of page.querySelectorAll('.fig:not(.va-print), .va-print>img, .invitation, .tile, .book'))
+    for (const el of page.querySelectorAll('.fig:not(.va-print), .va-menu, .invitation, .tile, .book'))
       if (!el.closest('.panel.social')) observer.observe(el);
   };
   watch();
@@ -930,9 +935,12 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
    from below or from above, at any scroll speed. Positions come from the
    layout, not from the moving boxes. A block is only put back once it has left
    the screen completely, so nothing on screen can ever blink. */
-;(() => {
+;(function initGlide() {
   const phone = matchMedia('(max-width:809px)');
-  if (!phone.matches) return;
+  if (!phone.matches) {
+    phone.addEventListener('change',initGlide,{once:true});
+    return;
+  }
   const page = document.querySelector('.case > .gallery-first, .case > .wrap');
   const units = [];
   const lines = (box,list) => [...list].forEach((el,i) => {
@@ -940,7 +948,7 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
     el.style.setProperty('--i',Math.min(i,6));
   });
   if (page) {
-    for (const el of page.querySelectorAll('.panel.social,.catalogue-spreads,.book,.fig,.tile'))
+    for (const el of page.querySelectorAll('.panel.social,.catalogue-spreads,.book,.fig:not(.va-print),.va-menu,.invitation,.tile'))
       if (!units.some(unit => unit.contains(el))) units.push(el);
     units.forEach(el => el.classList.add('gl-pic'));
     for (const el of page.querySelectorAll('.case-info')) {
@@ -948,7 +956,7 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
       el.classList.add('gl-text');
       units.push(el);
     }
-    for (const el of page.querySelectorAll('.flip-open,.swatches,.row .capt')) { el.classList.add('gl-small');units.push(el); }
+    for (const el of page.querySelectorAll('.flip-open,.swatches,.row .capt,.piece-label')) { el.classList.add('gl-small');units.push(el); }
   } else {
     for (const el of document.querySelectorAll('.work.catalogue .list .item')) { el.classList.add('gl-card');units.push(el); }
     const side = document.querySelector('.work.catalogue .side');
@@ -968,32 +976,37 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
     const y = scrollY, h = innerHeight, now = performance.now(), gap = now - when;
     pace = gap > 0 && gap < 90 ? pace * .5 + (y - was) / gap * .5 : 0;
     was = y;when = now;
-    // At speed a block sets off a little before its edge shows, so there is
-    // never an empty place to fill. Its layer is ready one screen ahead.
-    const lead = Math.min(170,Math.abs(pace) * 110), down = pace >= 0;
+    // Prewarm only the next strip of artwork. Reset beyond the actual
+    // viewport so a short change of direction cannot replay the entrance.
+    const lead = Math.min(235,Math.abs(pace) * 135), down = pace >= 0;
+    const edge = y + h, buffer = Math.min(320,h * .48);
     units.forEach((el,i) => {
       const {top,height} = boxes[i], bottom = top + height, c = el.classList;
       if (!height) return;
-      c.toggle('gl-near',top < y + h * 2 && bottom > y - h);
-      if (top >= y + h + 8 && (!down || top >= y + h + 190)) { if (!c.contains('gl-below')) { c.remove('gl-on','gl-above');c.add('gl-below'); } }
-      else if (bottom <= y + 40 && (down || bottom <= y - 190)) { if (!c.contains('gl-above')) { c.remove('gl-on','gl-below');c.add('gl-above'); } }
-      else if (!c.contains('gl-on') && (first || (top < y + h - Math.min(34,height * .3) + (down ? lead : 0) && bottom > y + 64 - (down ? 0 : lead)))) {
+      c.toggle('gl-near',top < edge + buffer && bottom > y - buffer);
+      if (top >= edge + (first ? 8 : down ? 260 : 120)) { if (!c.contains('gl-below')) { c.remove('gl-on','gl-above');c.add('gl-below'); } }
+      else if (bottom <= y - (first ? 0 : down ? 120 : 260)) { if (!c.contains('gl-above')) { c.remove('gl-on','gl-below');c.add('gl-above'); } }
+      else if (!c.contains('gl-on') && (first || (top < edge + (down ? lead : 0) && bottom > y - (down ? 0 : lead)))) {
         if (first) { c.remove('gl-below','gl-above');return void c.add('gl-on','gl-still'); }
         c.remove('gl-still');
+        c.toggle('gl-fast',Math.abs(pace) > 1.65);
         c.toggle('gl-back',c.contains('gl-above'));
         c.add('gl-on');
         c.remove('gl-below','gl-above');
       }
     });
   };
-  const queue = () => { if (!frame) frame = requestAnimationFrame(() => update(false)); };
+  const queue = () => { if (phone.matches && !frame) frame = requestAnimationFrame(() => update(false)); };
   measure();
   document.documentElement.classList.add('glide');
   update(true);
   addEventListener('scroll',queue,{passive:true});
   addEventListener('pageshow',() => { measure();queue(); });
   new ResizeObserver(() => { measure();queue(); }).observe(document.querySelector('main'));
-  phone.addEventListener('change',() => document.documentElement.classList.toggle('glide',phone.matches));
+  phone.addEventListener('change',() => {
+    document.documentElement.classList.toggle('glide',phone.matches);
+    if (phone.matches) { measure();update(true); }
+  });
 })();
 
 /* The extra text on a project page unfolds and folds back smoothly. */
@@ -1077,9 +1090,11 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
     pos += Math.max(-most,Math.min(most,want));
     const rest = !held && !speed && Math.abs(goal - pos) < .8;
     if (rest) pos = goal;
-    scrollTo({top:pos,behavior:'instant'});
-    wrote = scrollY;
-    if (rest) return;
+    if (Math.abs(wrote - pos) > .25) {
+      scrollTo({top:pos,behavior:'instant'});
+      wrote = scrollY;
+    }
+    if (rest || (held && Math.abs(goal - pos) < .35)) return;
     frame = requestAnimationFrame(tick);
   }
   function run() {
