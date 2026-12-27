@@ -1341,7 +1341,6 @@ body > nav.nav .prog b {background:currentColor}
   .case .p-visual {min-width:0}
   .case .split .copy {min-width:0}
   .case .row {gap:12px}
-  .case .p-visual .logos {grid-template-columns:repeat(2,minmax(0,1fr))}
   .case .cols.has-stack .col.stack {gap:6px}
 }
 @media (max-width:639px) {
@@ -1392,9 +1391,6 @@ body > nav.nav .prog b {background:currentColor}
   .case .book {overflow:visible}
   .case .book>img {border-radius:var(--rad)}
   .case .row.posters {row-gap:6px}
-}
-@media (min-width:521px) and (max-width:809px) {
-  .case .p-visual .logos {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (min-height:521px) and (max-width:809px) and (prefers-reduced-motion:no-preference) {
   .process {--pin-top:max(68px,calc(50svh - 195px));scroll-margin-top:var(--pin-top)}
@@ -1699,7 +1695,6 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
   .project.case[data-case="short-stories"] .gallery-first :is(.p-visual,.posters,.prints .cols,.posters>.cols:first-child) {
     gap:var(--section-gap)
   }
-  .project.case[data-case="marks-logotypes"] .gallery-first .logos {gap:clamp(18px,5vw,28px)}
   .project.case .gallery-first>.row:has(.flip-open) {gap:clamp(32px,9.2vw,50px)}
   .project.case .gallery-first .row .panel {padding:0}
   .project.case[data-case="bloocare"] .gallery-first .swatches {margin:4px 0 0}
@@ -2027,15 +2022,45 @@ body>.nav .home .rl {font-size:19px;letter-spacing:-.03em}
   .case .gallery-first .cuts,.case .gallery-first .cut {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--frame-gap)}
   .project.case .gallery-first .row>.cuts+.cols {display:none}
   .case .gallery-first .cut .fig {overflow:hidden;border-radius:var(--rad)}
+}
 
-  /* Logos: two across, square tiles, so the set reads as one sheet. */
-  .project.case[data-case="marks-logotypes"] .gallery-first .logos {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .project.case[data-case="marks-logotypes"] .gallery-first .logo .tile {aspect-ratio:1.16}
-  .project.case[data-case="marks-logotypes"] .gallery-first .logo .tile img {width:min(84%,calc(var(--w) * 1.5))}
+/* The collection shares one surface. Keep the optical widths of the individual marks. */
+.case[data-case="marks-logotypes"] .wrap .p-visual .logos {
+  --mark-scale:.80;
+  --cell-ratio:2.06;
+  --rule:1px solid rgb(240 236 228 / 13%);
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:0;
+  border-block:var(--rule);
 }
-@media (min-width:521px) and (max-width:809px) {
-  .project.case[data-case="marks-logotypes"] .gallery-first .logos {grid-template-columns:repeat(3,minmax(0,1fr))}
+.case[data-case="marks-logotypes"] .logo .tile {
+  aspect-ratio:var(--cell-ratio);
+  border-radius:0;
+  background:transparent;
+  transition:background-color .28s ease;
 }
+.case[data-case="marks-logotypes"] .logo .tile img {
+  width:calc(var(--w) * var(--mark-scale));
+}
+@media (min-width:521px) {
+  .case[data-case="marks-logotypes"] .logo:not(:nth-child(3n+1)) {border-left:var(--rule)}
+  .case[data-case="marks-logotypes"] .logo:nth-child(n+4) {border-top:var(--rule)}
+}
+@media (min-width:521px) and (max-width:999px) {
+  .case[data-case="marks-logotypes"] .wrap .p-visual .logos {--mark-scale:.96;--cell-ratio:1.55}
+}
+@media (max-width:520px) {
+  .case[data-case="marks-logotypes"] .wrap .p-visual .logos {
+    --mark-scale:1.06;--cell-ratio:1.27;grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+  .case[data-case="marks-logotypes"] .logo:nth-child(even) {border-left:var(--rule)}
+  .case[data-case="marks-logotypes"] .logo:nth-child(n+3) {border-top:var(--rule)}
+}
+@media (hover:hover) and (pointer:fine) {
+  .case[data-case="marks-logotypes"] .logo .tile:hover {background:rgb(240 236 228 / 4%)}
+}
+.case[data-case="marks-logotypes"] .tile:focus-visible {outline:2px solid currentColor;outline-offset:-4px}
+
 @media (max-width:809px) {
   /* The space here was for an effect phones no longer have. */
   .about .ab-grid {margin-bottom:clamp(20px,7vw,36px)}
@@ -2136,12 +2161,6 @@ body>.nav .home .rl {font-size:19px;letter-spacing:-.03em}
 }
 .kaylaka-strip:focus-visible {outline:2px solid #f0ece4;outline-offset:-3px}
 
-/* Two views of the same website, kept inside the existing service disclosure. */
-.web-example {display:flex;align-items:center;gap:4%;margin:0 auto 36px 60px;max-width:740px}
-.web-example img {display:block;height:auto;border-radius:4px}
-.web-example img:first-child {width:75%}
-.web-example img:last-child {width:21%}
-@media (max-width:809px) {.web-example {margin:0 auto 24px}}
 @media (max-height:620px) {
   .mp .mp-lead {display:block}
 }
