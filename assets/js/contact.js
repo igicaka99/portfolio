@@ -33,12 +33,18 @@
     panel.classList.remove('on');
     document.documentElement.classList.remove('mp-open');
     window.__lenis?.start();
-    trigger.focus({preventScroll:true});
+    const opener = trigger;
     trigger = null;
-    setTimeout(() => { if (!trigger) panel.hidden = true; }, 750);
+    opener.focus({preventScroll:true});
+    setTimeout(() => {
+      if (trigger) return;
+      // The mobile header finishes its visibility transition while the sheet closes.
+      if (panel.contains(document.activeElement)) opener.focus({preventScroll:true});
+      panel.hidden = true;
+    }, 750);
   }
   const close = () => history.state?.mp ? history.back() : hide();
-  document.querySelectorAll('a.ft-mail, a.mail[href^="mailto:"]').forEach(link => link.addEventListener('click', open));
+  document.querySelectorAll('a[data-compose], a.ft-mail, a.mail[href^="mailto:"]').forEach(link => link.addEventListener('click', open));
   find('.mp-x').addEventListener('click', close);
   find('.mp-back').addEventListener('click', close);
   window.addEventListener('popstate', hide);

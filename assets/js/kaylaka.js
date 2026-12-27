@@ -59,11 +59,17 @@
   const phone = matchMedia('(max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px)');
   const strip = document.createElement('div');
   strip.className = 'kaylaka-strip';
+  strip.id = 'kaylaka-posts';
+  strip.tabIndex = 0;
+  strip.setAttribute('role','region');
+  strip.setAttribute('aria-label',document.documentElement.lang.startsWith('bg')
+    ? 'Публикации в социалните мрежи' : 'Social media posts');
   const controls = document.createElement('div');
   controls.className = 'kaylaka-controls';
   const buttons = posts.map((post,i) => {
     const button = document.createElement('button');
     button.type = 'button';
+    button.setAttribute('aria-controls',strip.id);
     button.setAttribute('aria-label',post.dataset.alt || post.querySelector('img').alt);
     button.addEventListener('click',() => {
       const left = post.offsetLeft - (strip.clientWidth - post.offsetWidth) / 2;
@@ -84,6 +90,15 @@
     const index = posts.findIndex(post => center < post.offsetLeft + post.offsetWidth);
     mark(index < 0 ? posts.length - 1 : index);
   },{passive:true});
+
+  strip.addEventListener('keydown',event => {
+    if (event.target !== strip || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const last = posts.length - 1;
+    const target = {ArrowLeft:current-1, ArrowRight:current+1, Home:0, End:last}[event.key];
+    if (!Number.isInteger(target)) return;
+    event.preventDefault();
+    buttons[Math.max(0,Math.min(last,target))].click();
+  });
 
   function arrange() {
     if (strip.isConnected && !phone.matches) {

@@ -407,16 +407,13 @@ html.cvm:not(.phone-hold) .cvr-h{position:relative!important;top:auto!important;
 /* Hero availability (bottom right): slowly turning asterisk */
 .cover .crow .av{display:flex;align-items:center;justify-content:flex-end;gap:9px;white-space:nowrap}
 .cover .crow .av .ast{width:10px;height:10px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;animation:astspin 9s linear infinite}
-.cover .crow .av span{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .5s var(--ease-out)}
-.cover .crow .av:hover span{background-size:100% 1px}
-.cover .crow .av:hover .ast{animation-duration:2.4s}
 @keyframes astspin{to{transform:rotate(360deg)}}
 /* Hero: hovering “Latest —” shows a small preview of that project next to the cursor */
 .npv{position:fixed;left:0;top:0;z-index:40;width:clamp(170px,15vw,240px);aspect-ratio:var(--ar,1.3);border-radius:var(--rad);overflow:hidden;pointer-events:none;opacity:0;transform-origin:0 100%;box-shadow:0 18px 40px -12px rgb(0 0 0/.55),0 0 0 1px rgb(255 255 255/.08);transition:opacity .35s var(--ease),aspect-ratio .45s var(--ease-out);will-change:transform,opacity;background:#151515}
 .npv.on{opacity:1}
 .npv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s var(--ease)}
 .npv img.on{opacity:1}
-@media (max-width:809px){.cover.dkh .crow.bottom .c{display:none}.cover.dkh .crow.bottom .av{justify-content:flex-start;gap:13px;margin-top:-6px}.cover.dkh .crow.bottom .av .ast{width:11px;height:11px;margin-left:1px}}
+@media (max-width:809px){.cover.dkh .crow.bottom .av{justify-content:flex-start;gap:13px;margin-top:-6px}.cover.dkh .crow.bottom .av .ast{width:11px;height:11px;margin-left:1px}}
 
 /* ===== Warm paper, moving film grain, talk button, studio footer ===== */
 /* grain: one viewport-aligned layer per surface, clipped to it and kept under its content (photos stay clean); all layers share position and phase, so there are no seams */
@@ -2101,4 +2098,50 @@ body>.nav .home .rl {font-size:19px;letter-spacing:-.03em}
   }
   .portrait-set figcaption {margin-top:8px;font:400 clamp(11px,3vw,13px)/1.4 var(--mono)}
   .case .gallery-first .row .portrait-set+.capt {margin-top:4px}
+}
+
+/* The availability line is a status. Only the two actions are links. */
+.cover .bottom .work-short {display:none}
+@media (max-width:809px) {
+  .cover.dkh .crow.bottom .c,.cover.dkh .crow.bottom .hcta {
+    display:inline-flex;align-items:center;justify-content:center;min-height:42px;
+    padding:0 18px;border-radius:999px;line-height:1
+  }
+  .cover.dkh .crow.bottom .c {border:1px solid #f0ece473}
+  .cover .bottom .work-long {display:none}
+  .cover .bottom .work-short {display:inline}
+  .cover.dkh .crow.bottom .av {gap:8px}
+}
+@media (max-width:540px) {
+  .cover.dkh .crow.bottom .av {position:absolute;bottom:calc(100% + clamp(8px,2svh,20px));left:50%;transform:translateX(-50%)}
+  .cover.dkh .crow.bottom .c,.cover.dkh .crow.bottom .hcta {min-width:calc(50% - 6px)}
+}
+@media (max-width:540px) and (max-height:650px) {
+  .cover.dkh .mid>.status {margin-top:12px}
+  .home-page .cover.dkh .mid {top:calc(47% - var(--bleed) / 2 - var(--cover-extra) * .47)}
+  .home-page .cover.dkh .tagline.pitch {margin-top:24px}
+}
+.mk-head {align-items:center;flex-wrap:wrap;gap:4px 24px}
+.mk-head a {display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:currentColor}
+.mk-head a:hover {text-decoration-thickness:2px}
+@media (max-width:460px) {.mk-head {flex-direction:column}}
+.mp .fld textarea::placeholder {color:#8c8c8c;opacity:1}
+.mp .mp-priv {color:#8c8c8c;opacity:1;font-size:12px;line-height:1.6}
+.ft-small .legal-lnk {opacity:1}
+.mp .chip {padding-inline:11px;min-height:36px}
+@media (max-width:520px) {
+  .mp .chips {display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .mp .chip {grid-column:span 2;padding-inline:2px;letter-spacing:.02em}
+  .mp .chip:nth-last-child(-n+2) {grid-column:span 3}
+}
+.kaylaka-strip:focus-visible {outline:2px solid #f0ece4;outline-offset:-3px}
+
+/* Two views of the same website, kept inside the existing service disclosure. */
+.web-example {display:flex;align-items:center;gap:4%;margin:0 auto 36px 60px;max-width:740px}
+.web-example img {display:block;height:auto;border-radius:4px}
+.web-example img:first-child {width:75%}
+.web-example img:last-child {width:21%}
+@media (max-width:809px) {.web-example {margin:0 auto 24px}}
+@media (max-height:620px) {
+  .mp .mp-lead {display:block}
 }
