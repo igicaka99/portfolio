@@ -770,6 +770,17 @@ html.contact-edge,html.contact-edge body {background-color:#0c0c0c;transition:no
 html.contact-floor {background-color:#0c0c0c;transition:none}
 @media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
   body:has(>footer.contact)>main {background-color:var(--bg);transition:background-color .9s var(--ease)}
+  /* Safari can sample behind sticky sections below its visible viewport.
+     Only the cards stay pinned. Their paper scrolls with the preceding
+     stack and stops at About, leaving a dark canvas behind the toolbar. */
+  body.home-page:has(>footer.contact)>main:has(>.work.home-pin) {
+    background-color:#0c0c0c;transition:none
+  }
+  .home-page main>.stack:has(+.work.home-pin)::after {
+    content:"";position:absolute;inset:100% 0 auto;height:var(--work-paper);
+    background-color:var(--bg);pointer-events:none
+  }
+  .home-page main>.work.home-pin {background-color:transparent}
   /* Match the browser canvas to the visible sheet, including while
      the compositor is catching up with a fling. Keep the end black. */
   html:not(.contact-edge):has(body>.case-nav),

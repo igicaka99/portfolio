@@ -599,6 +599,11 @@ new MutationObserver(()=>{const on=H.classList.contains("lb-open")||H.classList.
         height = probe?.offsetHeight || innerHeight;
       }
       const stops = sections.map(el => Math.min(0,height - el.offsetHeight));
+      // Keep the paper in document coordinates, independent of the pinned cards.
+      const sheet = work.parentElement;
+      const paperHeight = work.offsetHeight + 'px';
+      if (sheet.style.getPropertyValue('--work-paper') !== paperHeight)
+        sheet.style.setProperty('--work-paper',paperHeight);
       sections.forEach((el,i) => {
         const value = stops[i] + 'px';
         if (el.style.getPropertyValue('--stop') !== value) el.style.setProperty('--stop',value);
@@ -749,7 +754,7 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
       aboutTop <= edge ||
       contactTop <= edge;
     // The address bar reaches the dark sections before the header does.
-    const atBottom = phone.matches && Math.min(aboutTop,contactTop) < innerHeight * .85;
+    const atBottom = phone.matches && (aboutTop < innerHeight || contactTop < innerHeight * .85);
     // On desktop only the canvas behind the page turns dark, for the bounce past the footer.
     const atFloor = !phone.matches && contactTop < innerHeight;
     if (atFloor !== floor) root.classList.toggle('contact-floor', floor = atFloor);
