@@ -1703,26 +1703,13 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
   .project.case .gallery-first .social>.fig {box-shadow:none;filter:none;border-radius:var(--rad)}
   .project.case .gallery-first [data-lb] {cursor:default;touch-action:auto}
 
-  /* Keep the browser's lower edge clear of painted sticky surfaces.
-     Travel one pixel per pixel of scroll, only during the overlap. */
   .glassfix {display:none}
   .home-page .home-pin>.wrap,.home-page .home-pin::after {animation-fill-mode:none}
   .home-page main>.grs>.grn, body:has(.case-nav) .grs>.grn {
     background:url(../img/grain.png) 0 0/128px 128px;opacity:.045
   }
   .home-page main>.grs>.grn>i, body:has(.case-nav) .grs>.grn>i {display:none}
-  @supports (animation-timeline:view()) and (timeline-scope:--about-entry) {
-    @media (prefers-reduced-motion:no-preference) {
-      .home-page main>.home-pin {
-        position:relative;top:auto;
-        animation:mobile-hold 1ms linear;
-        animation-timeline:var(--incoming);
-        animation-range:entry 0px entry 100lvh
-      }
-    }
-  }
 }
-@keyframes mobile-hold {from{translate:0 0}to{translate:0 100lvh}}
 
 .facade-note,.va-print .invitation {display:none}
 
@@ -1885,15 +1872,9 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
 .case:is([data-case="leader-consulting"],[data-case="dp-dreams"],[data-case="butcher-shop-pleven"])>.gallery-first:not(.arranged) .capt {display:none}
 .case[data-case="kaylaka-gardens"]>.gallery-first:not(.arranged) .row:has(.social) {visibility:hidden}
 
-/* Phones: sections and Contact simply follow the scroll. Holding one still
-   under the next shook by many pixels per frame in Safari, and its shade could
-   stay on after a Back navigation. */
+/* Keep the outgoing section pinned by layout, never by a second scroll
+   animation. Only its contents and shade move as the next sheet arrives. */
 @media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
-  .home-page main>.home-pin {position:relative!important;top:auto!important;animation:none!important}
-  .home-page .home-pin>.wrap {animation:none!important}
-  .home-page .home-pin::after {content:none!important}
-  html.phone-hold body>main {position:relative!important;top:auto!important;animation:none!important}
-  html.phone-hold body>main::after {content:none!important}
   .work .item .media:after {will-change:auto}
 }
 
@@ -2195,6 +2176,8 @@ body>.nav .home .rl {font-size:19px;letter-spacing:-.03em}
 .return-layer::after {
   content:"";position:absolute;inset:0;background:#000;opacity:var(--shade)
 }
+.lb.logo .zm>img {grid-area:1/1}
+.lb.logo .zm>img.logo-frame {transition:none}
 /* Keep the tint on the fixed logo dialog for its entire lifetime.
    The blur is optional. Losing a compositor layer must never expose the grid. */
 .lb.logo.vis {
