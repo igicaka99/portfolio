@@ -2294,18 +2294,18 @@ html.lb-open .logos, html.lb-open .marks .mk-row {filter:blur(7px)}
    at half size to stay light in memory. */
 @media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
   @media (prefers-reduced-motion:no-preference) {
-    .home-page main .grs.grs>.grn, body:has(.case-nav) .grs>.grn, footer.contact>.grn, .service-window>.grn {
+    .home-page main .grs.grs>.grn, body:has(.case-nav) .grs>.grn, footer.contact>.grn, .legal.grs>.grn, .service-window>.grn {
       display:block;background:none;opacity:1
     }
     html.phone-hold body>main>.grn {display:block;inset-inline:calc(-1 * var(--pad))}
-    .home-page main .grs.grs>.grn>i, body:has(.case-nav) .grs>.grn>i, footer.contact>.grn>i {
+    .home-page main .grs.grs>.grn>i, body:has(.case-nav) .grs>.grn>i, footer.contact>.grn>i, .legal.grs>.grn>i {
       display:block;top:calc(-100lvh - 200px);bottom:calc(-100lvh - 200px)
     }
-    .home-page main .grs.grs>.grn>i>b, body:has(.case-nav) .grs>.grn>i>b, footer.contact>.grn>i>b {
+    .home-page main .grs.grs>.grn>i>b, body:has(.case-nav) .grs>.grn>i>b, footer.contact>.grn>i>b, .legal.grs>.grn>i>b {
       top:calc(-100lvh - 100px);width:calc(50% + 100px);height:calc(100lvh + 100px);margin-left:-100px;
-      background-size:64px 64px;opacity:.045;transform-origin:0 0;scale:2;will-change:transform
+      background:url(../img/grain-phone.png) 0 0/64px 64px;opacity:.06;transform-origin:0 0;scale:2;will-change:transform
     }
-    html.grn-on .home-page main .grs.grs>.grn>i>b, html.grn-on:has(.case-nav) .grs>.grn>i>b, html.grn-on footer.contact>.grn>i>b {
+    html.grn-on .home-page main .grs.grs>.grn>i>b, html.grn-on:has(.case-nav) .grs>.grn>i>b, html.grn-on footer.contact>.grn>i>b, html.grn-on .legal.grs>.grn>i>b {
       animation:grn-half 1s steps(1) infinite!important
     }
     .service-window::before {background:var(--bg)}
@@ -2313,6 +2313,3 @@ html.lb-open .logos, html.lb-open .marks .mk-row {filter:blur(7px)}
   }
 }
 @keyframes grn-half{0%{transform:translate3d(0,0,0)}10%{transform:translate3d(-21px,13px,0)}20%{transform:translate3d(30px,-19px,0)}30%{transform:translate3d(-38px,-6px,0)}40%{transform:translate3d(12px,35px,0)}50%{transform:translate3d(46px,14px,0)}60%{transform:translate3d(-14px,-41px,0)}70%{transform:translate3d(-48px,25px,0)}80%{transform:translate3d(24px,48px,0)}90%{transform:translate3d(35px,-26px,0)}}
-
-/* Phones: contents that trail the scroll a little (see the end of site.js). */
-.wt {will-change:transform}

@@ -1157,7 +1157,6 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
       const near = 1.2 * innerHeight;
       const markup = parts.map(el => {
         const copy = el.cloneNode(true), now = el.querySelectorAll('img');
-        copy.querySelectorAll('.wt').forEach(e => { e.style.translate = '';e.classList.remove('wt'); });
         copy.querySelectorAll('img').forEach((img,i) => {
           const box = now[i].getBoundingClientRect();
           img.loading = box.bottom < -near || box.top > innerHeight + near ? 'lazy' : 'eager';
@@ -1393,53 +1392,4 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   addEventListener('scroll',sync,{passive:true});
   mobile.addEventListener('change',sync);
   sync();
-})();
-
-/* Phones: a little weight. Safari scrolls the page exactly as always; only the
-   contents of the sections trail it by a few pixels and glide into place when
-   it stops. Nothing here can hold back or move the scroll itself. */
-(() => {
-  const phone = matchMedia('(max-width:809px) and (hover:none) and (pointer:coarse), (hover:none) and (pointer:coarse) and (max-height:520px)');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)'), root = document.documentElement;
-  const all = [...document.querySelectorAll('main .statement>.wrap,main .statement>.marks,main>.grs>.wrap,main>.project>.wrap,footer.contact>.wrap,footer.contact>.ft-wm')];
-  if (!all.length || !window.IntersectionObserver) return;
-  const REACH = 34, LAG = 66, SOFT = 85, GLIDE = 135, near = new Set();
-  let frame = 0, last = 0, y = 0, speed = 0, trail = 0, end = 0;
-  const free = () => phone.matches && !calm.matches && !(window.visualViewport?.scale > 1.01) &&
-    !/(^| )(lb|fb|mp)-open( |$)/.test(root.className);
-  const measure = () => { end = Math.max(0,root.scrollHeight - innerHeight); };
-  const where = () => Math.max(0,Math.min(end,scrollY));
-  const put = (el,v) => { el.style.translate = v ? '0 ' + v.toFixed(2) + 'px' : ''; };
-  function tick(now) {
-    const time = Math.min(50,Math.max(4,now - last)), at = where(), gone = at - y;
-    last = now;y = at;
-    // A jump (a link, coming back) is not a movement of the finger.
-    const v = Math.abs(gone) > 500 ? 0 : gone / time;
-    speed += (v - speed) * (1 - Math.exp(-time / 45));
-    const want = free() ? REACH * Math.tanh(speed * LAG / REACH) : 0;
-    trail += (want - trail) * (1 - Math.exp(-time / (Math.abs(want) < Math.abs(trail) ? GLIDE : SOFT)));
-    if (Math.abs(trail) < .12 && Math.abs(want) < .12) { trail = speed = 0;frame = 0; }
-    else frame = requestAnimationFrame(tick);
-    near.forEach(el => put(el,trail));
-  }
-  // Always last in the frame, so nobody has to measure the page after it moved.
-  const wake = () => {
-    if (frame) cancelAnimationFrame(frame);
-    else if (free()) last = performance.now();
-    else return;
-    frame = requestAnimationFrame(tick);
-  };
-  const watch = new IntersectionObserver(list => list.forEach(({target,isIntersecting}) => {
-    target.classList.toggle('wt',isIntersecting && phone.matches && !calm.matches);
-    if (isIntersecting) near.add(target);
-    else { near.delete(target);put(target,0); }
-  }),{rootMargin:'60% 0px'});
-  all.forEach(el => watch.observe(el));
-  const rest = () => { cancelAnimationFrame(frame);frame = speed = trail = 0;measure();y = where();all.forEach(el => put(el,0)); };
-  measure();y = where();
-  new ResizeObserver(measure).observe(document.body);
-  addEventListener('resize',measure,{passive:true});
-  addEventListener('scroll',wake,{passive:true});
-  addEventListener('pagehide',rest);
-  addEventListener('pageshow',rest);
 })();
