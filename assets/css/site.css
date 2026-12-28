@@ -2297,7 +2297,8 @@ html.lb-open .logos, html.lb-open .marks .mk-row {filter:blur(7px)}
     .home-page main .grs.grs>.grn, body:has(.case-nav) .grs>.grn, footer.contact>.grn, .legal.grs>.grn, .service-window>.grn {
       display:block;background:none;opacity:1
     }
-    html.phone-hold body>main>.grn {display:block;inset-inline:calc(-1 * var(--pad))}
+    /* iPhone keeps the grain on .project, other phones on main */
+    html.phone-hold body>main>.grn,html.phone-hold main>.project>.grn {display:block;inset-inline:calc(-1 * var(--pad))}
     .home-page main .grs.grs>.grn>i, body:has(.case-nav) .grs>.grn>i, footer.contact>.grn>i, .legal.grs>.grn>i {
       display:block;top:calc(-100lvh - 200px);bottom:calc(-100lvh - 200px)
     }
