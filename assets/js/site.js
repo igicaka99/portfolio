@@ -528,8 +528,10 @@ sets.slice(1).forEach(st=>[...st.querySelectorAll(".mk")].forEach((el,i)=>el.add
 /* hold the page still while an overlay is open (instead of overflow:hidden on <html>) */
 (()=>{const H=document.documentElement,open=()=>H.classList.contains("lb-open")||H.classList.contains("fb-open")||H.classList.contains("mp-open");
 const inPanel=t=>{const pnl=t&&t.closest&&t.closest(".mp-panel");return pnl&&pnl.scrollHeight>pnl.clientHeight+1?pnl:null};
-document.addEventListener("wheel",e=>{if(!open())return;const p=inPanel(e.target);if(p){const up=e.deltaY<0;if((up&&p.scrollTop<=0)||(!up&&p.scrollTop+p.clientHeight>=p.scrollHeight-1))e.preventDefault();return}e.preventDefault()},{passive:!1});
-document.addEventListener("touchmove",e=>{if(!open())return;if(inPanel(e.target))return;e.preventDefault()},{passive:!1});
+/* the listeners exist only while something is open, so ordinary scrolling never waits for them */
+const onWheel=e=>{if(!open())return;const p=inPanel(e.target);if(p){const up=e.deltaY<0;if((up&&p.scrollTop<=0)||(!up&&p.scrollTop+p.clientHeight>=p.scrollHeight-1))e.preventDefault();return}e.preventDefault()},onTouch=e=>{if(!open())return;if(inPanel(e.target))return;e.preventDefault()};
+let locked=!1;const lock=()=>{const o=open();if(o===locked)return;locked=o;const f=o?"addEventListener":"removeEventListener";document[f]("wheel",onWheel,{passive:!1});document[f]("touchmove",onTouch,{passive:!1})};
+new MutationObserver(lock).observe(H,{attributes:!0,attributeFilter:["class"]});lock();
 addEventListener("keydown",e=>{if(open()&&[" ","PageDown","PageUp","ArrowDown","ArrowUp","Home","End"].includes(e.key)&&!/INPUT|TEXTAREA/.test((e.target.tagName||"")))e.preventDefault()});})();
 
 /* in-page continuation of the viewer veil under Safari's bottom bar */
@@ -698,7 +700,7 @@ document.querySelectorAll(".ft-up").forEach(a=>a.addEventListener("click",e=>{e.
 (()=>{const r=document.querySelector(".cover .status .roll");if(!r)return;const set=()=>{const a=r.querySelector("a.on")||r.querySelector("a");if(!a)return;const w=Math.ceil(a.getBoundingClientRect().width);if(w)r.style.width=w+"px"};new MutationObserver(set).observe(r,{subtree:!0,attributes:!0,attributeFilter:["class"]});document.fonts&&document.fonts.ready.then(set);addEventListener("resize",set);set()})();
 (()=>{const m=document.querySelector("main");if(!m)return;let L=[];if(m.classList.contains("cvr-h"))L.push(m);else for(const e of m.children){if(e.classList.contains("stack"))L.push(...e.children);else if(e.offsetHeight>0&&!/^(I|SCRIPT)$/.test(e.tagName))L.push(e)}const bar=document.querySelector("body>.case-nav");if(bar)L.push(bar);const f=document.querySelector("footer.contact");f&&L.push(f);const sw=document.querySelector(".service-window");sw&&L.push(sw);
 L=L.filter(e=>e.offsetHeight>0&&!/^(I|SCRIPT)$/.test(e.tagName));
-for(const e of L){if(getComputedStyle(e).position==="static")e.style.position="relative";e.classList.add("grs");const g=document.createElement("span");g.className="grn";g.setAttribute("aria-hidden","true");g.innerHTML="<i><b></b></i>";e.appendChild(g)}
+for(const e of L){if(getComputedStyle(e).position==="static")e.style.position="relative";e.classList.add("grs");const g=document.createElement("span");g.className="grn";g.setAttribute("aria-hidden","true");g.innerHTML="<i><b></b></i>";e.appendChild(g)}if(window.IntersectionObserver){const far=new IntersectionObserver(s=>s.forEach(x=>x.target.classList.toggle("grs-far",!x.isIntersecting)),{rootMargin:"60% 0px"});L.forEach(e=>far.observe(e))}
 requestAnimationFrame(()=>document.documentElement.classList.add("grn-on"))})();
 (()=>{const items=[...document.querySelectorAll(".work:not(.catalogue) .list .item")];if(!items.length)return;for(const it of items){const m=it.querySelector(":scope>.media"),t=it.querySelector(":scope>.meta");m&&t&&m.appendChild(t)}
 const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObserver)return;const io=new IntersectionObserver(es=>{for(const x of es)x.target.classList.toggle("eye",mq.matches&&x.isIntersecting)},{rootMargin:"-30% 0px -30% 0px"});items.forEach(i=>io.observe(i))})();
@@ -1131,29 +1133,15 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   }
 })();
 
-/* Phones: a little weight in the scroll. The page follows the finger with a
-   soft lag, a flick has a top speed and settles sooner, so pictures and texts
-   always have time to arrive. Sideways swipes, pinch, pull to refresh, forms
-   and open viewers stay with the browser, and so does everything if the phone
-   cannot keep a steady frame rate (low power mode). */
+/* Phones: scrolling belongs to the browser. Safari moves the page and every
+   scroll-linked effect off the main thread, at the display's full rate, as
+   long as no script steps in. All that is left here is the swipe back. The
+   listeners are passive: vertical and sideways gestures are kept apart by
+   touch-action in the stylesheet, so no scroll ever waits for a script. */
 ;(() => {
-  const phone = matchMedia('(max-width:809px) and (hover:none) and (pointer:coarse), (hover:none) and (pointer:coarse) and (max-height:520px)');
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   const root = document.documentElement, view = window.visualViewport;
-  const LAG = 54, SHARE = .97, TOP = 2.2, FALL = 560, DRAG = .0004, STEP = 2.8;
-  let mode = '', x0 = 0, y0 = 0, base = 0, goal = 0, pos = 0, wrote = 0, speed = 0;
-  let held = false, frame = 0, last = 0, caught = false, off = false, trail = [], slow = 0, seen = 0, brake = false, end = 0;
   const sideways = '.kaylaka-strip,.mk-row';
-  const measure = () => { end = Math.max(0,root.scrollHeight - innerHeight); };
-  const limit = () => end;
-  const clamp = v => Math.max(0,Math.min(limit(),v));
-  const mine = target => !off && phone.matches && !calm.matches && !(view && view.scale > 1.01) &&
-    !root.classList.contains('lb-open') && !root.classList.contains('mp-open') &&
-    !(target instanceof Element && target.closest('.lb,.fb,.mp,input,textarea,select,[contenteditable]'));
-  function halt() {
-    cancelAnimationFrame(frame);
-    frame = 0;speed = 0;brake = false;
-  }
   // Recognise a deliberate right swipe on the page. Horizontal galleries
   // keep their own controls. In the logo viewer only the left edge goes back.
   const touchUI = matchMedia('(pointer:coarse)');
@@ -1168,7 +1156,17 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
     try {
       const parts = [...document.querySelectorAll(surfaces)];
       if (parts.some(el => el.querySelector('input,textarea,form,[contenteditable]'))) return;
-      const markup = parts.map(el => el.outerHTML).join('').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+      // Only pictures around the saved position are drawn in the preview; a
+      // second full copy of the page would cost a phone too much memory.
+      const near = 1.2 * innerHeight;
+      const markup = parts.map(el => {
+        const copy = el.cloneNode(true), now = el.querySelectorAll('img');
+        copy.querySelectorAll('img').forEach((img,i) => {
+          const box = now[i].getBoundingClientRect();
+          img.loading = box.bottom < -near || box.top > innerHeight + near ? 'lazy' : 'eager';
+        });
+        return copy.outerHTML;
+      }).join('').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
       const data = {path:location.pathname, y:scrollY, markup, lang:root.lang,
         classes:root.className, body:document.body.className, style:document.body.style.cssText};
       const saved = JSON.parse(sessionStorage.getItem(snapshotKey) || '[]');
@@ -1282,7 +1280,7 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   }
   view?.addEventListener('resize',resizeReturn,{passive:true});
   addEventListener('resize',resizeReturn,{passive:true});
-  addEventListener('pageshow',()=>{clearMotion(settling);resetBack();halt();mode='';held=false});
+  addEventListener('pageshow',()=>{clearMotion(settling);resetBack()});
   let back = null;
   function resetBack() {
     clearMotion(back);
@@ -1309,14 +1307,12 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   }
   function moveBack(event) {
     if (!back) return;
-    if (event.touches.length !== 1 || !event.cancelable || view?.scale > 1.01) return resetBack();
+    if (event.touches.length !== 1 || view?.scale > 1.01) return resetBack();
     const dx = event.touches[0].clientX - back.x;
     const dy = Math.abs(event.touches[0].clientY - back.y);
     if (!back.tracking) {
       if (Math.max(Math.abs(dx),dy) < 8) return;
       if (dx <= dy * 1.6) return resetBack();
-      halt();
-      mode = 'native';
       back.tracking = true;
       if (!calm.matches) {
         back.surfaces = back.close ? [back.close.closest('.mp,.lb')] : document.querySelectorAll(surfaces);
@@ -1324,7 +1320,6 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
         else back.layer = preview(back);
       }
     }
-    event.preventDefault();
     back.dx = Math.max(0,dx);
     if (back.surfaces) position(back,back.dx);
   }
@@ -1332,106 +1327,19 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
     const gesture = back;
     back = null;
     if (!gesture?.tracking) return;
-    if (event.type !== 'touchend' || !event.cancelable || event.touches.length) return clearMotion(gesture);
+    if (event.type !== 'touchend' || event.touches.length) return clearMotion(gesture);
     const dx = event.changedTouches[0].clientX - gesture.x;
     const dy = Math.abs(event.changedTouches[0].clientY - gesture.y);
-    event.preventDefault();
+    if (event.cancelable) event.preventDefault();
     if (gesture.close) event.stopPropagation();
     settle(gesture,dx >= gesture.distance && dx >= dy * 1.6 && !(view?.scale > 1.01));
   }
   addEventListener('popstate',resetBack);
   addEventListener('blur',resetBack);
-  function tick(now) {
-    frame = 0;
-    const gap = now - last, time = Math.min(24,Math.max(1,gap));
-    last = now;
-    // Someone else moved the page (a link, the back button): step aside.
-    if (Math.abs(scrollY - wrote) > 3) { halt();mode = held ? 'native' : '';return; }
-    if (gap < 120) {
-      seen++;
-      if (gap > 25) slow++;
-      if (seen >= 45) { if (slow > 27) off = true;seen = slow = 0; }
-    }
-    if (!held && speed) {
-      const before = speed;
-      speed = speed * Math.exp(-time / (brake ? 30 : FALL)) - Math.sign(speed) * DRAG * time;
-      if (before * speed <= 0) speed = 0;
-      goal = clamp(goal + (before + speed) / 2 * time);
-      if (goal === 0 || goal === limit()) speed = 0;
-    }
-    const most = STEP * time, want = (goal - pos) * (1 - Math.exp(-time / LAG));
-    pos += Math.max(-most,Math.min(most,want));
-    const rest = !held && !speed && Math.abs(goal - pos) < .8;
-    if (rest) pos = goal;
-    if (Math.abs(wrote - pos) > .25) {
-      scrollTo({top:pos,behavior:'instant'});
-      wrote = scrollY;
-    }
-    if (rest || (held && Math.abs(goal - pos) < .35)) return;
-    frame = requestAnimationFrame(tick);
-  }
-  function run() {
-    if (frame) return;
-    last = performance.now() - 8;
-    frame = requestAnimationFrame(tick);
-  }
-  document.addEventListener('touchstart',e => {
-    beginBack(e);
-    caught = !!frame && Math.abs(speed) > .12;
-    mode = e.touches.length === 1 && mine(e.target) ? 'ask' : 'native';
-    held = false;
-    if (mode !== 'ask') return halt();
-    // A finger on a moving page brakes it softly. The next flick takes over
-    // from that speed, so there is no dead stop between two swipes.
-    brake = true;
-    goal = pos + (goal - pos) * .35;
-    measure();
-    x0 = e.touches[0].clientX;y0 = e.touches[0].clientY;
-    trail = [];
-  },{passive:true,capture:true});
-  document.addEventListener('touchmove',e => {
-    moveBack(e);
-    if (mode === 'native' || !mode) return;
-    const touch = e.touches[0], x = touch.clientX, y = touch.clientY;
-    if (e.touches.length > 1 || !e.cancelable) { mode = 'native';held = false;return; }
-    if (mode === 'ask') {
-      const dx = x - x0, dy = y - y0;
-      if (Math.abs(dx) > Math.abs(dy) || (dy > 0 && scrollY <= 0)) { halt();mode = 'native';return; }
-      if (!dy) return;
-      resetBack();
-      const carry = frame && speed * dy < 0 ? speed * LAG : 0;
-      mode = 'own';held = true;brake = false;
-      if (!frame) pos = wrote = scrollY;
-      y0 = y;speed = 0;goal = base = clamp(pos + carry);
-    }
-    e.preventDefault();
-    goal = clamp(base + (y0 - y) * SHARE);
-    trail.push([e.timeStamp,y]);
-    while (trail.length > 2 && e.timeStamp - trail[0][0] > 90) trail.shift();
-    run();
-  },{passive:false,capture:true});
-  function release(e) {
-    finishBack(e);
-    if (mode === 'ask' && caught && e.type === 'touchend' && e.cancelable) e.preventDefault();
-    if (mode === 'own' && !e.touches.length) {
-      held = false;
-      const a = trail[0], b = trail[trail.length - 1];
-      const span = a && b ? b[0] - a[0] : 0;
-      // A finger that stopped before lifting leaves no momentum.
-      speed = span > 0 && e.timeStamp - b[0] < 75 ? (a[1] - b[1]) / span : 0;
-      if (Math.abs(speed) < .08) speed = 0;
-      brake = false;
-      // Soft ceiling: a normal flick is untouched, a hard one is held back.
-      speed = TOP * Math.tanh(speed / TOP);
-      run();
-    }
-    if (!e.touches.length) mode = '';
-  }
-  document.addEventListener('touchend',release,{passive:false,capture:true});
-  document.addEventListener('touchcancel',release,{passive:true,capture:true});
-  addEventListener('pagehide',()=>{halt();mode='';held=false;});
-  addEventListener('wheel',halt,{passive:true});
-  addEventListener('popstate',halt);
+  document.addEventListener('touchstart',beginBack,{passive:true,capture:true});
+  document.addEventListener('touchmove',moveBack,{passive:true,capture:true});
+  document.addEventListener('touchend',finishBack,{passive:false,capture:true});
+  document.addEventListener('touchcancel',finishBack,{passive:true,capture:true});
 })();
 
 // WebKit can restore a frozen scroll timeline independently of the page's

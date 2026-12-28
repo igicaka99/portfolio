@@ -2279,3 +2279,14 @@ html.lb-open .logos, html.lb-open .marks .mk-row {filter:blur(7px)}
   html.return-sync body.home-page > nav.nav .links>a.cta,
   html.at-origin.returned body.home-page > nav.nav:not(.np1) .links>a.cta {transition:none!important}
 }
+
+/* Touch: up and down belongs to Safari's own scroller, sideways to the page
+   (swipe back). Real sideways scrollers keep both directions. */
+@media (pointer:coarse) {
+  body {touch-action:pan-y pinch-zoom}
+  .kaylaka-strip,.marks .mk-row {touch-action:pan-x pan-y pinch-zoom}
+}
+
+/* The living grain of a section far off screen is not drawn. Its clock keeps
+   running, so the texture is in step with its neighbours when it returns. */
+.grs-far>.grn {visibility:hidden}
