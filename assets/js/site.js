@@ -54,7 +54,14 @@
     if (!frame) frame = requestAnimationFrame(fit);
   }
   fit();
-  for (const event of ['resize','pageshow','load']) window.addEventListener(event,queue,{passive:true});
+  window.addEventListener('pageshow',event=>{
+    if (!event.persisted) return;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    width = undefined;
+    fit();
+  });
+  for (const event of ['resize','load']) window.addEventListener(event,queue,{passive:true});
   viewport?.addEventListener('resize',queue,{passive:true});
   window.addEventListener('scroll',() => {
     if (pending && scrollY <= 0) queue();
@@ -427,13 +434,13 @@ const f=()=>{r=0;const vh=innerHeight,y=Math.max(0,scrollY);let p;
 /* phone: at the very top the language switch stands in the middle of the bar, and slides to its corner as the name comes in */
 const nv=h.closest(".nav"),lg=nv&&nv.querySelector(".lang");
 const mx=()=>{if(!lg)return;const t=lg.style.transform;lg.style.transition="none";lg.style.transform="none";const r=lg.getBoundingClientRect();LX=innerWidth/2-(r.left+r.width/2);lg.style.transform=t;lg.offsetWidth;ready=!1};
-addEventListener("scroll",()=>{r||(r=requestAnimationFrame(f))},{passive:!0});let lw=innerWidth;addEventListener("resize",()=>{if(innerWidth===lw)return;lw=innerWidth;mx();last=-1;f()});addEventListener("pageshow",()=>{last=-1;f()});document.fonts&&document.fonts.ready.then(()=>{mx();last=-1;f()});mx();f()})();
+addEventListener("scroll",()=>{r||(r=requestAnimationFrame(f))},{passive:!0});let lw=innerWidth;addEventListener("resize",()=>{if(innerWidth===lw)return;lw=innerWidth;mx();last=-1;f()});addEventListener("pageshow",()=>{cancelAnimationFrame(r);mx();last=-1;f()});document.fonts&&document.fonts.ready.then(()=>{mx();last=-1;f()});mx();f()})();
 
 /* scroll progress line in the top bar (CSS scroll timeline; JS only where it is missing) */
 (()=>{const n=document.querySelector(".nav");if(!n||n.querySelector(".prog"))return;const p=document.createElement("i");p.className="prog";p.setAttribute("aria-hidden","true");p.innerHTML="<b></b>";n.appendChild(p);
 if(window.CSS&&CSS.supports("animation-timeline:scroll()"))return;const b=p.firstChild;let r=0;
 const u=()=>{r=0;const m=document.documentElement.scrollHeight-innerHeight,f=m>0?Math.min(1,Math.max(0,scrollY/m)):0;b.style.transform=`translateX(${((f-1)*100).toFixed(3)}%)`;b.style.opacity=f>.012?1:f/.012};
-addEventListener("scroll",()=>{r||(r=requestAnimationFrame(u))},{passive:!0});addEventListener("resize",u);u()})();
+addEventListener("scroll",()=>{r||(r=requestAnimationFrame(u))},{passive:!0});addEventListener("resize",u);addEventListener("pageshow",u);u()})();
 
 /* hero name in capitals on one line: fit it to the measure (desktop ~74% of the width, phone the full text column) */
 (()=>{const h=document.querySelector(".cover.dkh .wordmark h1"),t=h&&h.querySelector(".wm-t");if(!t)return;
@@ -1089,11 +1096,20 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
       sessionStorage.setItem(snapshotKey,JSON.stringify([data,...saved.filter(x=>x.path!==data.path)].slice(0,3)));
     } catch {}
   }
+  // A fixed element stops above Safari's floating toolbar. Anchor the
+  // preview to the document, covering the whole screen during a drag.
+  function sizeReturn(layer) {
+    const visible = (view?.height || innerHeight) + (view?.offsetTop || 0);
+    const screenHeight = touchUI.matches && Math.abs(screen.width-innerWidth)<3 ? screen.height : 0;
+    layer.style.top = Math.max(0,scrollY) + 'px';
+    layer.style.height = Math.ceil(Math.max(visible,innerHeight,screenHeight)) + 'px';
+  }
   function preview(gesture) {
     const layer = document.createElement('div');
     layer.className = 'return-layer';
     layer.setAttribute('aria-hidden','true');
     layer.inert = true;
+    sizeReturn(layer);
     document.body.append(layer);
     try {
       const nav = window.navigation;
@@ -1118,14 +1134,14 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
       sheet.href = document.querySelector('link[rel=stylesheet]').href;
       const html = document.createElement('html');
       html.lang = saved.lang;
-      html.className = saved.classes;
+      html.className = saved.classes + ' returned';
       const body = document.createElement('body');
       body.className = saved.body;
       body.style.cssText = saved.style;
       html.append(body);
       frame.srcdoc = '<!doctype html>' + html.outerHTML.replace('<body',
         '<head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data:; font-src \'self\'">'+base.outerHTML+sheet.outerHTML+
-        '<style>*{animation-play-state:paused!important;transition:none!important}html{scroll-behavior:auto!important}</style></head><body')
+        '<style>*{animation-play-state:paused!important;transition:none!important}html{scroll-behavior:auto!important;overflow-anchor:none}</style></head><body')
         .replace('</body>',()=>saved.markup+'</body>');
       layer.append(frame);
     } catch {}
@@ -1181,7 +1197,13 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
     if (a && !event.defaultPrevented && a.origin === location.origin &&
         a.pathname !== location.pathname && !a.target && !a.hasAttribute('data-lb')) saveReturn();
   },true);
-  addEventListener('pageshow',()=>clearMotion(settling));
+  function resizeReturn() {
+    const active = back || settling;
+    if (active?.layer) sizeReturn(active.layer);
+  }
+  view?.addEventListener('resize',resizeReturn,{passive:true});
+  addEventListener('resize',resizeReturn,{passive:true});
+  addEventListener('pageshow',()=>{clearMotion(settling);resetBack();halt();mode='';held=false});
   let back = null;
   function resetBack() {
     clearMotion(back);
@@ -1328,7 +1350,63 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   }
   document.addEventListener('touchend',release,{passive:false,capture:true});
   document.addEventListener('touchcancel',release,{passive:true,capture:true});
-  addEventListener('pagehide',halt);
+  addEventListener('pagehide',()=>{halt();mode='';held=false;});
   addEventListener('wheel',halt,{passive:true});
   addEventListener('popstate',halt);
+})();
+
+// WebKit can restore a frozen scroll timeline independently of the page's
+// scroll position. Reset the timelines on return and pin their first frame
+// at the top, even when Safari does not dispatch a scroll event.
+;(() => {
+  const root = document.documentElement;
+  const mobile = matchMedia('(max-width:809px), (pointer:coarse) and (hover:none) and (max-height:520px)');
+  const home = document.querySelector('.home-page .cover.dkh');
+  const bar = document.querySelector('.nav .prog b');
+  if (home && root.classList.contains('back')) root.classList.add('returned');
+  let topState, frozenY, restoreFrame = 0, touched = false;
+  function sync() {
+    const atTop = mobile.matches && scrollY <= 0;
+    if (atTop !== topState) {
+      root.classList.toggle('at-origin',atTop);
+      topState = atTop;
+    }
+  }
+  function resume(event) {
+    if (!mobile.matches) return;
+    const persisted = event.persisted;
+    const back = persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+    if (!back) return sync();
+    if (home) root.classList.add('returned');
+    touched = false;
+    let target = persisted ? frozenY : undefined;
+    if (target == null && !location.hash.startsWith('#p-')) {
+      try { target = JSON.parse(sessionStorage.getItem('ip-back') || '{}')[location.pathname]?.y; } catch {}
+    }
+    function refresh() {
+      if (!touched && Number.isFinite(target) && Math.abs(scrollY-target)>1)
+        scrollTo({top:target,behavior:'instant'});
+      sync();
+      // Rebind scroll-driven animations before painting the restored view.
+      root.classList.add('return-sync');
+      void (home || bar || root).offsetHeight;
+      root.classList.remove('return-sync');
+      window.dispatchEvent(new Event('scroll'));
+    }
+    refresh();
+    restoreFrame = requestAnimationFrame(()=>{
+      if (!touched) refresh();
+      restoreFrame = 0;
+    });
+  }
+  addEventListener('pagehide',()=>{
+    frozenY = scrollY;
+    cancelAnimationFrame(restoreFrame);
+  });
+  for (const type of ['touchstart','pointerdown','wheel','keydown'])
+    addEventListener(type,()=>{touched=true},{capture:true,passive:true});
+  addEventListener('pageshow',resume);
+  addEventListener('scroll',sync,{passive:true});
+  mobile.addEventListener('change',sync);
+  sync();
 })();

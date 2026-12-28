@@ -2185,12 +2185,12 @@ body>.nav .home .rl {font-size:19px;letter-spacing:-.03em}
   .lb.logo .cnt {bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 }
 .return-layer {
-  position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden;
+  position:absolute;left:0;right:0;min-height:100lvh;z-index:80;pointer-events:none;overflow:hidden;
   background:var(--bg);contain:strict
 }
 .return-layer iframe {
-  display:block;width:100%;height:100%;border:0;opacity:0;
-  transform-origin:center;background:var(--bg)
+  display:block;width:100%;height:106%;border:0;opacity:0;
+  transform-origin:top left;background:var(--bg)
 }
 .return-layer::after {
   content:"";position:absolute;inset:0;background:#000;opacity:var(--shade)
@@ -2201,4 +2201,28 @@ body>.nav .home .rl {font-size:19px;letter-spacing:-.03em}
     background:rgb(12 12 12 / 97%);
     -webkit-backdrop-filter:none;backdrop-filter:none
   }
+}
+
+/* The cover is sharp before the first swipe, including a history restore. */
+@media (max-width:809px), (pointer:coarse) and (hover:none) and (max-height:520px) {
+  html:is(.return-sync,.at-origin) .home-page .cover.dkh :is(.mid,.wordmark,.tagline .pl),
+  html:is(.return-sync,.at-origin) .home-page .cover.dkh::after,
+  html:is(.return-sync,.at-origin) .nav .prog b,
+  html.return-sync .home-page .cover.dkh + .statement {animation:none!important}
+  html.at-origin .home-page .cover.dkh .mid {transform:translateY(-50%)}
+  html.at-origin .home-page .cover.dkh .wordmark,
+  html.at-origin .home-page .cover.dkh .tagline .pl {filter:none;opacity:1}
+  html.at-origin .home-page .cover.dkh::after,html.at-origin .nav .prog b {opacity:0!important}
+}
+@media (max-width:809px), (pointer:coarse) and (hover:none) and (max-height:520px) {
+  /* Entry choreography belongs to the first visit, never a restored frame. */
+  html.returned .home-page .cover.dkh .wordmark .wm {
+    animation:none!important;opacity:1;filter:none;transform:none
+  }
+  html.returned .home-page .cover.dkh :is(.crow,.crow.bottom>*,.tagline,.wordmark>.cap,.mid>.status) {
+    transition:none!important;opacity:1
+  }
+  html.return-sync .home-page .nav,html.return-sync .home-page .nav *,
+  html.return-sync body.home-page > nav.nav .links>a.cta,
+  html.at-origin.returned body.home-page > nav.nav:not(.np1) .links>a.cta {transition:none!important}
 }
