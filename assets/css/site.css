@@ -262,7 +262,7 @@ html:is(.lb-open,.mp-open,.fb-open){overflow-y:visible}
 html:has(.marks).mp-open body>:is(nav,main,footer){filter:none}
 html:has(.marks) .mp.on{background-color:#0a0a0ae6}
 
-/* the viewer's veil is one in-page layer (.lb-floor, below) — a single layer, so it is the same see-through dark everywhere */
+/* General image viewers use the in-page veil. Logos carry their own tint below. */
 .lb{background:transparent!important}
 .lb:before{content:none}
 
@@ -2195,12 +2195,22 @@ body>.nav .home .rl {font-size:19px;letter-spacing:-.03em}
 .return-layer::after {
   content:"";position:absolute;inset:0;background:#000;opacity:var(--shade)
 }
-@media (pointer:coarse) {
-  /* Keep the adjacent white marks from showing through an open logo. */
-  .lb.logo.vis ~ .lb-floor {
-    background:rgb(12 12 12 / 97%);
-    -webkit-backdrop-filter:none;backdrop-filter:none
-  }
+/* Keep the tint on the fixed logo dialog for its entire lifetime.
+   The blur is optional. Losing a compositor layer must never expose the grid. */
+.lb.logo.vis {
+  background:rgb(12 12 12 / 88%)!important;
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px)
+}
+/* Preserve separation when WebKit skips the backdrop filter. */
+html.lb-open .logos, html.lb-open .marks .mk-row {filter:blur(7px)}
+/* Only extend the veil beyond the viewport under Safari's floating bars.
+   The document layer starts 80px above and ends 280px below the viewport. */
+.lb.logo.vis ~ .lb-floor {
+  background:linear-gradient(to bottom,#0c0c0c 80px,transparent 80px,
+    transparent calc(100% - 280px),#0c0c0c calc(100% - 280px));
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none
 }
 
 /* The cover is sharp before the first swipe, including a history restore. */
