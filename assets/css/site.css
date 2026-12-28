@@ -1883,8 +1883,50 @@ a[href^="tel:"],.mp-compose,.mp-addr,.mp-copy-text,.mp-copy {touch-action:manipu
 .case:is([data-case="leader-consulting"],[data-case="dp-dreams"],[data-case="butcher-shop-pleven"])>.gallery-first:not(.arranged) .capt {display:none}
 .case[data-case="kaylaka-gardens"]>.gallery-first:not(.arranged) .row:has(.social) {visibility:hidden}
 
-/* Keep the outgoing section pinned by layout, never by a second scroll
-   animation. Only its contents and shade move as the next sheet arrives. */
+/* Painted content under floating browser controls must travel with the
+   document. Hold only the outgoing section during the overlap. Use transform
+   so the independent horizontal translate of swipe-back still works. */
+@keyframes sheet-hold {
+  from {transform:translateY(0)}
+  to {transform:translateY(var(--sheet-travel,100svh))}
+}
+@media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
+  @supports (animation-timeline:view()) and (animation-range:exit 0% exit 100%) {
+    .home-page main>.home-pin {
+      position:relative;top:auto;
+      animation:sheet-hold 1ms linear forwards;
+      animation-timeline:view(block 0px calc(100% - 100svh));
+      animation-range:exit 0% exit 100%
+    }
+    html.phone-hold body>main {
+      position:relative;top:auto;
+      --sheet-travel:var(--hold-height,100svh);
+      animation:sheet-hold 1ms linear forwards;
+      animation-timeline:--phone-contact;
+      animation-range:entry 0px entry var(--sheet-travel)
+    }
+  }
+}
+@supports (animation-timeline:scroll(root)) and (animation-range:exit 0% exit 100%) {
+  @media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
+    .home-page .stack>.cover.dkh {
+      position:relative;
+      --sheet-travel:100lvh;
+      animation:sheet-hold 1ms linear forwards;
+      animation-timeline:scroll(root);
+      animation-range:0px var(--sheet-travel)
+    }
+  }
+  @media (max-width:809px) and (min-height:521px) and (prefers-reduced-motion:no-preference) {
+    .home-page .process .pin {
+      position:relative;top:auto;
+      animation:sheet-hold 1ms linear forwards;
+      animation-timeline:scroll(root);
+      animation-range:var(--step-start) calc(var(--step-start) + var(--sheet-travel))
+    }
+  }
+}
+
 @media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
   .work .item .media:after {will-change:auto}
 }
