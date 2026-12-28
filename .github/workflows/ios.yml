@@ -7,7 +7,10 @@ permissions:
 concurrency: { group: ios, cancel-in-progress: true }
 jobs:
   safari:
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-26, macos-latest, macos-15] }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -15,9 +18,9 @@ jobs:
         run: bash iostest/run.sh
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: shots, path: out, retention-days: 3 }
+        with: { name: 'shots-${{ matrix.os }}', path: out, retention-days: 3 }
       - name: push results
         if: always()
         run: |
           git config user.name ci; git config user.email ci@users.noreply.github.com
-          git checkout --orphan ios-out; git rm -rfq --cached . ; git add -f out; git commit -qm "results" ; git push -qf origin ios-out
+          git checkout --orphan ios-out-${{ matrix.os }}; git rm -rfq --cached . ; git add -f out; git commit -qm "results" ; git push -qf origin ios-out-${{ matrix.os }}
