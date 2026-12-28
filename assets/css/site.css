@@ -509,7 +509,14 @@ body{background-color:var(--bg);transition:background-color .9s var(--ease)}
 @media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
   .home-page .cover.dkh + .statement {
     margin-top:calc(-1 * var(--paper-overlap,0px));
-    box-shadow:0 3px 0 var(--bg),0 -12px 30px rgb(0 0 0 / .2)
+    box-shadow:0 3px 0 var(--bg)
+  }
+  /* Cast the shadow only toward the hero. The logo strip and work
+     index share one continuous paper surface below it. */
+  .home-page .cover.dkh + .statement::before {
+    content:"";position:absolute;inset:0 0 auto;height:64px;pointer-events:none;
+    box-shadow:0 -12px 30px rgb(0 0 0 / .2);
+    clip-path:inset(-64px 0 100%)
   }
   /* Keep the paper texture still on both layers while they overlap. */
   .home-page .stack>.grs>.grn {
