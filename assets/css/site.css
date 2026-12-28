@@ -2184,18 +2184,16 @@ body>.nav .home .rl {font-size:19px;letter-spacing:-.03em}
   .lb.logo .lcap {padding-top:8px;bottom:calc(32px + env(safe-area-inset-bottom,0px))}
   .lb.logo .cnt {bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 }
-.back-cue {
-  position:fixed;left:0;z-index:80;pointer-events:none;display:grid;place-items:center;
-  width:40px;height:40px;border-radius:50%;font:400 22px/1 var(--mono);
-  color:#f0ece4;background:#101010;border:1px solid #f0ece459;
-  opacity:0;transform:translate(-110%,-50%);transition:transform .16s ease,opacity .14s ease
+.return-layer {
+  position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden;
+  background:var(--bg);contain:strict
 }
-.back-cue.tracking {
-  opacity:var(--progress);transform:translate(calc(-100% + 56px * var(--progress)),-50%);
-  transition:none
+.return-layer iframe {
+  display:block;width:100%;height:100%;border:0;opacity:0;
+  transform-origin:center;background:var(--bg)
 }
-@media (prefers-reduced-motion:reduce) {
-  .back-cue,.back-cue.tracking {transition:none;transform:translate(16px,-50%)}
+.return-layer::after {
+  content:"";position:absolute;inset:0;background:#000;opacity:var(--shade)
 }
 @media (pointer:coarse) {
   /* Keep the adjacent white marks from showing through an open logo. */

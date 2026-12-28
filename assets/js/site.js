@@ -1071,14 +1071,125 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
   // Recognise a deliberate right swipe on the page. Horizontal galleries
   // keep their own controls. In the logo viewer only the left edge goes back.
   const touchUI = matchMedia('(pointer:coarse)');
-  let back = null, cue;
+  // Keep only public page surfaces for a same-tab return. Never copy a form
+  // or an open viewer. The preview has no scripts or interactive controls.
+  const snapshotKey = 'ip-return';
+  const surfaces = 'body > :is(main,nav,footer)';
+  const webkit = CSS.supports('-webkit-touch-callout','none');
+  let settling = null;
+  function saveReturn() {
+    if (!touchUI.matches || calm.matches || window !== window.top) return;
+    try {
+      const parts = [...document.querySelectorAll(surfaces)];
+      if (parts.some(el => el.querySelector('input,textarea,form,[contenteditable]'))) return;
+      const markup = parts.map(el => el.outerHTML).join('').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+      const data = {path:location.pathname, y:scrollY, markup, lang:root.lang,
+        classes:root.className, body:document.body.className, style:document.body.style.cssText};
+      const saved = JSON.parse(sessionStorage.getItem(snapshotKey) || '[]');
+      sessionStorage.setItem(snapshotKey,JSON.stringify([data,...saved.filter(x=>x.path!==data.path)].slice(0,3)));
+    } catch {}
+  }
+  function preview(gesture) {
+    const layer = document.createElement('div');
+    layer.className = 'return-layer';
+    layer.setAttribute('aria-hidden','true');
+    layer.inert = true;
+    document.body.append(layer);
+    try {
+      const nav = window.navigation;
+      const url = gesture.previous ? nav?.entries?.()[nav.currentEntry.index-1]?.url || document.referrer : gesture.fallback.href;
+      const source = new URL(url);
+      if (source.origin !== location.origin) return layer;
+      const saved = JSON.parse(sessionStorage.getItem(snapshotKey) || '[]').find(x=>x.path===source.pathname);
+      if (!saved) return layer;
+      layer.style.backgroundColor = saved.classes.split(' ').includes('is-dark') ? '#0c0c0c' : '#efebe4';
+      const frame = document.createElement('iframe');
+      frame.setAttribute('sandbox','allow-same-origin');
+      frame.tabIndex = -1;
+      frame.onload = () => {
+        if (!frame.isConnected) return;
+        frame.contentWindow.scrollTo({top:saved.y,behavior:'instant'});
+        frame.style.opacity = '1';
+      };
+      const base = document.createElement('base');
+      base.href = source.href;
+      const sheet = document.createElement('link');
+      sheet.rel = 'stylesheet';
+      sheet.href = document.querySelector('link[rel=stylesheet]').href;
+      const html = document.createElement('html');
+      html.lang = saved.lang;
+      html.className = saved.classes;
+      const body = document.createElement('body');
+      body.className = saved.body;
+      body.style.cssText = saved.style;
+      html.append(body);
+      frame.srcdoc = '<!doctype html>' + html.outerHTML.replace('<body',
+        '<head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data:; font-src \'self\'">'+base.outerHTML+sheet.outerHTML+
+        '<style>*{animation-play-state:paused!important;transition:none!important}html{scroll-behavior:auto!important}</style></head><body')
+        .replace('</body>',()=>saved.markup+'</body>');
+      layer.append(frame);
+    } catch {}
+    return layer;
+  }
+  function position(gesture, amount) {
+    const x = Math.max(0,Math.min(innerWidth,amount));
+    const progress = x / innerWidth;
+    for (const el of gesture.surfaces) el.style.translate = x + 'px 0';
+    if (gesture.layer) {
+      gesture.layer.style.clipPath = 'inset(0 '+(innerWidth-x)+'px 0 0)';
+      const frame = gesture.layer.firstChild;
+      if (frame) frame.style.transform = 'scale(' + (.95 + .05 * progress) + ')';
+      gesture.layer.style.setProperty('--shade',.32 * (1-progress));
+    }
+    if (gesture.floor) gesture.floor.style.opacity = 1-progress;
+  }
+  function clearMotion(g) {
+    if (!g) return;
+    cancelAnimationFrame(g.frame);
+    clearTimeout(g.timer);
+    g.layer?.remove();
+    for (const el of g.surfaces || []) el.style.removeProperty('translate');
+    g.floor?.style.removeProperty('opacity');
+    if (settling === g) settling = null;
+  }
+  function settle(g,commit) {
+    const go = () => {
+      if (!commit) return clearMotion(g);
+      if (g.close) {
+        g.close.click();
+        g.timer = setTimeout(()=>clearMotion(g),460);
+      } else {
+        g.timer = setTimeout(()=>clearMotion(g),1600);
+        if (g.previous) history.back();
+        else location.replace(g.fallback.href);
+      }
+    };
+    settling = g;
+    if (!g.surfaces) return go();
+    const start = performance.now(), end = commit ? innerWidth : 0;
+    const animate = now => {
+      const t = Math.min(1,Math.max(0,(now-start)/180));
+      position(g,end+(g.dx-end)*(1-t)**3);
+      if (t < 1) g.frame = requestAnimationFrame(animate);
+      else go();
+    };
+    g.frame = requestAnimationFrame(animate);
+  }
+  addEventListener('pagehide',()=>{clearMotion(settling);resetBack()});
+  document.addEventListener('click',event=>{
+    const a=event.target.closest?.('a[href]');
+    if (a && !event.defaultPrevented && a.origin === location.origin &&
+        a.pathname !== location.pathname && !a.target && !a.hasAttribute('data-lb')) saveReturn();
+  },true);
+  addEventListener('pageshow',()=>clearMotion(settling));
+  let back = null;
   function resetBack() {
-    if (back?.tracking) cue.classList.remove('tracking');
+    clearMotion(back);
     back = null;
   }
   function beginBack(event) {
     resetBack();
-    if (!touchUI.matches || event.touches.length !== 1 || view?.scale > 1.01) return;
+    if (settling || !touchUI.matches || event.touches.length !== 1 || view?.scale > 1.01) return;
     const target = event.target;
     if (!(target instanceof Element) || target.closest(sideways + ',.fb,input,textarea,select,[contenteditable],video')) return;
     const {clientX:x,clientY:y} = event.touches[0];
@@ -1088,6 +1199,8 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
     const close = dialog?.querySelector('.x,.mp-x');
     const previous = window.navigation?.canGoBack ??
       (history.length > 1 && document.referrer.startsWith(location.origin + '/'));
+    // Safari owns the native screen-edge transition between documents.
+    if (!dialog && previous && webkit && x <= 20 && !navigator.standalone) return;
     const fallback = document.querySelector('.nav .nback');
     if (!close && !previous && !fallback) return;
     back = {x,y,close,previous,fallback,tracking:false,
@@ -1104,36 +1217,27 @@ const mq=matchMedia("(hover:none),(max-width:809px)");if(!window.IntersectionObs
       halt();
       mode = 'native';
       back.tracking = true;
-      if (!cue) {
-        cue = document.createElement('span');
-        cue.className = 'back-cue';
-        cue.setAttribute('aria-hidden','true');
-        cue.textContent = '←';
-        document.body.append(cue);
+      if (!calm.matches) {
+        back.surfaces = back.close ? [back.close.closest('.mp,.lb')] : document.querySelectorAll(surfaces);
+        if (back.close) back.floor = document.querySelector('.lb-floor');
+        else back.layer = preview(back);
       }
-      cue.style.top = Math.max(70,Math.min(innerHeight - 70,back.y)) + 'px';
-      cue.classList.add('tracking');
     }
-    // Claim only a confirmed horizontal drag. A native back gesture
-    // that takes over sends touchcancel and never commits this action.
     event.preventDefault();
-    const progress = Math.max(0,Math.min(1,dx/back.distance));
-    cue.style.setProperty('--progress',progress);
+    back.dx = Math.max(0,dx);
+    if (back.surfaces) position(back,back.dx);
   }
   function finishBack(event) {
     const gesture = back;
-    resetBack();
-    if (!gesture?.tracking || event.type !== 'touchend' || !event.cancelable || event.touches.length) return;
+    back = null;
+    if (!gesture?.tracking) return;
+    if (event.type !== 'touchend' || !event.cancelable || event.touches.length) return clearMotion(gesture);
     const dx = event.changedTouches[0].clientX - gesture.x;
     const dy = Math.abs(event.changedTouches[0].clientY - gesture.y);
     event.preventDefault();
     if (gesture.close) event.stopPropagation();
-    if (dx < gesture.distance || dx < dy * 1.6 || view?.scale > 1.01) return;
-    if (gesture.close) gesture.close.click();
-    else if (gesture.previous) history.back();
-    else location.replace(gesture.fallback.href);
+    settle(gesture,dx >= gesture.distance && dx >= dy * 1.6 && !(view?.scale > 1.01));
   }
-  addEventListener('pagehide',resetBack);
   addEventListener('popstate',resetBack);
   addEventListener('blur',resetBack);
   function tick(now) {
