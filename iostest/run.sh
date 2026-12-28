@@ -10,7 +10,7 @@ for r in sorted(d):
     for x in d[r]:
       if x['name'] in('iPhone 17 Pro','iPhone 17','iPhone 16 Pro'):b.append((r,x['name'],x['udid']))
 print(b[-1][2]);print(b[-1],file=sys.stderr)")
-python3 -m http.server 8000 >/dev/null 2>&1 &
+cat iostest/dbg.js >> assets/js/site.js; python3 iostest/srv.py >/dev/null 2>&1 &
 xcrun simctl boot $UD; xcrun simctl bootstatus $UD -b
 i=0
 while read -r u; do

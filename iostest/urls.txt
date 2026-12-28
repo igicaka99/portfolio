@@ -1,4 +1,12 @@
-work/marks-logotypes/
-work/azzaro/
-work/kaylaka-gardens/
-index.html
+work/marks-logotypes/?t&y=600
+work/marks-logotypes/?t&y=600&red
+work/azzaro/?t&y=900&red
+index.html?t&y=6900&red
+work/marks-logotypes/?t&y=600&red&v=a
+work/marks-logotypes/?t&y=600&red&v=b
+work/marks-logotypes/?t&y=600&red&v=c
+work/marks-logotypes/?t&y=600&red&v=d
+work/marks-logotypes/?t&y=600&red&v=e
+work/marks-logotypes/?t&y=600&red&v=f
+work/marks-logotypes/?t&y=600&red&v=g
+work/marks-logotypes/?t&y=600&red&v=h
