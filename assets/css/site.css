@@ -235,15 +235,13 @@ html:not(.is-dark) .about:not(.dark-page) .ab-floor{background-image:linear-grad
 .mk-row{position:relative;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%)}
 .mk-row.drag{cursor:grabbing}
 .mk-track{display:flex;width:max-content;will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0)}
-.mk-track.grab,.mk-track.grab .mk{cursor:grabbing}
+.mk-track.grab{cursor:grabbing}
 .mk-set{display:flex;align-items:center;gap:var(--g);padding-right:var(--g)}
-.mk{display:block;flex:none;height:calc(var(--h) * var(--u));width:calc(var(--w) * var(--u));opacity:.62;transition:opacity .45s var(--ease);-webkit-tap-highlight-color:transparent;cursor:zoom-in;-webkit-user-drag:none}
-.mk-row.drag .mk{cursor:grabbing}
+.mk{display:block;flex:none;height:calc(var(--h) * var(--u));width:calc(var(--w) * var(--u));opacity:.62;transition:opacity .45s var(--ease);-webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
 .mk img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
 .mk img{transition:filter .9s var(--ease)}
 html:not(.is-dark) .mk img{filter:invert(1)}
 @media (hover:hover){.mk:hover{opacity:1}}
-.mk:focus{outline:none}.mk:focus-visible{opacity:1}
 @media (max-width:809px){.marks{--air:84px;--mt:calc(var(--air) + 22px);--u:.62px;--g:64px}.mk-head{margin-bottom:46px}.mk{opacity:.85}.mk-row{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%)}}
 /* the logo viewer on the home page: no page-wide blur behind it (too heavy on phones on a long page) — a deeper veil instead;
    and it lets touches through as soon as it starts closing */
@@ -2290,3 +2288,31 @@ html.lb-open .logos, html.lb-open .marks .mk-row {filter:blur(7px)}
 /* The living grain of a section far off screen is not drawn. Its clock keeps
    running, so the texture is in step with its neighbours when it returns. */
 .grs-far>.grn {visibility:hidden}
+
+/* Phones: the same living grain as on a computer. Its layer is twice the
+   height of the screen, so a held section never runs out of it, and is drawn
+   at half size to stay light in memory. */
+@media (max-width:809px), (hover:none) and (pointer:coarse) and (max-height:520px) {
+  @media (prefers-reduced-motion:no-preference) {
+    .home-page main .grs.grs>.grn, body:has(.case-nav) .grs>.grn, footer.contact>.grn, .service-window>.grn {
+      display:block;background:none;opacity:1
+    }
+    html.phone-hold body>main>.grn {display:block;inset-inline:calc(-1 * var(--pad))}
+    .home-page main .grs.grs>.grn>i, body:has(.case-nav) .grs>.grn>i, footer.contact>.grn>i {
+      display:block;top:calc(-100lvh - 200px);bottom:calc(-100lvh - 200px)
+    }
+    .home-page main .grs.grs>.grn>i>b, body:has(.case-nav) .grs>.grn>i>b, footer.contact>.grn>i>b {
+      top:calc(-100lvh - 100px);width:calc(50% + 100px);height:calc(100lvh + 100px);margin-left:-100px;
+      background-size:64px 64px;opacity:.045;transform-origin:0 0;scale:2;will-change:transform
+    }
+    html.grn-on .home-page main .grs.grs>.grn>i>b, html.grn-on:has(.case-nav) .grs>.grn>i>b, html.grn-on footer.contact>.grn>i>b {
+      animation:grn-half 1s steps(1) infinite!important
+    }
+    .service-window::before {background:var(--bg)}
+    html.phone-hold body::before {background-image:none}
+  }
+}
+@keyframes grn-half{0%{transform:translate3d(0,0,0)}10%{transform:translate3d(-21px,13px,0)}20%{transform:translate3d(30px,-19px,0)}30%{transform:translate3d(-38px,-6px,0)}40%{transform:translate3d(12px,35px,0)}50%{transform:translate3d(46px,14px,0)}60%{transform:translate3d(-14px,-41px,0)}70%{transform:translate3d(-48px,25px,0)}80%{transform:translate3d(24px,48px,0)}90%{transform:translate3d(35px,-26px,0)}}
+
+/* Phones: contents that trail the scroll a little (see the end of site.js). */
+.wt {will-change:transform}
